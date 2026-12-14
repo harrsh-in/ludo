@@ -69,3 +69,10 @@ String boardSummary(AppLocalizations l, GameState state, int viewSeat) {
   }
   return lines.join('\n');
 }
+
+/// Keys seat.you and seat.computer: who plays [seat], seen from [viewSeat]. Another human shows by colour until online nicknames exist.
+String playerName(AppLocalizations l, GameState state, int seat, int viewSeat) {
+  if (seat == viewSeat) return l.seatYou;
+  if (state.seats[seat].kind == SeatKind.bot) return l.seatComputer;
+  return colourName(l, seat);
+}

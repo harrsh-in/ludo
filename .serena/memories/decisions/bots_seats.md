@@ -5,5 +5,5 @@
 - Bot priorities: never walk into an opponent block unless forced; strongly prefer capture; then taking a token home; then leaving the yard on a six; avoid leaving tokens 1-6 squares ahead of an opponent, more so for advanced tokens; otherwise advance the leading token.
 - Bot usually plays its best move, sometimes (15%) another move within 8 points; never one that skips a best capture. Random choice between equally good moves.
 - Thinking pause varies like a person, always well inside the window. Provisional: 0.7-1.5 s before a roll; before a move 0.5-0.9 s with one possible move, 0.9-1.6 s when one move is clearly best, 1.6-3.0 s when another move is within 8 points.
-- Offline: bots and windows play out on match time, so a match left alone carries on as if watched. A finished offline game offers Play again until the results screen exists.
+- Offline: bots and windows play out on match time, so a match left alone carries on as if watched.
 - One bot level in v1.x.

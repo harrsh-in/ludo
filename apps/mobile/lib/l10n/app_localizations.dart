@@ -262,17 +262,65 @@ abstract class AppLocalizations {
   /// **'Move'**
   String get outcomeMove;
 
-  /// results.playAgain: starts a new offline game once the game is over.
+  /// results.playAgain: starts a new offline game from the results screen.
   ///
   /// In en, this message translates to:
   /// **'Play again'**
   String get resultsPlayAgain;
+
+  /// results.title: heading of the results screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get resultsTitle;
+
+  /// results.place: what TalkBack reads for one row of the results.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {place}: {colour}, {name}'**
+  String resultsPlace(int place, String colour, String name);
+
+  /// results.home: leaves the results for the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get resultsHome;
+
+  /// home.playComputer: play mode card that starts an offline game against three computer seats.
+  ///
+  /// In en, this message translates to:
+  /// **'Play against computer'**
+  String get homePlayComputer;
+
+  /// home.playFriends: play mode card for a private online room.
+  ///
+  /// In en, this message translates to:
+  /// **'Play with friends'**
+  String get homePlayFriends;
+
+  /// home.comingSoon: under a play mode that is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get homeComingSoon;
+
+  /// home.resume: returns to the game still in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume game'**
+  String get homeResume;
 
   /// seat.computer: a seat played by a bot.
   ///
   /// In en, this message translates to:
   /// **'Computer'**
   String get seatComputer;
+
+  /// seat.you: the player holding this phone, in the results.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get seatYou;
 
   /// seat.lastRoll: TalkBack label of a seat panel once that seat has rolled; the panel's die shows the number.
   ///

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
-import 'match/offline_screen.dart';
+import 'home/home_screen.dart';
 import 'motion.dart';
 import 'theme.dart';
 
@@ -27,7 +27,7 @@ class LudoApp extends StatelessWidget {
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: motionBuilder,
-      home: const OfflineMatchScreen(),
+      home: const HomeScreen(),
     );
   }
 }

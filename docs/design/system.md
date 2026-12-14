@@ -13,16 +13,16 @@ Keep the traditional Indian cross-shaped track, four coloured homes, safe-star m
 | Type | Anek Latin, bundled with the app (SIL Open Font License), one variable file with weight and width axes. 16 sp body, 18 sp actions, 20 sp turn label, 24 sp headings, 32 sp result places, tabular timer digits. Under large text the turn label narrows to width 75 before it wraps. Anek’s Devanagari, Bengali, Tamil and other Indian scripts join with translations. |
 | Spacing | 4, 8, 12, 16, 24, 32 dp |
 | Controls | At least 48 × 48 dp interactive area, 12 dp corner radius |
-| Motion | A rolled die tumbles for half a second, then shows its number. A moved piece hops square by square, 100 ms a square, while the other pieces stay put until it lands; the game itself has already moved on, so the hop never delays a window or the next action. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes and no button ripples. |
+| Motion | A rolled die tumbles for half a second, then shows its number. A moved piece hops square by square, 100 ms a square, while the other pieces stay put until it lands; the game itself has already moved on, so the hop never delays a window or the next action. Nothing else moves: screens change without transitions, no idle motion. Reduced motion uses immediate state changes and no button ripples. |
 
 Use dark ink on yellow and light labels on dark homes after contrast checks. White on the cloth is about 12:1 and thread about 7.7:1. Red and blue yards against the cloth are under 3:1, which is why the board keeps its white edge. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
 
 ## Screen anatomy
 
-1. Home shows a clear resume action when appropriate, two play modes as large card buttons on the cloth and quiet settings. Guest play stays visible during platform sign-in.
+1. Home shows a clear resume action when appropriate, two play modes as large card buttons on the cloth and quiet settings. Guest play stays visible during platform sign-in. Play with friends shows “Coming soon” and cannot be used until online rooms exist. Back from an offline game keeps it: Resume game returns to it until its results show, and the game carries on meanwhile.
 2. Lobby shows code, Copy, Share, QR, open seats and named computer seats. Separate Start from the banner. Use the platform share sheet.
 3. Match uses a turn bar with a stable timer, seat panels above and below a square board, and a large action area. Use “Your turn to roll”, “You rolled 4. Choose a piece” and “Reconnecting…”. Never show a cached roll as accepted. Announce phase changes with TalkBack without reading every second.
-4. Results list places 1–4 with each seat’s shape, colour name and player name, place numbers at 32 sp, then clear exit or replay options if supported. No rankings service.
+4. Results list places 1–4 with each seat’s shape, colour name and player name, place numbers at 32 sp, then clear exit or replay options if supported. No rankings service. A finished game keeps its last board for 1.5 s, so the last piece is seen landing, then the results take its place. Offline the player is “You” and bots “Computer”; the options are Play again and Home. TalkBack reads each row as one line.
 
 A 15-cell-wide board on a 360 dp phone gives at most 24 dp per cell. Do not pretend every cell can be a separate 48 dp target. Highlight legal pieces and provide a second row of large, numbered piece choices with destination previews and accessible labels. Group overlapping pieces. Keep the board visible with large text and test short screens.
 
@@ -107,5 +107,12 @@ The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLo
 | turn.missedWarning | {count, plural, =1{1 more missed turn and you leave the game} other{{count} more missed turns and you leave the game}} |
 | invite.unavailable | This game is not available. Check the code or ask for a new link. |
 | results.playAgain | Play again |
+| results.title | Results |
+| results.place | Place {place}: {colour}, {name} |
+| results.home | Home |
+| home.playComputer / .playFriends | Play against computer / Play with friends |
+| home.comingSoon | Coming soon |
+| home.resume | Resume game |
+| seat.you | You |
 
 Read the timer aloud only on phase changes and at a single reminder, not every second. The reminder comes at 5 seconds left in the player's own window; the point is provisional.

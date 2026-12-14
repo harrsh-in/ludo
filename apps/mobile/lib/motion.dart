@@ -1,4 +1,4 @@
-// Reduced motion (docs/design/system.md, Motion). With the phone's "Remove animations" setting on, every change shows at once: no button ripples or fades, and the die and piece animations of later tasks check [reduceMotion] and skip straight to the end.
+// Motion (docs/design/system.md). Screens change without animation. With the phone's "Remove animations" setting on, every change shows at once: no button ripples or fades, and the die and piece animations check [reduceMotion] and skip straight to the end.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -26,3 +26,10 @@ Widget motionBuilder(BuildContext context, Widget? child) {
     child: content,
   );
 }
+
+/// A screen change with no entrance or exit animation, with or without reduced motion: screens never slide or fade in.
+PageRoute<T> stillRoute<T>(WidgetBuilder builder) => PageRouteBuilder<T>(
+  pageBuilder: (context, _, _) => builder(context),
+  transitionDuration: Duration.zero,
+  reverseTransitionDuration: Duration.zero,
+);

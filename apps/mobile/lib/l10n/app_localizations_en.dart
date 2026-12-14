@@ -136,7 +136,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultsPlayAgain => 'Play again';
 
   @override
+  String get resultsTitle => 'Results';
+
+  @override
+  String resultsPlace(int place, String colour, String name) {
+    return 'Place $place: $colour, $name';
+  }
+
+  @override
+  String get resultsHome => 'Home';
+
+  @override
+  String get homePlayComputer => 'Play against computer';
+
+  @override
+  String get homePlayFriends => 'Play with friends';
+
+  @override
+  String get homeComingSoon => 'Coming soon';
+
+  @override
+  String get homeResume => 'Resume game';
+
+  @override
   String get seatComputer => 'Computer';
+
+  @override
+  String get seatYou => 'You';
 
   @override
   String seatLastRoll(String name, int die) {

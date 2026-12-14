@@ -59,7 +59,7 @@ String pseudo(String text) {
   return '[$accented${padding > 0 ? ' ${'~' * (padding - 1)}' : ''}]';
 }
 
-/// English lengthened by [pseudo] for every string the match screen shows.
+/// English lengthened by [pseudo] for every string the home, match and results screens show.
 class PseudoLocalizations extends AppLocalizationsEn {
   @override
   String get actionRoll => pseudo(super.actionRoll);
@@ -110,6 +110,24 @@ class PseudoLocalizations extends AppLocalizationsEn {
   String get outcomeMove => pseudo(super.outcomeMove);
   @override
   String get resultsPlayAgain => pseudo(super.resultsPlayAgain);
+  @override
+  String get resultsTitle => pseudo(super.resultsTitle);
+  @override
+  String resultsPlace(int place, String colour, String name) => pseudo(super.resultsPlace(place, colour, name));
+  @override
+  String get resultsHome => pseudo(super.resultsHome);
+  @override
+  String get homePlayComputer => pseudo(super.homePlayComputer);
+  @override
+  String get homePlayFriends => pseudo(super.homePlayFriends);
+  @override
+  String get homeComingSoon => pseudo(super.homeComingSoon);
+  @override
+  String get homeResume => pseudo(super.homeResume);
+  @override
+  String get seatComputer => pseudo(super.seatComputer);
+  @override
+  String get seatYou => pseudo(super.seatYou);
 }
 
 /// Loads the bundled Anek Latin, so layout tests measure real text widths, not the test font's 1 em squares.

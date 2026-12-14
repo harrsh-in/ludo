@@ -38,7 +38,7 @@ Future<FakeClock> pumpScreen(
   await tester.pumpWidget(
     localized(
       OfflineMatchScreen(
-        newMatch: () => OfflineMatch(clock, random: Random(1), initial: state),
+        match: OfflineMatch(clock, random: Random(1), initial: state),
       ),
     ),
   );

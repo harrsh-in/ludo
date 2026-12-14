@@ -75,7 +75,7 @@ class SeatPanel extends StatelessWidget {
     final name = colourName(l, seat);
     final roll = this.roll;
     final ink = toMove ? BoardColours.ink : BoardColours.thread;
-    final shape = SizedBox.square(dimension: 20, child: CustomPaint(painter: _ShapePainter(homeStyles[seat])));
+    final shape = HomeMark(seat: seat);
     final label = Flexible(
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -107,6 +107,17 @@ class SeatPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A seat's home shape filled in its colour with a thin white edge, so it reads on the cloth and on a white card.
+class HomeMark extends StatelessWidget {
+  const HomeMark({super.key, required this.seat, this.size = 20});
+
+  final int seat;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(dimension: size, child: CustomPaint(painter: _ShapePainter(homeStyles[seat])));
 }
 
 class _ShapePainter extends CustomPainter {

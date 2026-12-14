@@ -117,7 +117,7 @@ void main() {
   group('U6: on the match screen', () {
     Future<FakeClock> pumpScreen(WidgetTester tester, Random dice) async {
       final clock = FakeClock();
-      await tester.pumpWidget(localized(OfflineMatchScreen(newMatch: () => OfflineMatch(clock, random: dice))));
+      await tester.pumpWidget(localized(OfflineMatchScreen(match: OfflineMatch(clock, random: dice))));
       return clock;
     }
 

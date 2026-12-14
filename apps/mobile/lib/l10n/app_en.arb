@@ -114,10 +114,30 @@
   "@outcomeMove": { "description": "outcome.move: piece button word for any other move." },
 
   "resultsPlayAgain": "Play again",
-  "@resultsPlayAgain": { "description": "results.playAgain: starts a new offline game once the game is over." },
+  "@resultsPlayAgain": { "description": "results.playAgain: starts a new offline game from the results screen." },
+  "resultsTitle": "Results",
+  "@resultsTitle": { "description": "results.title: heading of the results screen." },
+  "resultsPlace": "Place {place}: {colour}, {name}",
+  "@resultsPlace": {
+    "description": "results.place: what TalkBack reads for one row of the results.",
+    "placeholders": { "place": { "type": "int" }, "colour": { "type": "String" }, "name": { "type": "String" } }
+  },
+  "resultsHome": "Home",
+  "@resultsHome": { "description": "results.home: leaves the results for the home screen." },
+
+  "homePlayComputer": "Play against computer",
+  "@homePlayComputer": { "description": "home.playComputer: play mode card that starts an offline game against three computer seats." },
+  "homePlayFriends": "Play with friends",
+  "@homePlayFriends": { "description": "home.playFriends: play mode card for a private online room." },
+  "homeComingSoon": "Coming soon",
+  "@homeComingSoon": { "description": "home.comingSoon: under a play mode that is not available yet." },
+  "homeResume": "Resume game",
+  "@homeResume": { "description": "home.resume: returns to the game still in progress." },
 
   "seatComputer": "Computer",
   "@seatComputer": { "description": "seat.computer: a seat played by a bot." },
+  "seatYou": "You",
+  "@seatYou": { "description": "seat.you: the player holding this phone, in the results." },
 
   "seatLastRoll": "{name}, last roll {die}",
   "@seatLastRoll": {

@@ -1,4 +1,4 @@
-// Offline match screen: the human plays red against three bots on this device. Top to bottom: turn bar, the two seats drawn at the top, the board, the two seats drawn at the bottom, the action region; all follow the human's seat. Bots roll and move on their own after a thinking pause.
+// Offline match screen: the human plays red against three bots on this device. Top to bottom: turn bar, the two seats drawn at the top, the board, the two seats drawn at the bottom, the action region; all follow the human's seat. Bots roll and move on their own after a thinking pause. Once the game is over the finished board stays a moment, then the results take its place.
 
 import 'dart:async';
 
@@ -9,16 +9,21 @@ import '../l10n/app_localizations.dart';
 import '../rules/engine.dart';
 import 'action_region.dart';
 import 'labels.dart';
-import 'clock.dart';
 import 'offline_match.dart';
 import 'seat_panel.dart';
 import 'turn_bar.dart';
 
 class OfflineMatchScreen extends StatefulWidget {
-  const OfflineMatchScreen({super.key, this.newMatch});
+  const OfflineMatchScreen({super.key, required this.match, this.onEnded});
 
-  /// Starts each match; defaults to the device clock and fair random dice. Tests pass their own clock and dice.
-  final OfflineMatch Function()? newMatch;
+  /// The match shown. It belongs to the caller, so leaving the screen keeps it for Resume.
+  final OfflineMatch match;
+
+  /// Called once, [resultsPause] after the screen first sees the game over, with the final state.
+  final ValueChanged<GameState>? onEnded;
+
+  /// How long the finished board stays before the results: long enough to see the last piece land.
+  static const resultsPause = Duration(milliseconds: 1500);
 
   @override
   State<OfflineMatchScreen> createState() => _OfflineMatchScreenState();
@@ -28,31 +33,27 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
   /// How often the screen looks for bot actions, passed windows and a new countdown second.
   static const tick = Duration(milliseconds: 100);
 
-  late OfflineMatch _match;
+  OfflineMatch get _match => widget.match;
   late GameState _state;
   late List<SeatRoll?> _rolls;
   late int _revision;
   var _started = false;
   int? _secondsLeft;
   late final Timer _ticker;
+  Timer? _results;
 
   @override
   void initState() {
     super.initState();
-    _start();
+    _read();
     _ticker = Timer.periodic(tick, (_) => _refresh());
   }
 
   @override
   void dispose() {
     _ticker.cancel();
+    _results?.cancel();
     super.dispose();
-  }
-
-  void _start() {
-    _started = false;
-    _match = widget.newMatch?.call() ?? OfflineMatch(DeviceClock());
-    _read();
   }
 
   void _read() {
@@ -65,6 +66,14 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
     _started = true;
     _revision = revision;
     _secondsLeft = _match.secondsLeft;
+    final onEnded = widget.onEnded;
+    if (_state.phase == Phase.ended && _results == null && onEnded != null) {
+      final ended = _state;
+      // Only while this screen is showing: once Back has taken the player home, Resume opens the game and its results wait for it.
+      _results = Timer(OfflineMatchScreen.resultsPause, () {
+        if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) onEnded(ended);
+      });
+    }
   }
 
   /// Redraws only when the game or the shown second changed.
@@ -109,7 +118,6 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
               seat: seat,
               onRoll: () => _run(_match.roll),
               onMove: (token) => _run(() => _match.move(token)),
-              onPlayAgain: () => setState(_start),
             ),
           ],
         ),
