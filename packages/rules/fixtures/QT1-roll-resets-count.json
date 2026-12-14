@@ -1,0 +1,66 @@
+{
+  "rulesVersion": 1,
+  "id": "QT1-roll-resets-count",
+  "rules": ["Q1", "R8"],
+  "tests": ["QT1"],
+  "description": "A seat with four missed chances rolls, which resets the count. It then misses the move window, which counts one.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "playing", "missed": 4, "tokens": [10, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "roll", "seat": 0, "die": 2 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "move",
+          "die": 2,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [10, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "move", "seat": 0, "token": 0 }]
+      }
+    },
+    {
+      "command": { "type": "expire", "seat": 0 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 1, "tokens": [10, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    }
+  ]
+}

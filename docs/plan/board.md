@@ -19,7 +19,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | ID | Task | Depends | Tests | Status |
 |---|---|---|---|---|
 | M2-01 | Fixtures for play rules R1–R9 | M1-04 | GR1–GR9, T6 | done |
-| M2-02 | Fixtures for quitting rules Q1–Q6 | M1-04 | QT1–QT4 | todo |
+| M2-02 | Fixtures for quitting rules Q1–Q6 | M1-04 | QT1–QT4 | done |
 | M2-03 | TypeScript engine in apps/server passing all fixtures | M2-01, M2-02, M1-02 | G4 | todo |
 | M2-04 | Dart engine in apps/mobile passing all fixtures | M2-01, M2-02, M1-03 | G4 | todo |
 | M2-05 | Bot move choice in both engines, fixtures with recorded dice | M2-03, M2-04 | G3 | todo |

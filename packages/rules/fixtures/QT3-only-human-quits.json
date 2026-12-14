@@ -1,0 +1,45 @@
+{
+  "rulesVersion": 1,
+  "id": "QT3-only-human-quits",
+  "rules": ["Q3", "Q4", "Q6"],
+  "tests": ["QT3"],
+  "description": "The only human confirms Leave while three bots still play. The game ends, the bots are placed by token progress and the human takes last place.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [30, 56, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [10, 5, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [20, 0, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [12, 3, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "leave", "seat": 0 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "ended",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "quit", "missed": 0, "tokens": [] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [10, 5, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [20, 0, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [12, 3, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [0],
+          "places": [2, 1, 3, 0]
+        },
+        "legal": []
+      }
+    }
+  ]
+}

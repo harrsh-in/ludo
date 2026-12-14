@@ -33,11 +33,11 @@ test('every fixture names acceptance cases that exist', () => {
   assert.ok(example.tests.every(t => ids.has(t)));
 });
 
-test('fixtures name only existing rules and cover every play rule', () => {
+test('fixtures name only existing rules and cover every rule', () => {
   const ruleIds = [...rulesDoc.matchAll(/^\| ([RQ]\d+) \|/gm)].map(m => m[1]);
   const named = new Set(fixtureFiles().flatMap(f => f.rules));
   for (const r of named) assert.ok(ruleIds.includes(r), `fixtures name unknown rule ${r}`);
-  const uncovered = ruleIds.filter(r => r.startsWith('R') && !named.has(r));
+  const uncovered = ruleIds.filter(r => !named.has(r));
   assert.deepEqual(uncovered, []);
 });
 

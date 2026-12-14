@@ -1,0 +1,402 @@
+{
+  "rulesVersion": 1,
+  "id": "QT4-four-missed-then-back",
+  "rules": ["Q1", "Q2", "Q5"],
+  "tests": ["QT4", "QT1"],
+  "description": "A seat misses four roll windows in a row, as during a disconnect, then rolls. It keeps its seat and tokens, and the count resets to zero.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [10, -1, -1, -1] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "expire", "seat": 0 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 1, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 1, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 2,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 1, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 2 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 2, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 3,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 1, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 3 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 3, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 1, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 0 }]
+      }
+    },
+    {
+      "command": { "type": "expire", "seat": 0 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 2, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 1, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 2,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 2, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 2 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 2, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 3,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 2, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 3 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 3, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 2, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 0 }]
+      }
+    },
+    {
+      "command": { "type": "expire", "seat": 0 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 3, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 1, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 2,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 3, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 2 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 2, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 3,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 3, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 3 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 3, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 3, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 0 }]
+      }
+    },
+    {
+      "command": { "type": "expire", "seat": 0 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 4, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 1, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 2,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 4, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 2 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 2, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 3,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 4, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 3 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 3, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 4, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 0 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 0, "die": 2 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "move",
+          "die": 2,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [10, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "move", "seat": 0, "token": 0 }]
+      }
+    },
+    {
+      "command": { "type": "move", "seat": 0, "token": 0 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [12, -1, -1, -1] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    }
+  ]
+}

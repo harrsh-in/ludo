@@ -1,0 +1,57 @@
+{
+  "rulesVersion": 1,
+  "id": "QT3-quitters-placed-last",
+  "rules": ["Q3", "Q4", "R9"],
+  "tests": ["QT3"],
+  "description": "With one seat finished and one quit, a second seat leaves. One seat is left playing, so the game ends and the quitters take the last places, earliest quitter last.",
+  "state": {
+    "turn": 2,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [20, -1, -1, -1] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [5, -1, -1, -1] },
+      { "kind": "human", "status": "quit", "missed": 0, "tokens": [] }
+    ],
+    "finishOrder": [0],
+    "quitOrder": [3],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "leave", "seat": 0 },
+      "expect": { "reject": "not_playing" }
+    },
+    {
+      "command": { "type": "leave", "seat": 1 },
+      "expect": {
+        "state": {
+          "turn": 2,
+          "phase": "ended",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+            { "kind": "human", "status": "quit", "missed": 0, "tokens": [] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [5, -1, -1, -1] },
+            { "kind": "human", "status": "quit", "missed": 0, "tokens": [] }
+          ],
+          "finishOrder": [0],
+          "quitOrder": [3, 1],
+          "places": [0, 2, 1, 3]
+        },
+        "legal": []
+      }
+    },
+    {
+      "command": { "type": "leave", "seat": 2 },
+      "expect": { "reject": "game_over" }
+    },
+    {
+      "command": { "type": "roll", "seat": 2, "die": 3 },
+      "expect": { "reject": "game_over" }
+    }
+  ]
+}
