@@ -6,7 +6,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 
 | ID | Task | Depends | Tests | Status |
 |---|---|---|---|---|
-| M1-01 | Root pnpm workspace, turbo.json, root build, test and lint scripts | – | – | todo |
+| M1-01 | Root pnpm workspace, turbo.json, root build, test and lint scripts | – | – | done |
 | M1-02 | apps/server: Fastify TypeScript skeleton with health route and test runner | M1-01 | – | todo |
 | M1-03 | apps/mobile: Flutter Android skeleton with a package.json wrapper for Turborepo tasks | M1-01 | – | todo |
 | M1-04 | packages/rules: fixture JSON format and rules version | M1-01 | – | todo |
