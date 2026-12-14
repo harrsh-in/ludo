@@ -25,6 +25,7 @@
 | D22 | Owner confirmed | The server runs locally until every feature milestone is done. VPS deployment, backups and the invitation domain come just before release. | Invitation links (J2) cannot be verified before deployment; joining uses codes and QR until then. |
 | D23 | Owner confirmed | App name "Ludo". Android application ID `com.harrsh.ludo`. | The ID is permanent after the first Play release; Firebase and Play Games register against it. |
 | D24 | Owner confirmed | Common board: one star square eight squares past each start, eight safe squares in all. A safe square protects every token, so a block there sends nobody back. | Fixes R4 and R5 for fixtures; affects GR4 and GR5. |
+| D25 | Owner confirmed · process | Claude's scope is the whole project. Any bug or stale text found while working is fixed immediately, in any file, and reported. | Board tasks still run one at a time; owner-only decisions still need the owner. |
 | D14 | Owner confirmed · tooling | Serena memories under decisions/ hold current business decisions per domain. Claude auto memory is off for this project. | One memory source. Docs keep specifications and evidence. |
 
 ## Entries · 14 December 2026

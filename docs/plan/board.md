@@ -12,7 +12,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M1-04 | packages/rules: fixture JSON format and rules version | M1-01 | – | done |
 | M1-05 | Local PostgreSQL in Docker Compose, configured by environment | M1-02 | – | done |
 | M1-06 | GitHub Actions running Turborepo test and lint | M1-02, M1-03 | – | done |
-| M1-07 | Add real build, test and lint commands to CLAUDE.md | M1-02, M1-03, M1-04 | – | todo |
+| M1-07 | Add real build, test and lint commands to CLAUDE.md | M1-02, M1-03, M1-04 | – | done |
 
 ## M2 · Rules engine
 

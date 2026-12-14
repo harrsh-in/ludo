@@ -1,10 +1,25 @@
 # Ludo
 
-A Ludo game for Indian families and friends. Flutter app, Android first, with a Fastify server. Design and documentation stage: no app or server code yet.
+A Ludo game for Indian families and friends. Flutter app, Android first, with a Fastify server. Turborepo and pnpm monorepo: `apps/mobile`, `apps/server` and `packages/rules` hold skeletons; game features are not built yet.
 
 - [Product brief](docs/product/brief.md), [game rules](docs/product/rules.md) and [turn timing](docs/product/turns.md)
 - [Open questions](docs/product/open.md) and [decision log](docs/architecture/decisions.md)
 - [Acceptance cases](docs/testing/acceptance.md) and [delivery board](docs/plan/board.md)
+
+## Development
+
+Needs Node.js 22 or later, pnpm (version pinned in `packageManager`) and Flutter stable. Run from the repository root:
+
+```sh
+pnpm install
+pnpm build    # server and debug APK
+pnpm test
+pnpm lint
+pnpm test --filter @ludo/server   # one package: @ludo/server, @ludo/mobile or @ludo/rules
+pnpm --filter @ludo/server dev    # server with reload on 127.0.0.1:3000
+```
+
+GitHub Actions runs lint and test on every push to master and every pull request.
 
 ## Local database
 
@@ -19,7 +34,7 @@ The container `ludo-postgres` binds to 127.0.0.1 only and sits on the `ludo-back
 
 ## Claude Code setup
 
-Needs Node.js 20+ for the project checks. Review `.claude/settings.json` and `.claude/hooks/` before trusting the folder.
+The project checks need only Node.js 20 or later, with no install. Review `.claude/settings.json` and `.claude/hooks/` before trusting the folder.
 
 ```sh
 node .claude/hooks/check.cjs

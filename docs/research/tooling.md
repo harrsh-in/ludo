@@ -1,6 +1,6 @@
 # Claude Code operations
 
-/next-task works one task from docs/plan/board.md: choose the next ready task, ask the owner about doubts, implement, verify, update the board, report. Six review skills read the relevant docs and report findings: /turn-audit, /recovery-review, /board-review, /data-review, /device-budget and /scope-check. All seven set `disable-model-invocation: true`, so only a user starts them and their descriptions stay out of context.
+/next-task works one task from docs/plan/board.md: choose the next ready task, ask the owner about doubts, implement, fix any bug or stale text found on the way, verify, update the board, report. Six review skills read the relevant docs and report findings: /turn-audit, /recovery-review, /board-review, /data-review, /device-budget and /scope-check. All seven set `disable-model-invocation: true`, so only a user starts them and their descriptions stay out of context.
 
 Path-scoped rules in .claude/rules load when Claude reads or edits a matching file. Policies live in docs. Rules only point at them.
 

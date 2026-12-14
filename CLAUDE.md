@@ -1,6 +1,6 @@
 # Ludo
 
-Ludo game app in Flutter (Android first, iOS later) with a Fastify server in TypeScript. Planned monorepo with Turborepo and pnpm: `apps/mobile` (Flutter), `apps/server` (Fastify), `packages/rules` (shared JSON rule fixtures). No app or server code exists yet.
+Ludo game app in Flutter (Android first, iOS later) with a Fastify server in TypeScript. Monorepo with Turborepo and pnpm: `apps/mobile` (Flutter), `apps/server` (Fastify), `packages/rules` (shared JSON rule fixtures). Each holds a skeleton; game features are not built yet.
 
 ## Where things live
 - Owner decisions: Serena memories `decisions/*`. Claude auto memory is off.
@@ -13,8 +13,15 @@ Ludo game app in Flutter (Android first, iOS later) with a Fastify server in Typ
 - Ask the owner before deciding gameplay, identity, data retention, ads, new services or costs.
 - When the owner decides, overwrite the matching Serena memory (current state only, under 2 KiB) and add a decision log entry.
 - A requirement or rule change updates its acceptance case in the same edit.
+- Scope is the whole project. Fix any bug or stale text the moment you find it, in any file, without asking, and mention it in the report. Owner-only decisions above still need the owner.
 - The online server is authoritative. Offline play needs no login, ads or network.
 
 ## Commands
+Run from the repository root. Needs Node 22 or later, pnpm (version pinned in `packageManager`) and Flutter stable.
+- Install: `pnpm install`
+- Build, test and lint every package through Turborepo: `pnpm build`, `pnpm test`, `pnpm lint`. CI runs lint and test on every push to master and every pull request.
+- One package: append `--filter <name>`, for example `pnpm test --filter @ludo/server`. Names: `@ludo/server`, `@ludo/mobile`, `@ludo/rules`.
+- Run the server with reload: `pnpm --filter @ludo/server dev`
+- Local PostgreSQL: `pnpm db:up` and `pnpm db:down`. Copy `.env.example` to `.env` first.
 - Docs and Claude config check: `node .claude/hooks/check.cjs`. It also runs as a hook.
 - After editing .claude/hooks: `node .claude/hooks/test-check.cjs`
