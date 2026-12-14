@@ -1,0 +1,11 @@
+# Turns and quitting
+- Roll window 20 s. Separate move window 40 s from roll acceptance. Missed window forfeits that opportunity.
+- Missed move window ends the turn; a pending extra roll from a six is lost.
+- Acceptance must be strictly before the deadline (server time online).
+- After a server outage the pending phase gets one fresh full window; no timeout or missed chance from outage time.
+- Offline games use the same windows and never pause (backgrounding, phone calls).
+- Each missed roll or move window = one missed chance; any accepted roll or move resets the count.
+- Five missed chances in a row = quitter. Leave asks for confirmation, then quits at once.
+- Quitter: tokens removed, turns skipped, last places (earliest quitter last), permanent for that game.
+- A disconnect alone never makes a quitter and never hands the seat to a bot.
+- Game ends when every human has finished or quit.
