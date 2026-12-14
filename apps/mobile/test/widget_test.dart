@@ -82,4 +82,25 @@ void main() {
     expect(find.byKey(const ValueKey('roll')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('U5: the hop never holds up the next action: Roll is offered at once after a six', (tester) async {
+    final clock = FakeClock();
+    final start = offlineStart()
+      ..phase = Phase.move
+      ..die = 6
+      ..seats[0].tokens = [5, -1, -1, -1];
+    await tester.pumpWidget(
+      localized(
+        OfflineMatchScreen(
+          newMatch: () => OfflineMatch(clock, random: Random(1), initial: start),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('move-0')));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue, reason: 'the piece is still hopping');
+    expect(find.byKey(const ValueKey('roll')), findsOneWidget);
+    expect(turnLabel(tester), 'Your turn to roll');
+    await tester.pumpWidget(const SizedBox());
+  });
 }

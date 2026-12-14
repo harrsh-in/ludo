@@ -30,6 +30,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
   late OfflineMatch _match;
   late GameState _state;
   late int _revision;
+  var _started = false;
   int? _secondsLeft;
   late final Timer _ticker;
 
@@ -47,13 +48,17 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
   }
 
   void _start() {
+    _started = false;
     _match = widget.newMatch?.call() ?? OfflineMatch(DeviceClock());
     _read();
   }
 
   void _read() {
-    _state = _match.state;
-    _revision = _match.revision;
+    final revision = _match.revision;
+    // A fresh state only when the game changed, so a countdown second never restarts the board's hop.
+    if (!_started || revision != _revision) _state = _match.state;
+    _started = true;
+    _revision = revision;
     _secondsLeft = _match.secondsLeft;
   }
 

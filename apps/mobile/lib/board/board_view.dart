@@ -1,5 +1,7 @@
 // Square Ludo board drawn from a GameState. The board paints its squares once and lays each token out as its own widget, so later tasks can highlight, label and tap individual pieces.
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../rules/engine.dart';
@@ -10,9 +12,14 @@ import 'homes.dart';
 ///
 /// The board is turned so [viewSeat]'s home sits bottom-left, nearest the player's thumb and the action region. Only the drawing turns; the game state is unchanged.
 ///
-/// Tokens of the seat to move listed in [choices] are ringed and drawn on top. Tapping one calls [onChoose] with its token index. Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
-class LudoBoard extends StatelessWidget {
+/// Tokens of the seat to move listed in [choices] are ringed and drawn on top. A tap on or near one calls [onChoose] with its token index (see [tapChoice]). Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
+///
+/// When a new state follows a move, the moved piece hops square by square along its own path, [hopStep] per square, while every other piece stays where it was until it lands. The state itself has already changed, so the hop never holds up a turn window or the next action; a newer state ends it at once. With reduced motion the piece appears on its new square at once.
+class LudoBoard extends StatefulWidget {
   const LudoBoard({super.key, required this.state, this.viewSeat = 0, this.choices = const {}, this.onChoose});
+
+  /// Time for one hop from square to square.
+  static const Duration hopStep = Duration(milliseconds: 100);
 
   final GameState state;
 
@@ -23,7 +30,89 @@ class LudoBoard extends StatelessWidget {
   final Set<int> choices;
   final ValueChanged<int>? onChoose;
 
-  bool _isChoice(PlacedToken placed) => placed.seat == state.turn && choices.contains(placed.token);
+  @override
+  State<LudoBoard> createState() => _LudoBoardState();
+}
+
+/// A piece hopping from [start] through [path], drawn over [before], the state before the move.
+typedef _Hop = ({GameState before, int seat, int token, Spot start, List<Spot> path});
+
+class _LudoBoardState extends State<LudoBoard> with SingleTickerProviderStateMixin {
+  late final AnimationController _hopping = AnimationController(vsync: this)..addStatusListener(_hopStatus);
+  _Hop? _hop;
+
+  @override
+  void didUpdateWidget(LudoBoard old) {
+    super.didUpdateWidget(old);
+    if (_sameState(old.state, widget.state)) return;
+    _hopping.stop();
+    _hop = null;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final hop = reduceMotion ? null : _hopBetween(old.state, widget.state);
+    if (hop == null) return;
+    _hop = hop;
+    _hopping
+      ..duration = LudoBoard.hopStep * hop.path.length
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _hopping.dispose();
+    super.dispose();
+  }
+
+  void _hopStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) setState(() => _hop = null);
+  }
+
+  /// Whether two states draw the same board; screens hand over fresh copies of an unchanged state.
+  static bool _sameState(GameState a, GameState b) {
+    if (identical(a, b)) return true;
+    if (a.turn != b.turn || a.phase != b.phase || a.die != b.die || a.seats.length != b.seats.length) return false;
+    for (var seat = 0; seat < a.seats.length; seat++) {
+      final (x, y) = (a.seats[seat].tokens, b.seats[seat].tokens);
+      if (x.length != y.length) return false;
+      for (var token = 0; token < x.length; token++) {
+        if (x[token] != y[token]) return false;
+      }
+    }
+    return true;
+  }
+
+  /// The hop for the move that turned [before] into [after], or null when [after] does not follow a move.
+  static _Hop? _hopBetween(GameState before, GameState after) {
+    if (before.phase != Phase.move || before.seats.length != after.seats.length) return null;
+    final seat = before.turn;
+    final from = before.seats[seat].tokens;
+    final to = after.seats[seat].tokens;
+    if (from.length != to.length) return null;
+    final moved = [
+      for (var token = 0; token < from.length; token++)
+        if (from[token] != to[token]) token,
+    ];
+    if (moved.length != 1) return null;
+    final token = moved.single;
+    final path = hopPath(seat, token, from[token], before.die);
+    if (path.isEmpty) return null;
+    final start = placeTokens(before).firstWhere((placed) => placed.seat == seat && placed.token == token).box;
+    return (before: before, seat: seat, token: token, start: start, path: path);
+  }
+
+  bool _isChoice(int seat, int token) => _hop == null && seat == widget.state.turn && widget.choices.contains(token);
+
+  void _tap(Offset local, double cell, int turns) {
+    final onChoose = widget.onChoose;
+    if (onChoose == null || _hop != null) return;
+    final seat = widget.state.turn;
+    final ringed = [
+      for (final placed in placeTokens(widget.state))
+        if (_isChoice(placed.seat, placed.token))
+          (token: placed.token, position: widget.state.seats[seat].tokens[placed.token], box: turnSpot(placed.box, turns)),
+    ];
+    final token = tapChoice(ringed, (x: local.dx / cell, y: local.dy / cell));
+    if (token != null) onChoose(token);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,53 +121,89 @@ class LudoBoard extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final cell = constraints.maxWidth / boardCells;
-          final turns = viewTurns(viewSeat);
-          final placed = [for (final token in placeTokens(state)) (seat: token.seat, token: token.token, box: turnSpot(token.box, turns))];
+          final turns = viewTurns(widget.viewSeat);
+          final hop = _hop;
+          final shown = hop?.before ?? widget.state;
+          final placed = [
+            for (final token in placeTokens(shown))
+              if (hop == null || token.seat != hop.seat || token.token != hop.token)
+                (seat: token.seat, token: token.token, box: turnSpot(token.box, turns)),
+          ];
           // Choices last, so they paint above any piece they share a square with.
-          final ordered = [...placed.where((p) => !_isChoice(p)), ...placed.where(_isChoice)];
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: CustomPaint(painter: BoardPainter(turns: turns)),
-              ),
-              for (final token in ordered)
-                Positioned(
-                  key: ValueKey('token-${token.seat}-${token.token}'),
-                  left: (token.box.x - token.box.size / 2) * cell,
-                  top: (token.box.y - token.box.size / 2) * cell,
-                  width: token.box.size * cell,
-                  height: token.box.size * cell,
-                  child: _isChoice(token) ? _choice(token, cell) : _piece(token, cell),
+          final ordered = [...placed.where((p) => !_isChoice(p.seat, p.token)), ...placed.where((p) => _isChoice(p.seat, p.token))];
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTapUp: (details) => _tap(details.localPosition, cell, turns),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(painter: BoardPainter(turns: turns)),
                 ),
-            ],
+                for (final token in ordered)
+                  _at(
+                    token.box,
+                    cell,
+                    key: ValueKey('token-${token.seat}-${token.token}'),
+                    child: _isChoice(token.seat, token.token) ? _choice(token, cell) : _piece(token.seat, token.token, token.box, cell),
+                  ),
+                if (hop != null) _hopper(hop, cell, turns),
+              ],
+            ),
           );
         },
       ),
     );
   }
 
-  Widget _piece(PlacedToken token, double cell) => Padding(
-    padding: EdgeInsets.all(token.box.size * cell * 0.08),
-    child: TokenPiece(seat: token.seat, token: token.token),
+  Widget _at(Spot box, double cell, {Key? key, required Widget child}) => Positioned(
+    key: key,
+    left: (box.x - box.size / 2) * cell,
+    top: (box.y - box.size / 2) * cell,
+    width: box.size * cell,
+    height: box.size * cell,
+    child: child,
+  );
+
+  /// The hopping piece: it glides from square to square, lifting a little at the top of each hop.
+  Widget _hopper(_Hop hop, double cell, int turns) => AnimatedBuilder(
+    key: ValueKey('token-${hop.seat}-${hop.token}'),
+    animation: _hopping,
+    builder: (context, _) {
+      final spots = [hop.start, ...hop.path].map((spot) => turnSpot(spot, turns)).toList();
+      final progress = _hopping.value * hop.path.length;
+      final step = progress.floor().clamp(0, hop.path.length - 1);
+      final within = (progress - step).clamp(0.0, 1.0);
+      final from = spots[step];
+      final to = spots[step + 1];
+      double between(double a, double b) => a + (b - a) * within;
+      final box = (x: between(from.x, to.x), y: between(from.y, to.y), size: between(from.size, to.size));
+      final lift = 1 + 0.25 * math.sin(math.pi * within);
+      return _at(
+        box,
+        cell,
+        child: Transform.scale(scale: lift, child: _piece(hop.seat, hop.token, box, cell)),
+      );
+    },
+  );
+
+  Widget _piece(int seat, int token, Spot box, double cell) => Padding(
+    padding: EdgeInsets.all(box.size * cell * 0.08),
+    child: TokenPiece(seat: seat, token: token),
   );
 
   Widget _choice(PlacedToken token, double cell) {
     final side = token.box.size * cell;
-    return GestureDetector(
+    return DecoratedBox(
       key: ValueKey('choice-${token.token}'),
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      onTap: onChoose == null ? null : () => onChoose!(token.token),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: BoardColours.surface,
-          border: Border.all(color: BoardColours.ink, width: (side * 0.1).clamp(1.5, 3)),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(side * 0.16),
-          child: TokenPiece(seat: token.seat, token: token.token),
-        ),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: BoardColours.surface,
+        border: Border.all(color: BoardColours.ink, width: (side * 0.1).clamp(1.5, 3)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(side * 0.16),
+        child: TokenPiece(seat: token.seat, token: token.token),
       ),
     );
   }

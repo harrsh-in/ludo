@@ -13,7 +13,7 @@ Keep the traditional Indian cross-shaped track, four coloured homes, safe-star m
 | Type | Anek Latin, bundled with the app (SIL Open Font License), one variable file with weight and width axes. 16 sp body, 18 sp actions, 20 sp turn label, 24 sp headings, 32 sp result places, tabular timer digits. Under large text the turn label narrows to width 75 before it wraps. Anek’s Devanagari, Bengali, Tamil and other Indian scripts join with translations. |
 | Spacing | 4, 8, 12, 16, 24, 32 dp |
 | Controls | At least 48 × 48 dp interactive area, 12 dp corner radius |
-| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, briefly. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes and no button ripples. |
+| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, 100 ms a square, while the other pieces stay put until it lands; the game itself has already moved on, so the hop never delays a window or the next action. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes and no button ripples. |
 
 Use dark ink on yellow and light labels on dark homes after contrast checks. White on the cloth is about 12:1 and thread about 7.7:1. Red and blue yards against the cloth are under 3:1, which is why the board keeps its white edge. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
 
@@ -35,7 +35,7 @@ Reference screen 360 × 640 dp, portrait. Heights in dp are provisional. The ari
 | Status bar inset | system | None |
 | Turn bar | 40 | “Your turn to roll” on the left; the timer on the right in a fixed two-digit cell, so nothing shifts as it ticks |
 | Seat panels | 48 | The two seats drawn at the top: home shape, name and die |
-| Board | full width less the 6 dp card edge, square | Ringed legal pieces. Tapping one moves it by the die, or out of its yard on a six. |
+| Board | full width less the 6 dp card edge, square | Ringed legal pieces. Tapping one moves it by the die, or out of its yard on a six. A tap counts within one cell of a ringed piece’s centre, about 48 dp across on a 360 dp phone, and picks the nearest. A tap that could mean two ringed pieces, because they share a square or the nearer is not clearly nearer by half a cell, moves neither; the piece buttons still offer both. |
 | Seat panels | 48 | The two seats drawn at the bottom, the player’s own on the left |
 | Action region | 72 | Roll button, or up to four numbered piece buttons of at least 48 × 48 dp |
 | Navigation inset | system | None |

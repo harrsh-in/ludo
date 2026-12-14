@@ -158,7 +158,7 @@ void main() {
     });
   }
 
-  testWidgets('board rings legal pieces and an optional tap chooses them', (tester) async {
+  testWidgets('board rings legal pieces; a tap on two pieces sharing a square picks neither', (tester) async {
     final chosen = <int>[];
     final state = stateWith(const [-1, 5, 5, 56]);
     await tester.pumpWidget(
@@ -180,6 +180,6 @@ void main() {
     for (final token in [0, 1, 2]) {
       await tester.tap(find.byKey(ValueKey('choice-$token')));
     }
-    expect(chosen, [0, 1, 2]);
+    expect(chosen, [0], reason: 'red 2 and 3 share square 5, so a tap there could mean either');
   });
 }

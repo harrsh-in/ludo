@@ -2,6 +2,8 @@
 //
 // Coordinates are in cell units: cell (c, r) spans x in [c, c + 1] and y in [r, r + 1], x to the right and y downwards. Homes sit red top-left, green top-right, yellow bottom-right and blue bottom-left, so seat order 0–3 runs clockwise as in packages/rules/README.md. Each seat's layout is red's turned a quarter clockwise per seat.
 
+import 'dart:math' as math;
+
 import '../rules/engine.dart';
 
 /// Cells across and down the board.
@@ -133,4 +135,44 @@ List<PlacedToken> placeTokens(GameState state) {
     }
   }
   return placed;
+}
+
+/// How far from a ringed piece's centre a tap still picks it, in cells: about 48 dp across on a 360 dp phone.
+const double tapReach = 1.0;
+
+/// How much nearer, in cells, the closest ringed piece must be than any other in reach for a tap to pick it.
+const double tapClearMargin = 0.5;
+
+/// A ringed piece a tap may pick: its token, its position in its seat's count and its drawn box.
+typedef TapTarget = ({int token, int position, Spot box});
+
+/// The token a tap at [tap] picks among [ringed] pieces of the seat to move, or null when it picks none.
+///
+/// A tap picks the nearest ringed piece within [tapReach] of its centre. It picks none when another ringed piece shares that piece's place, since two pieces on one square cannot be told apart by a tap, or when another ringed piece in reach is not clearly farther. The piece buttons stay the way to choose then.
+int? tapChoice(List<TapTarget> ringed, ({double x, double y}) tap) {
+  double distance(TapTarget target) {
+    final dx = target.box.x - tap.x;
+    final dy = target.box.y - tap.y;
+    return dx * dx + dy * dy;
+  }
+
+  final inReach = [
+    for (final target in ringed)
+      if (distance(target) <= tapReach * tapReach) (target: target, distance: math.sqrt(distance(target))),
+  ]..sort((a, b) => a.distance.compareTo(b.distance));
+  if (inReach.isEmpty) return null;
+  final nearest = inReach.first;
+  for (final other in inReach.skip(1)) {
+    if (other.target.position == nearest.target.position) return null;
+    if (other.distance < nearest.distance + tapClearMargin) return null;
+  }
+  return nearest.target.token;
+}
+
+/// Where a moving piece lands on each hop, in its seat's unturned layout: out of the yard is one hop onto the start square; otherwise one hop per square from [from] by [die].
+List<Spot> hopPath(int seat, int token, int from, int die) {
+  final to = moveTarget(from, die);
+  if (to == null) return const [];
+  if (from == Board.yard) return [tokenSpot(seat, token, to)];
+  return [for (var position = from + 1; position <= to; position++) tokenSpot(seat, token, position)];
 }
