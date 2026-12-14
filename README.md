@@ -6,6 +6,17 @@ A Ludo game for Indian families and friends. Flutter app, Android first, with a 
 - [Open questions](docs/product/open.md) and [decision log](docs/architecture/decisions.md)
 - [Acceptance cases](docs/testing/acceptance.md) and [delivery board](docs/plan/board.md)
 
+## Local database
+
+PostgreSQL 19 runs in Docker for development. Copy `.env.example` to `.env` and set a password; `.env` is git-ignored. `POSTGRES_PORT` defaults to 5433 so it does not clash with another local PostgreSQL. The server reads `DATABASE_URL`.
+
+```sh
+pnpm db:up     # start ludo-postgres and wait until healthy
+pnpm db:down   # stop it; data stays in the ludo-postgres-data volume
+```
+
+The container `ludo-postgres` binds to 127.0.0.1 only and sits on the `ludo-backend` network. Delete local data with `docker volume rm ludo-postgres-data` after `pnpm db:down`.
+
 ## Claude Code setup
 
 Needs Node.js 20+ for the project checks. Review `.claude/settings.json` and `.claude/hooks/` before trusting the folder.
