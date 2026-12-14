@@ -59,7 +59,7 @@ String pseudo(String text) {
   return '[$accented${padding > 0 ? ' ${'~' * (padding - 1)}' : ''}]';
 }
 
-/// English lengthened by [pseudo] for every string the home, match and results screens show.
+/// English lengthened by [pseudo] for every string the home, players, match and results screens show.
 class PseudoLocalizations extends AppLocalizationsEn {
   @override
   String get actionRoll => pseudo(super.actionRoll);
@@ -124,6 +124,14 @@ class PseudoLocalizations extends AppLocalizationsEn {
   String get homeComingSoon => pseudo(super.homeComingSoon);
   @override
   String get homeResume => pseudo(super.homeResume);
+  @override
+  String get homePlayPhone => pseudo(super.homePlayPhone);
+  @override
+  String get playersTitle => pseudo(super.playersTitle);
+  @override
+  String playersCount(int count) => pseudo(super.playersCount(count));
+  @override
+  String playersComputers(int count) => pseudo(super.playersComputers(count));
   @override
   String get seatComputer => pseudo(super.seatComputer);
   @override

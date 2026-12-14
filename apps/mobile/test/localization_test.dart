@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/home/home_screen.dart';
+import 'package:ludo/home/players_screen.dart';
 import 'package:ludo/l10n/app_localizations.dart';
 import 'package:ludo/match/offline_match.dart';
 import 'package:ludo/match/offline_screen.dart';
@@ -104,7 +105,9 @@ void main() {
         await checkLargeText(
           tester,
           width,
-          OfflineMatchScreen(match: OfflineMatch(FakeClock(), random: Random(1), initial: state)),
+          OfflineMatchScreen(
+            match: OfflineMatch(FakeClock(), random: Random(1), initial: state),
+          ),
           before: () async {
             if (name == 'four piece choices') expect(find.byKey(const ValueKey('move-3')), findsOneWidget);
           },
@@ -116,7 +119,7 @@ void main() {
       await checkLargeText(
         tester,
         width,
-        HomeScreen(newMatch: () => OfflineMatch(FakeClock(), random: Random(1))),
+        HomeScreen(newMatch: (_) => OfflineMatch(FakeClock(), random: Random(1))),
         before: () async {
           await tester.tap(find.byKey(const ValueKey('play-computer')));
           await tester.pump();
@@ -127,12 +130,12 @@ void main() {
       );
     });
 
+    testWidgets('U2: players question on $width dp at text scale 2.0 with a long pseudo-translation: nothing clipped', (tester) async {
+      await checkLargeText(tester, width, PlayersScreen(onChoose: (_) {}));
+    });
+
     testWidgets('U2: results on $width dp at text scale 2.0 with a long pseudo-translation: nothing clipped', (tester) async {
-      await checkLargeText(
-        tester,
-        width,
-        ResultsScreen(state: finished, viewSeat: 0, onPlayAgain: () {}, onHome: () {}),
-      );
+      await checkLargeText(tester, width, ResultsScreen(state: finished, viewSeat: 0, onPlayAgain: () {}, onHome: () {}));
     });
   }
 }

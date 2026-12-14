@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/board/board_view.dart';
 import 'package:ludo/home/home_screen.dart';
+import 'package:ludo/home/players_screen.dart';
 import 'package:ludo/main.dart';
 import 'package:ludo/match/offline_match.dart';
 import 'package:ludo/match/offline_screen.dart';
 import 'package:ludo/match/results_screen.dart';
+import 'package:ludo/match/seat_panel.dart';
 import 'package:ludo/rules/engine.dart';
 
 import 'timed_match_test.dart' show FakeClock;
@@ -16,7 +18,9 @@ import 'l10n.dart';
 String turnLabel(WidgetTester tester) => tester.widget<Text>(find.byKey(const ValueKey('turn-label'))).data!;
 
 void main() {
-  testWidgets('G2: app starts on home; Play against computer opens an offline match with the board in its card, no login or ads', (tester) async {
+  testWidgets('G2: app starts on home; Play against computer opens an offline match with the board in its card, no login or ads', (
+    tester,
+  ) async {
     await tester.pumpWidget(const LudoApp());
 
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'Ludo');
@@ -66,7 +70,7 @@ void main() {
   testWidgets('a finished game shows its last board, then the results; Play again starts a new match', (tester) async {
     final clock = FakeClock();
     var started = 0;
-    OfflineMatch newMatch() {
+    OfflineMatch newMatch(Set<int> humans) {
       started++;
       if (started > 1) return OfflineMatch(clock, random: Random(1));
       return OfflineMatch(
@@ -111,7 +115,7 @@ void main() {
     await tester.pumpWidget(
       localized(
         HomeScreen(
-          newMatch: () => OfflineMatch(
+          newMatch: (_) => OfflineMatch(
             clock,
             random: Random(1),
             initial: offlineStart()
@@ -137,7 +141,7 @@ void main() {
     await tester.pumpWidget(
       localized(
         HomeScreen(
-          newMatch: () {
+          newMatch: (_) {
             started++;
             return OfflineMatch(
               clock,
@@ -165,6 +169,112 @@ void main() {
     expect(turnLabel(tester), 'Game over');
     await tester.pump(OfflineMatchScreen.resultsPause);
     expect(find.byType(ResultsScreen), findsOneWidget);
+  });
+
+  testWidgets('G5: Play on this phone asks for 2–4 players, then starts that game with bots in the empty seats', (tester) async {
+    final clock = FakeClock();
+    final started = <Set<int>>[];
+    await tester.pumpWidget(
+      localized(
+        HomeScreen(
+          newMatch: (humans) {
+            started.add(humans);
+            return OfflineMatch(clock, humans: humans, random: Random(1));
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('play-phone')));
+    await tester.pump();
+    expect(find.byType(PlayersScreen), findsOneWidget);
+    expect(find.text('How many players?'), findsOneWidget);
+    for (final (players, computers) in [(2, '2 computers'), (3, '1 computer'), (4, 'No computers')]) {
+      final card = find.byKey(ValueKey('players-$players'));
+      expect(find.descendant(of: card, matching: find.text('$players players')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text(computers)), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byType(HomeMark)), findsNWidgets(players));
+    }
+    expect(started, isEmpty, reason: 'no game before the players choose');
+
+    // Back from the question goes home without a game.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(PlayersScreen), findsNothing);
+    expect(find.byKey(const ValueKey('resume')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('play-phone')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('players-2')));
+    await tester.pump();
+    expect(started, [
+      {0, 2},
+    ]);
+    expect(find.byType(PlayersScreen), findsNothing);
+    final screen = tester.widget<OfflineMatchScreen>(find.byType(OfflineMatchScreen));
+    expect([for (final seat in screen.match.state.seats) seat.kind], [SeatKind.human, SeatKind.bot, SeatKind.human, SeatKind.bot]);
+    expect(find.byKey(const ValueKey('roll')), findsOneWidget, reason: 'red, the first player, rolls first');
+
+    // Back from the game goes home, not to the question, and keeps the game.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(PlayersScreen), findsNothing);
+    expect(find.byKey(const ValueKey('resume')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('G5: on a shared phone Roll and the piece buttons serve whichever human seat is to move', (tester) async {
+    final clock = FakeClock();
+    final yellowToRoll = offlineStart(humans: {0, 2})..turn = 2;
+    await tester.pumpWidget(
+      localized(
+        OfflineMatchScreen(
+          match: OfflineMatch(clock, random: Random(1), initial: yellowToRoll),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('roll')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('roll')));
+    await tester.pump();
+    final match = tester.widget<OfflineMatchScreen>(find.byType(OfflineMatchScreen)).match;
+    expect(match.rolls[2], isNotNull, reason: 'yellow rolled');
+    expect(match.rolls[0], isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Play again after a pass-and-play game starts the same players again', (tester) async {
+    final clock = FakeClock();
+    final started = <Set<int>>[];
+    await tester.pumpWidget(
+      localized(
+        HomeScreen(
+          newMatch: (humans) {
+            started.add(humans);
+            return OfflineMatch(
+              clock,
+              random: Random(1),
+              initial: started.length > 1
+                  ? null
+                  : (offlineStart(humans: humans)
+                      ..phase = Phase.ended
+                      ..places.addAll([0, 1, 2, 3])),
+              humans: humans,
+            );
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('play-phone')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('players-3')));
+    await tester.pump();
+    await tester.pump(OfflineMatchScreen.resultsPause);
+    await tester.tap(find.byKey(const ValueKey('play-again')));
+    await tester.pump();
+    expect(started, [
+      {0, 1, 2},
+      {0, 1, 2},
+    ]);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('Play with friends waits for online rooms: shown, not usable', (tester) async {

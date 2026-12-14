@@ -19,7 +19,7 @@ Use dark ink on yellow and light labels on dark homes after contrast checks. Whi
 
 ## Screen anatomy
 
-1. Home shows a clear resume action when appropriate, three play modes as large card buttons on the cloth (Play against computer, Play on this phone, Play with friends) and quiet settings. Play on this phone asks for 2–4 players; bots take the empty seats. Guest play stays visible during platform sign-in. Play with friends shows “Coming soon” and cannot be used until online rooms exist. Back from an offline game keeps it: Resume game returns to it until its results show, and the game carries on meanwhile.
+1. Home shows a clear resume action when appropriate, three play modes as large card buttons on the cloth (Play against computer, Play on this phone, Play with friends) and quiet settings. Play on this phone asks “How many players?” with one large card each for 2, 3 and 4 players, showing the homes they play and how many computers take the empty seats; choosing starts the game, and Back from the game returns home. Two players sit opposite as red and yellow; three are red, green and yellow. Guest play stays visible during platform sign-in. Play with friends shows “Coming soon” and cannot be used until online rooms exist. Back from an offline game keeps it: Resume game returns to it until its results show, and the game carries on meanwhile.
 2. Lobby shows code, Copy, Share, QR, open seats and named computer seats. Separate Start from the banner. Use the platform share sheet.
 3. Match uses a turn bar with a stable timer, seat panels above and below a square board, and a large action area. Use “Your turn to roll”, “You rolled 4. Choose a piece” and “Reconnecting…”. Never show a cached roll as accepted. Announce phase changes with TalkBack without reading every second.
 4. Results list places 1–4 with each seat’s shape, colour name and player name, place numbers at 32 sp, then clear exit or replay options if supported. No rankings service. A finished game keeps its last board for 1.5 s, so the last piece is seen landing, then the results take its place. Offline the player is “You” and bots “Computer”; in pass-and-play each human is named by colour; the options are Play again and Home. TalkBack reads each row as one line.
@@ -110,9 +110,12 @@ The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLo
 | results.title | Results |
 | results.place | Place {place}: {colour}, {name} |
 | results.home | Home |
-| home.playComputer / .playFriends | Play against computer / Play with friends |
+| home.playComputer / .playPhone / .playFriends | Play against computer / Play on this phone / Play with friends |
 | home.comingSoon | Coming soon |
 | home.resume | Resume game |
+| players.title | How many players? |
+| players.count | {count, plural, other{{count} players}} |
+| players.computers | {count, plural, =0{No computers} =1{1 computer} other{{count} computers}} |
 | seat.you | You |
 
 Read the timer aloud only on phase changes and at a single reminder, not every second. The reminder comes at 5 seconds left in the player's own window; the point is provisional.

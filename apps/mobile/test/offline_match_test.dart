@@ -139,4 +139,56 @@ void main() {
     expect(end.quitOrder, [0]);
     expect(end.places.last, 0);
   });
+
+  group('G5: pass-and-play', () {
+    test('two players sit opposite, three take red to yellow, four take every seat; bots fill the rest', () {
+      expect(passAndPlaySeats(1), {0});
+      expect(passAndPlaySeats(2), {0, 2});
+      expect(passAndPlaySeats(3), {0, 1, 2});
+      expect(passAndPlaySeats(4), {0, 1, 2, 3});
+      for (var players = 2; players <= 4; players++) {
+        final match = OfflineMatch(FakeClock(), humans: passAndPlaySeats(players), random: Random(1));
+        final kinds = [for (final seat in match.state.seats) seat.kind];
+        expect(kinds.where((kind) => kind == SeatKind.human).length, players);
+        expect(kinds.where((kind) => kind == SeatKind.bot).length, 4 - players);
+        expect(match.humanSeats, passAndPlaySeats(players));
+        expect(match.humanSeat, 0, reason: 'red is the first player');
+      }
+    });
+
+    test('roll and move act for the human seat to move, never for a bot seat', () {
+      final clock = FakeClock();
+      final yellowToMove = offlineStart(humans: {0, 2})
+        ..turn = 2
+        ..phase = Phase.move
+        ..die = 6;
+      final match = OfflineMatch(clock, random: Random(1), initial: yellowToMove);
+      expect(match.humanSeats, {0, 2});
+      expect(match.actingSeat, 2);
+      expect(match.move(0), isA<Accepted>());
+      expect(match.state.seats[2].tokens[0], 0, reason: 'yellow, not red, left its yard');
+      expect(match.state.turn, 2, reason: 'a six rolls again');
+      expect(match.roll(), isA<Accepted>());
+
+      final greenToRoll = OfflineMatch(
+        clock,
+        humans: {0, 2},
+        random: Random(1),
+        initial: offlineStart(humans: {0, 2})..turn = 1,
+      );
+      expect(greenToRoll.roll(), isA<Rejected>(), reason: 'green is a bot');
+    });
+
+    test('a bot seat plays on its own between the humans', () {
+      final clock = FakeClock();
+      final match = OfflineMatch(
+        clock,
+        humans: {0, 2},
+        random: Random(3),
+        initial: offlineStart(humans: {0, 2})..turn = 1,
+      );
+      clock.now = const Duration(seconds: 10);
+      expect(match.state.turn, isNot(1));
+    });
+  });
 }

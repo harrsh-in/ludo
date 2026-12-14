@@ -150,6 +150,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePlayComputer => 'Play against computer';
 
   @override
+  String get homePlayPhone => 'Play on this phone';
+
+  @override
   String get homePlayFriends => 'Play with friends';
 
   @override
@@ -157,6 +160,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeResume => 'Resume game';
+
+  @override
+  String get playersTitle => 'How many players?';
+
+  @override
+  String playersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count players');
+    return '$_temp0';
+  }
+
+  @override
+  String playersComputers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count computers', one: '1 computer', zero: 'No computers');
+    return '$_temp0';
+  }
 
   @override
   String get seatComputer => 'Computer';

@@ -30,7 +30,7 @@ class ActionRegion extends StatelessWidget {
 
   final GameState state;
 
-  /// Seat of the player holding this device.
+  /// Seat of the player holding this device; in pass-and-play, the human seat to move.
   final int seat;
   final VoidCallback? onRoll;
   final ValueChanged<int>? onMove;

@@ -6,7 +6,7 @@ One rule set for online, offline and bot games. The rules follow the common game
 
 - Every game has four seats and four colours. Turns go clockwise.
 - Online: 2–4 humans. Bots fill the empty seats before the start.
-- Offline: one human and three bots, or pass-and-play with 2–4 humans sharing one phone and bots in the empty seats.
+- Offline: one human and three bots, or pass-and-play with 2–4 humans sharing one phone and bots in the empty seats. Two humans sit opposite, red and yellow; three are red, green and yellow. Red plays first.
 
 ## Play
 

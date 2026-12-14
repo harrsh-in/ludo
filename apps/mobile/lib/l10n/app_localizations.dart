@@ -292,6 +292,12 @@ abstract class AppLocalizations {
   /// **'Play against computer'**
   String get homePlayComputer;
 
+  /// home.playPhone: play mode card for pass-and-play, 2–4 people sharing one phone with computers in the empty seats.
+  ///
+  /// In en, this message translates to:
+  /// **'Play on this phone'**
+  String get homePlayPhone;
+
   /// home.playFriends: play mode card for a private online room.
   ///
   /// In en, this message translates to:
@@ -309,6 +315,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume game'**
   String get homeResume;
+
+  /// players.title: heading of the pass-and-play setup, where the players choose how many share the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'How many players?'**
+  String get playersTitle;
+
+  /// players.count: setup card for a game of count people (2–4) on one phone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} players}}'**
+  String playersCount(int count);
+
+  /// players.computers: under a setup card, how many computer seats fill the rest of the board.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No computers} =1{1 computer} other{{count} computers}}'**
+  String playersComputers(int count);
 
   /// seat.computer: a seat played by a bot.
   ///

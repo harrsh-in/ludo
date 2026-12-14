@@ -127,12 +127,27 @@
 
   "homePlayComputer": "Play against computer",
   "@homePlayComputer": { "description": "home.playComputer: play mode card that starts an offline game against three computer seats." },
+  "homePlayPhone": "Play on this phone",
+  "@homePlayPhone": { "description": "home.playPhone: play mode card for pass-and-play, 2–4 people sharing one phone with computers in the empty seats." },
   "homePlayFriends": "Play with friends",
   "@homePlayFriends": { "description": "home.playFriends: play mode card for a private online room." },
   "homeComingSoon": "Coming soon",
   "@homeComingSoon": { "description": "home.comingSoon: under a play mode that is not available yet." },
   "homeResume": "Resume game",
   "@homeResume": { "description": "home.resume: returns to the game still in progress." },
+
+  "playersTitle": "How many players?",
+  "@playersTitle": { "description": "players.title: heading of the pass-and-play setup, where the players choose how many share the phone." },
+  "playersCount": "{count, plural, other{{count} players}}",
+  "@playersCount": {
+    "description": "players.count: setup card for a game of count people (2–4) on one phone.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "playersComputers": "{count, plural, =0{No computers} =1{1 computer} other{{count} computers}}",
+  "@playersComputers": {
+    "description": "players.computers: under a setup card, how many computer seats fill the rest of the board.",
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "seatComputer": "Computer",
   "@seatComputer": { "description": "seat.computer: a seat played by a bot." },

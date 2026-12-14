@@ -1,4 +1,4 @@
-// Offline match screen: the human plays red against three bots on this device. Top to bottom: turn bar, the two seats drawn at the top, the board, the two seats drawn at the bottom, the action region; all follow the human's seat. Bots roll and move on their own after a thinking pause. Once the game is over the finished board stays a moment, then the results take its place.
+// Offline match screen: one human plays red against three bots, or 2–4 humans share the phone with bots in the empty seats. Top to bottom: turn bar, the two seats drawn at the top, the board, the two seats drawn at the bottom, the action region. The board is drawn from the first human's seat and never turns; the action region and board taps act for the human seat to move. Bots roll and move on their own after a thinking pause. Once the game is over the finished board stays a moment, then the results take its place.
 
 import 'dart:async';
 
@@ -88,6 +88,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
   @override
   Widget build(BuildContext context) {
     final seat = _match.humanSeat;
+    final acting = _match.humanSeats.contains(_state.turn) ? _state.turn : seat;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -105,7 +106,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
                     child: LudoBoard(
                       state: _state,
                       viewSeat: seat,
-                      choices: moveChoices(_state, seat),
+                      choices: moveChoices(_state, acting),
                       onChoose: (token) => _run(() => _match.move(token)),
                     ),
                   ),
@@ -113,12 +114,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
               ),
             ),
             SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: false),
-            ActionRegion(
-              state: _state,
-              seat: seat,
-              onRoll: () => _run(_match.roll),
-              onMove: (token) => _run(() => _match.move(token)),
-            ),
+            ActionRegion(state: _state, seat: acting, onRoll: () => _run(_match.roll), onMove: (token) => _run(() => _match.move(token))),
           ],
         ),
       ),
