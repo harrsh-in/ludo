@@ -1,4 +1,4 @@
-// Action region under the board (docs/design/system.md, compact match layout). It holds either the Roll button or one button per legal piece, never both. Piece buttons are the accessible path to every choice; board taps are optional.
+// Action region under the board (docs/design/system.md, compact match layout). It holds either the Roll button or one button per legal piece, never both, and Play again once the game is over. Piece buttons are the accessible path to every choice; board taps are optional.
 
 import 'dart:math' as math;
 
@@ -17,7 +17,7 @@ Set<int> moveChoices(GameState state, int seat) => {
 };
 
 class ActionRegion extends StatelessWidget {
-  const ActionRegion({super.key, required this.state, required this.seat, this.onRoll, this.onMove});
+  const ActionRegion({super.key, required this.state, required this.seat, this.onRoll, this.onMove, this.onPlayAgain});
 
   /// Height kept even when empty, so the board never jumps. Large text may grow it.
   static const double minHeight = 72;
@@ -34,12 +34,17 @@ class ActionRegion extends StatelessWidget {
   final VoidCallback? onRoll;
   final ValueChanged<int>? onMove;
 
+  /// Starts a new game. Offered once the game is over, until the results screen (M3-11) takes its place.
+  final VoidCallback? onPlayAgain;
+
   @override
   Widget build(BuildContext context) {
     final actions = legalActions(state).where((action) => action.seat == seat).toList();
     final Widget child;
-    if (actions.any((action) => action is RollAction)) {
-      child = _RollButton(onPressed: onRoll);
+    if (state.phase == Phase.ended && onPlayAgain != null) {
+      child = CardButton(key: const ValueKey('play-again'), label: playAgainLabel, onPressed: onPlayAgain);
+    } else if (actions.any((action) => action is RollAction)) {
+      child = CardButton(key: const ValueKey('roll'), label: rollLabel, onPressed: onRoll);
     } else if (actions.isNotEmpty) {
       child = _pieceRow([for (final action in actions) (action as MoveAction).token]);
     } else {
@@ -84,25 +89,25 @@ class ActionRegion extends StatelessWidget {
   );
 }
 
-class _RollButton extends StatelessWidget {
-  const _RollButton({required this.onPressed});
+/// A wide white card button on the cloth, like the board and the dice: Roll, and Play again once the game is over.
+class CardButton extends StatelessWidget {
+  const CardButton({super.key, required this.label, required this.onPressed});
 
+  final String label;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     return FilledButton(
-      key: const ValueKey('roll'),
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        // Card on the cloth, like the board and the dice.
         backgroundColor: BoardColours.surface,
         foregroundColor: BoardColours.ink,
         minimumSize: const Size(160, 56),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
       ),
-      child: const Text(rollLabel),
+      child: Text(label),
     );
   }
 }

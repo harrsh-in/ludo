@@ -40,7 +40,7 @@ Offline games follow the same rules. Backgrounding or a phone call does not paus
 - Dice are random and drawn the same way for every seat. A bot never sees future dice. It decides from the current die and the board everyone can see.
 - A bot plays to win and should feel like a careful person, not a machine. It weighs each legal move by the points below, usually plays the best one and sometimes another reasonable one.
 - One level in v1.x.
-- A bot rolls and moves after a thinking pause that varies like a person's: short for an obvious move, longer when the choice is close, always well inside the window. Pause lengths are provisional.
+- A bot rolls and moves after a thinking pause that varies like a person's: short for an obvious move, longer when the choice is close, always well inside the window. Pause lengths are provisional: 0.7–1.5 s before a roll; before a move 0.5–0.9 s when only one move exists, 0.9–1.6 s when one move is clearly best, and 1.6–3.0 s when another move is within 8 points of the best. Tokens on the same place count as one move.
 
 | ID | Bot choice |
 |---|---|

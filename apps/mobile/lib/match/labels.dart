@@ -6,6 +6,9 @@ import 'move_outcome.dart';
 
 const String rollLabel = 'Roll';
 
+/// Key results.playAgain.
+const String playAgainLabel = 'Play again';
+
 /// Keys turn.roll, turn.choosePiece, turn.waiting, turn.otherRolled and turn.gameOver, for the turn bar of the player at [viewSeat].
 String turnLabel(GameState state, int viewSeat) {
   if (state.phase == Phase.ended) return 'Game over';

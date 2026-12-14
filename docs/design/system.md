@@ -93,5 +93,6 @@ Use message keys such as turn.roll, turn.choosePiece and room.seatsRemaining. Us
 | seat.quit | {name} left the game |
 | turn.missedWarning | {count, plural, =1{1 more missed turn and you leave the game} other{{count} more missed turns and you leave the game}} |
 | invite.unavailable | This game is not available. Check the code or ask for a new link. |
+| results.playAgain | Play again |
 
 Read the timer aloud only on phase changes and at a single reminder, not every second. The reminder point is provisional.

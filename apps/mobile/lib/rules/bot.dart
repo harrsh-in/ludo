@@ -114,3 +114,18 @@ int? chooseBotToken(GameState state, [double Function()? random]) {
   final pool = others.isNotEmpty && draw() < _offBestChance ? others : choices.best;
   return pool[min((draw() * pool.length).floor(), pool.length - 1)];
 }
+
+/// How long a bot thinks before acting in the current phase, like a person (rules.md, Bots). Lengths are provisional.
+///
+/// Rolling takes 0.7–1.5 s. A move takes 0.5–0.9 s when only one move exists, 0.9–1.6 s when one move is clearly best, and 1.6–3.0 s when another move is within reach of the best. Tokens on the same place make the same move, so they count once. Every pause stays far inside the 20 s and 40 s windows. [random] returns a number in [0, 1).
+Duration thinkingPause(GameState state, [double Function()? random]) {
+  final draw = random ?? Random().nextDouble;
+  Duration between(int fromMs, int toMs) => Duration(milliseconds: fromMs + (draw() * (toMs - fromMs)).round());
+  if (state.phase != Phase.move) return between(700, 1500);
+  final tokens = state.seats[state.turn].tokens;
+  int moves(Iterable<int> choice) => choice.map((token) => tokens[token]).toSet().length;
+  final options = botOptions(state);
+  if (moves(options.map((option) => option.token)) <= 1) return between(500, 900);
+  final choices = botChoices(state);
+  return moves(choices.good) > 1 ? between(1600, 3000) : between(900, 1600);
+}
