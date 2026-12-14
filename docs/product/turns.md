@@ -44,4 +44,4 @@ One transition path per match processes player actions, bot actions and expiry i
 | Phone clock is wrong | Countdown uses the server time offset. Only server acceptance counts. |
 | Server unavailable across a deadline | After recovery the current phase gets a fresh full window. Deadlines that passed during the outage apply no timeout and add no missed chance. |
 
-Offline games use the same windows on a local elapsed-time clock and never pause (Q rules in [rules](rules.md)).
+Offline games use the same windows on a local elapsed-time clock and never pause (Q rules in [rules](rules.md)). Time the phone spends asleep counts, and a device clock set backwards never rewinds the match. After a long absence each passed window expires at its own deadline, in order.

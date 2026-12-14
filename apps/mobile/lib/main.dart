@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'board/board_view.dart';
 import 'board/homes.dart';
 import 'match/action_region.dart';
+import 'match/clock.dart';
+import 'match/timed_match.dart';
 import 'rules/engine.dart';
 
 void main() {
@@ -40,7 +43,7 @@ class LudoApp extends StatelessWidget {
   }
 }
 
-/// Temporary preview of the board and action region: whoever's turn it is can roll and move, so every seat is played from this device. No bots or timers yet. The offline match (M3-04) replaces it.
+/// Temporary preview of the board and action region: whoever's turn it is can roll and move, so every seat is played from this device. Turn windows run on the device clock; no bots yet. The offline match (M3-04) replaces it.
 class BoardPreview extends StatefulWidget {
   const BoardPreview({super.key});
 
@@ -50,17 +53,39 @@ class BoardPreview extends StatefulWidget {
 
 class _BoardPreviewState extends State<BoardPreview> {
   final _random = Random();
-  GameState _state = startingPosition();
+  final _match = TimedMatch(startingPosition(), DeviceClock());
+  late GameState _state = _match.state;
+  int? _secondsLeft;
+  late final Timer _ticker;
 
-  void _run(Command command) {
-    final result = apply(_state, command);
-    if (result is Accepted) setState(() => _state = result.state);
+  @override
+  void initState() {
+    super.initState();
+    _secondsLeft = _match.secondsLeft;
+    // Redraw the countdown and apply passed deadlines a few times a second.
+    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  void _refresh() => setState(() {
+    _secondsLeft = _match.secondsLeft;
+    _state = _match.state;
+  });
+
+  void _run(ApplyResult Function() action) {
+    if (action() is Accepted) _refresh();
   }
 
   String get _status {
     if (_state.phase == Phase.ended) return 'Game over';
     final name = homeStyles[_state.turn].name;
-    return _state.phase == Phase.roll ? '$name to roll' : '$name rolled ${_state.die} • Choose a piece';
+    final phase = _state.phase == Phase.roll ? '$name to roll' : '$name rolled ${_state.die} • Choose a piece';
+    return '$phase • ${_secondsLeft}s';
   }
 
   @override
@@ -80,14 +105,18 @@ class _BoardPreviewState extends State<BoardPreview> {
             Text(_status, style: const TextStyle(fontSize: 18, color: BoardColours.ink)),
             Expanded(
               child: Center(
-                child: LudoBoard(state: _state, choices: moveChoices(_state, seat), onChoose: (token) => _run(MoveCommand(seat, token))),
+                child: LudoBoard(
+                  state: _state,
+                  choices: moveChoices(_state, seat),
+                  onChoose: (token) => _run(() => _match.move(seat, token)),
+                ),
               ),
             ),
             ActionRegion(
               state: _state,
               seat: seat,
-              onRoll: () => _run(RollCommand(seat, _random.nextInt(6) + 1)),
-              onMove: (token) => _run(MoveCommand(seat, token)),
+              onRoll: () => _run(() => _match.roll(seat, _random.nextInt(6) + 1)),
+              onMove: (token) => _run(() => _match.move(seat, token)),
             ),
           ],
         ),
