@@ -73,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
         (context) => ResultsScreen(
           state: state,
           viewSeat: match.humanSeat,
+          shared: match.shared,
           onPlayAgain: () {
             setState(() => _match = _newMatch(match.humanSeats));
             _openMatch(replace: true);

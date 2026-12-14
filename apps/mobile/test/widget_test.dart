@@ -14,6 +14,7 @@ import 'package:ludo/rules/engine.dart';
 
 import 'timed_match_test.dart' show FakeClock;
 import 'l10n.dart';
+import 'seat_panel_test.dart' show LoadedDice;
 
 String turnLabel(WidgetTester tester) => tester.widget<Text>(find.byKey(const ValueKey('turn-label'))).data!;
 
@@ -239,6 +240,51 @@ void main() {
     expect(match.rolls[2], isNotNull, reason: 'yellow rolled');
     expect(match.rolls[0], isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('G5, U7: a shared phone names each human by colour and each bot Computer, with the board fixed from red\'s side', (
+    tester,
+  ) async {
+    final clock = FakeClock();
+    final match = OfflineMatch(clock, humans: {0, 2}, random: LoadedDice([3, 2, 5]));
+    await tester.pumpWidget(localized(OfflineMatchScreen(match: match)));
+    int boardSeat() => tester.widget<LudoBoard>(find.byType(LudoBoard)).viewSeat;
+    String panel(int seat) => tester.getSemantics(find.byKey(ValueKey('panel-$seat'))).label;
+
+    expect(turnLabel(tester), 'Red’s turn to roll');
+    expect(boardSeat(), 0);
+    expect([for (var seat = 0; seat < 4; seat++) panel(seat)], ['Red', 'Green computer', 'Yellow', 'Blue computer']);
+    expect(find.descendant(of: find.byKey(const ValueKey('panel-1')), matching: find.text('Computer')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('panel-2')), matching: find.text('Yellow')), findsOneWidget);
+    expect(tester.getSemantics(find.byKey(const ValueKey('board-summary'))).label, isNot(contains('you')));
+
+    await tester.tap(find.byKey(const ValueKey('roll')));
+    await tester.pump();
+    expect(turnLabel(tester), 'Green computer’s turn', reason: 'red rolled 3 with every piece in its yard');
+    expect(panel(0), 'Red, last roll 3');
+
+    // Green's bot rolls 2 and passes; yellow is to roll on the same phone, and the board does not turn.
+    clock.now = const Duration(seconds: 3);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(turnLabel(tester), 'Yellow’s turn to roll');
+    expect(boardSeat(), 0);
+    expect(find.byKey(const ValueKey('roll')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('roll')));
+    await tester.pump();
+    expect(panel(2), 'Yellow, last roll 5');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('G5: results on a shared phone list each human as Player under its colour and bots as Computer', (tester) async {
+    final finished = offlineStart(humans: {0, 2})
+      ..phase = Phase.ended
+      ..places.addAll([2, 1, 0, 3]);
+    await tester.pumpWidget(localized(ResultsScreen(state: finished, viewSeat: 0, shared: true, onPlayAgain: () {}, onHome: () {})));
+    expect(
+      [for (var place = 1; place <= 4; place++) tester.getSemantics(find.byKey(ValueKey('place-$place'))).label],
+      ['Place 1: Yellow, Player', 'Place 2: Green, Computer', 'Place 3: Red, Player', 'Place 4: Blue, Computer'],
+    );
+    expect(find.text('You'), findsNothing);
   });
 
   testWidgets('Play again after a pass-and-play game starts the same players again', (tester) async {

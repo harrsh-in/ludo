@@ -10,7 +10,7 @@ import '../theme.dart';
 import 'labels.dart';
 
 class TurnBar extends StatefulWidget {
-  const TurnBar({super.key, required this.state, required this.viewSeat, required this.secondsLeft});
+  const TurnBar({super.key, required this.state, required this.viewSeat, required this.secondsLeft, this.shared = false});
 
   /// Height at normal text size. Large text may grow it; the label narrows first, then wraps, never clips.
   static const double minHeight = 40;
@@ -28,6 +28,12 @@ class TurnBar extends StatefulWidget {
   /// Whole seconds left in the current window, or null when no window runs.
   final int? secondsLeft;
 
+  /// Whether several players share this phone: each human seat is then named, and the reminder comes in every human's window.
+  final bool shared;
+
+  /// Whether the seat to move is played on this phone.
+  bool get ownTurn => shared ? state.seats[state.turn].kind == SeatKind.human : state.turn == viewSeat;
+
   @override
   State<TurnBar> createState() => _TurnBarState();
 }
@@ -39,7 +45,7 @@ class _TurnBarState extends State<TurnBar> {
     final state = widget.state;
     final samePhase = old.state.turn == state.turn && old.state.phase == state.phase && old.state.die == state.die;
     final (before, now) = (old.secondsLeft, widget.secondsLeft);
-    if (state.turn != widget.viewSeat || state.phase == Phase.ended || !samePhase || before == null || now == null) return;
+    if (!widget.ownTurn || state.phase == Phase.ended || !samePhase || before == null || now == null) return;
     if (before > TurnBar.reminderSeconds && now <= TurnBar.reminderSeconds) {
       SemanticsService.sendAnnouncement(View.of(context), AppLocalizations.of(context).turnSecondsLeft(now), Directionality.of(context));
     }
@@ -71,7 +77,11 @@ class _TurnBarState extends State<TurnBar> {
               // A live region announces the label when the turn or phase changes, never the ticking timer.
               child: Semantics(
                 liveRegion: true,
-                child: Text(turnLabel(l, state, viewSeat), key: const ValueKey('turn-label'), style: style),
+                child: Text(
+                  turnLabel(l, state, viewSeat, shared: widget.shared),
+                  key: const ValueKey('turn-label'),
+                  style: style,
+                ),
               ),
             ),
             SizedBox(

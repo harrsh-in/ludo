@@ -65,6 +65,14 @@ void main() {
     'four piece choices': withRed(const [-1, 5, 20, 30]),
     'another seat rolled': withRed(const [-1, -1, -1, -1], turn: 2),
     'game over': finished,
+    'shared phone, yellow rolled': offlineStart(humans: {0, 2})
+      ..turn = 2
+      ..phase = Phase.move
+      ..die = 6,
+    'shared phone, a computer rolled': offlineStart(humans: {0, 2})
+      ..turn = 3
+      ..phase = Phase.move
+      ..die = 6,
   };
 
   /// Pumps [screen] at text scale 2.0 with the pseudo-translation, then checks that no text is clipped and every listed control keeps a 48 dp target on screen.
@@ -86,7 +94,22 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('['), findsWidgets, reason: 'the pseudo-translation is shown');
     expectNothingClipped(tester, size);
-    const keys = ['roll', 'play-again', 'results-home', 'play-computer', 'play-friends', 'resume', 'move-0', 'move-1', 'move-2', 'move-3'];
+    const keys = [
+      'roll',
+      'play-again',
+      'results-home',
+      'play-computer',
+      'play-phone',
+      'play-friends',
+      'resume',
+      'players-2',
+      'players-3',
+      'players-4',
+      'move-0',
+      'move-1',
+      'move-2',
+      'move-3',
+    ];
     for (final key in keys) {
       final finder = find.byKey(ValueKey(key));
       if (finder.evaluate().isEmpty) continue;
@@ -128,6 +151,13 @@ void main() {
           expect(find.byKey(const ValueKey('resume')), findsOneWidget);
         },
       );
+    });
+
+    testWidgets('U2: shared-phone results on $width dp at text scale 2.0 with a long pseudo-translation: nothing clipped', (tester) async {
+      final shared = offlineStart(humans: {0, 2})
+        ..phase = Phase.ended
+        ..places.addAll([2, 1, 0, 3]);
+      await checkLargeText(tester, width, ResultsScreen(state: shared, viewSeat: 0, shared: true, onPlayAgain: () {}, onHome: () {}));
     });
 
     testWidgets('U2: players question on $width dp at text scale 2.0 with a long pseudo-translation: nothing clipped', (tester) async {

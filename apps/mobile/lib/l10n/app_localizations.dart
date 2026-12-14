@@ -106,6 +106,18 @@ abstract class AppLocalizations {
   /// **'You rolled {die}. Choose a piece'**
   String turnChoosePiece(int die);
 
+  /// turn.rollNamed: turn bar on a phone shared by several players, when the human seat named must roll. name is a colour name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s turn to roll'**
+  String turnRollNamed(String name);
+
+  /// turn.choosePieceNamed: turn bar on a phone shared by several players, when the human seat named must move.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rolled {die}. Choose a piece'**
+  String turnChoosePieceNamed(String name, int die);
+
   /// turn.waiting: turn bar while another seat must roll. name is a colour name offline or a nickname online.
   ///
   /// In en, this message translates to:
@@ -339,6 +351,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Computer'**
   String get seatComputer;
+
+  /// seat.player: a human seat on a phone shared by several players, in the results beside its colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get seatPlayer;
+
+  /// seat.colourComputer: a bot seat on a phone shared by several players, in the turn bar and TalkBack, so it is not taken for a player.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour} computer'**
+  String seatColourComputer(String colour);
 
   /// seat.you: the player holding this phone, in the results.
   ///

@@ -22,7 +22,7 @@ Use dark ink on yellow and light labels on dark homes after contrast checks. Whi
 1. Home shows a clear resume action when appropriate, three play modes as large card buttons on the cloth (Play against computer, Play on this phone, Play with friends) and quiet settings. Play on this phone asks “How many players?” with one large card each for 2, 3 and 4 players, showing the homes they play and how many computers take the empty seats; choosing starts the game, and Back from the game returns home. Two players sit opposite as red and yellow; three are red, green and yellow. Guest play stays visible during platform sign-in. Play with friends shows “Coming soon” and cannot be used until online rooms exist. Back from an offline game keeps it: Resume game returns to it until its results show, and the game carries on meanwhile.
 2. Lobby shows code, Copy, Share, QR, open seats and named computer seats. Separate Start from the banner. Use the platform share sheet.
 3. Match uses a turn bar with a stable timer, seat panels above and below a square board, and a large action area. Use “Your turn to roll”, “You rolled 4. Choose a piece” and “Reconnecting…”. Never show a cached roll as accepted. Announce phase changes with TalkBack without reading every second.
-4. Results list places 1–4 with each seat’s shape, colour name and player name, place numbers at 32 sp, then clear exit or replay options if supported. No rankings service. A finished game keeps its last board for 1.5 s, so the last piece is seen landing, then the results take its place. Offline the player is “You” and bots “Computer”; in pass-and-play each human is named by colour; the options are Play again and Home. TalkBack reads each row as one line.
+4. Results list places 1–4 with each seat’s shape, colour name and player name, place numbers at 32 sp, then clear exit or replay options if supported. No rankings service. A finished game keeps its last board for 1.5 s, so the last piece is seen landing, then the results take its place. Offline the player is “You” and bots “Computer”; in pass-and-play no seat is “You”: each human row reads like “Red, Player” and each bot “Green, Computer”; the options are Play again and Home. TalkBack reads each row as one line.
 
 A 15-cell-wide board on a 360 dp phone gives at most 24 dp per cell. Do not pretend every cell can be a separate 48 dp target. Highlight legal pieces and provide a second row of large, numbered piece choices with destination previews and accessible labels. Group overlapping pieces. Keep the board visible with large text and test short screens.
 
@@ -42,7 +42,7 @@ Reference screen 360 × 640 dp, portrait. Heights in dp are provisional. The ari
 
 The regions add up to 568 dp: the reference screen less a 24 dp status bar and a 48 dp navigation bar.
 
-Each phone turns the board so its own home is drawn bottom-left, nearest the thumb and the action region. Seats keep their clockwise order: seen from red, green is top-left, yellow top-right and blue bottom-right. Only the drawing turns; positions, rules and messages are unchanged. A pass-and-play match draws its first player's home bottom-left and never turns; the turn bar names the colour to move, like “Green’s turn to roll”.
+Each phone turns the board so its own home is drawn bottom-left, nearest the thumb and the action region. Seats keep their clockwise order: seen from red, green is top-left, yellow top-right and blue bottom-right. Only the drawing turns; positions, rules and messages are unchanged. A pass-and-play match draws its first player's home bottom-left and never turns; the turn bar names the colour to move, like “Yellow’s turn to roll” and “Yellow rolled 4. Choose a piece”, and calls a bot by colour, like “Green computer’s turn”. Its seat panels show each human’s colour and each bot as Computer; TalkBack reads a bot’s panel and board line as “Green computer”. The 5-second timer reminder comes in every human’s window.
 
 The action region holds either Roll or the piece choices, never both. Each piece button’s label reads like “Red 2, start to square 14”. Places count along the player’s own path: yard, start, square 1–55 (51–55 are the home column), then home. The button shows the piece and one word for what the move does: Out, Capture, Sent back (onto an opponent block), Home, Safe (start, star or home column) or Move. The label gives the full choice and adds the outcome when the places alone do not say it, like “Red 2, square 5 to square 8, safe square”. Grouped pieces on one cell appear as separate buttons. When it is the player’s move, each ringed piece also shows a faint outline of its shape, with its number, on the square it would land on. Outlines that land on one square share it like grouped pieces. They sit above other pieces, so a capture still shows, and under every ringed piece.
 
@@ -78,6 +78,8 @@ The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLo
 | action.roll | Roll |
 | turn.roll | Your turn to roll |
 | turn.choosePiece | You rolled {die}. Choose a piece |
+| turn.rollNamed | {name}’s turn to roll |
+| turn.choosePieceNamed | {name} rolled {die}. Choose a piece |
 | turn.waiting | {name}’s turn |
 | turn.otherRolled | {name} rolled {die} |
 | turn.gameOver | Game over |
@@ -97,6 +99,8 @@ The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLo
 | place.square | square {number} |
 | seat.lastRoll | {name}, last roll {die} |
 | seat.computer | Computer |
+| seat.player | Player |
+| seat.colourComputer | {colour} computer |
 | seat.disconnected | {name} is reconnecting |
 | connection.reconnecting | Reconnecting… |
 | notify.yourTurn | Your turn to roll. You have 20 seconds. |

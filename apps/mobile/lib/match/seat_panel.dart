@@ -15,7 +15,7 @@ import 'offline_match.dart' show SeatRoll;
 ///
 /// Seen from [viewSeat], whose home is bottom-left, seats run clockwise: the next seat top-left, then top-right, then bottom-right.
 class SeatRow extends StatelessWidget {
-  const SeatRow({super.key, required this.state, required this.rolls, required this.viewSeat, required this.top});
+  const SeatRow({super.key, required this.state, required this.rolls, required this.viewSeat, required this.top, this.shared = false});
 
   static const double gap = 8;
 
@@ -26,6 +26,9 @@ class SeatRow extends StatelessWidget {
   /// Whether this is the row above the board.
   final bool top;
 
+  /// Whether several players share this phone: each human seat shows its colour and each bot Computer.
+  final bool shared;
+
   /// Seats in this row, left then right.
   List<int> get seats {
     int at(int step) => (viewSeat + step) % Board.seats;
@@ -34,6 +37,8 @@ class SeatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final botName = shared ? l.seatComputer : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Row(
@@ -43,6 +48,8 @@ class SeatRow extends StatelessWidget {
             Expanded(
               child: SeatPanel(
                 seat: seat,
+                name: state.seats[seat].kind == SeatKind.bot ? botName : null,
+                spokenName: seatName(l, state, seat, shared: shared),
                 toMove: state.phase != Phase.ended && state.turn == seat,
                 roll: rolls[seat],
                 alignEnd: seat == seats.last,
@@ -55,12 +62,26 @@ class SeatRow extends StatelessWidget {
 }
 
 class SeatPanel extends StatelessWidget {
-  const SeatPanel({super.key, required this.seat, required this.toMove, required this.roll, this.alignEnd = false});
+  const SeatPanel({
+    super.key,
+    required this.seat,
+    required this.toMove,
+    required this.roll,
+    this.alignEnd = false,
+    this.name,
+    this.spokenName,
+  });
 
   /// Height at normal text size. Large text shrinks the name to fit rather than growing the panel.
   static const double height = 48;
 
   final int seat;
+
+  /// Name shown beside the home shape; the seat's colour when null.
+  final String? name;
+
+  /// Name TalkBack reads for the panel; [name] when null.
+  final String? spokenName;
 
   /// Whether this seat is to move: drawn as a white card.
   final bool toMove;
@@ -72,7 +93,8 @@ class SeatPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final name = colourName(l, seat);
+    final name = this.name ?? colourName(l, seat);
+    final spoken = spokenName ?? name;
     final roll = this.roll;
     final ink = toMove ? BoardColours.ink : BoardColours.thread;
     final shape = HomeMark(seat: seat);
@@ -92,7 +114,7 @@ class SeatPanel extends StatelessWidget {
     return Semantics(
       key: ValueKey('panel-$seat'),
       container: true,
-      label: roll == null ? name : l.seatLastRoll(name, roll.die),
+      label: roll == null ? spoken : l.seatLastRoll(spoken, roll.die),
       child: ExcludeSemantics(
         child: Container(
           height: height,

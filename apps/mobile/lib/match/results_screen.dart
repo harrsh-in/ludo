@@ -10,13 +10,23 @@ import 'labels.dart';
 import 'seat_panel.dart';
 
 class ResultsScreen extends StatelessWidget {
-  const ResultsScreen({super.key, required this.state, required this.viewSeat, required this.onPlayAgain, required this.onHome});
+  const ResultsScreen({
+    super.key,
+    required this.state,
+    required this.viewSeat,
+    required this.onPlayAgain,
+    required this.onHome,
+    this.shared = false,
+  });
 
   /// The finished game; its places list the seats from first to last.
   final GameState state;
 
   /// Seat of the player holding this device, named "You".
   final int viewSeat;
+
+  /// Whether several players shared this phone: no seat is "You"; each human is a Player under its colour.
+  final bool shared;
   final VoidCallback onPlayAgain;
   final VoidCallback onHome;
 
@@ -44,7 +54,7 @@ class ResultsScreen extends StatelessWidget {
                         key: ValueKey('place-${index + 1}'),
                         place: index + 1,
                         seat: state.places[index],
-                        name: playerName(l, state, state.places[index], viewSeat),
+                        name: playerName(l, state, state.places[index], viewSeat, shared: shared),
                       ),
                   ],
                 ),

@@ -47,7 +47,7 @@ Offline play ships to the Play Store before any online feature (D33). Online mil
 | ID | Task | Depends | Tests | Status |
 |---|---|---|---|---|
 | M13-01 | Pass-and-play setup: Play on this phone card on Home, choose 2–4 players, bots fill the empty seats | M3-11 | G5 | done |
-| M13-02 | Pass-and-play match: only the seat to move can act, board fixed with the first player's home bottom-left, turn bar, seat panels, TalkBack and results name each human by colour and bots Computer | M13-01 | G5, U7 | todo |
+| M13-02 | Pass-and-play match: only the seat to move can act, board fixed with the first player's home bottom-left, turn bar, seat panels, TalkBack and results name each human by colour and bots Computer | M13-01 | G5, U7 | done |
 | M13-03 | Leave in the offline match with confirmation; on a shared phone it asks which colour leaves | M3-11 | QT2, QT3 | todo |
 | M13-04 | App icon, splash screen on the cloth, version 1.0.0 | – | – | todo |
 | M12-01 | Choose the entry-level test phone | – | – | blocked |

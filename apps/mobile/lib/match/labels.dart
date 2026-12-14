@@ -13,14 +13,24 @@ String colourName(AppLocalizations l, int seat) => switch (seat) {
   _ => throw RangeError.range(seat, 0, Board.seats - 1, 'seat'),
 };
 
-/// Keys turn.roll, turn.choosePiece, turn.waiting, turn.otherRolled and turn.gameOver, for the turn bar of the player at [viewSeat].
-String turnLabel(AppLocalizations l, GameState state, int viewSeat) {
+/// Keys colour.* and seat.colourComputer: what a [shared] phone calls a seat, where every human is named by colour and a bot like "Green computer". Elsewhere each seat goes by its colour.
+String seatName(AppLocalizations l, GameState state, int seat, {bool shared = false}) {
+  final colour = colourName(l, seat);
+  return shared && state.seats[seat].kind == SeatKind.bot ? l.seatColourComputer(colour) : colour;
+}
+
+/// Keys turn.roll, turn.choosePiece, turn.rollNamed, turn.choosePieceNamed, turn.waiting, turn.otherRolled and turn.gameOver, for the turn bar of the player at [viewSeat]. On a [shared] phone there is no "you": each human seat to move is called by name.
+String turnLabel(AppLocalizations l, GameState state, int viewSeat, {bool shared = false}) {
   if (state.phase == Phase.ended) return l.turnGameOver;
-  if (state.turn == viewSeat) {
-    return state.phase == Phase.roll ? l.turnRoll : l.turnChoosePiece(state.die);
+  final name = seatName(l, state, state.turn, shared: shared);
+  final roll = state.phase == Phase.roll;
+  if (shared && state.seats[state.turn].kind == SeatKind.human) {
+    return roll ? l.turnRollNamed(name) : l.turnChoosePieceNamed(name, state.die);
   }
-  final name = colourName(l, state.turn);
-  return state.phase == Phase.roll ? l.turnWaiting(name) : l.turnOtherRolled(name, state.die);
+  if (!shared && state.turn == viewSeat) {
+    return roll ? l.turnRoll : l.turnChoosePiece(state.die);
+  }
+  return roll ? l.turnWaiting(name) : l.turnOtherRolled(name, state.die);
 }
 
 /// Keys place.*: a position in the player's own count: yard, start, square 1–55 along their path, then home.
@@ -52,12 +62,12 @@ String pieceChoiceLabel(AppLocalizations l, int seat, int token, int from, int t
   };
 }
 
-/// Keys board.label, board.seat, board.seatYou, board.piece and seat.quit: what TalkBack reads for the board, one line per seat, the player's own first, then clockwise.
-String boardSummary(AppLocalizations l, GameState state, int viewSeat) {
+/// Keys board.label, board.seat, board.seatYou, board.piece and seat.quit: what TalkBack reads for the board, one line per seat, from [viewSeat] clockwise. On a [shared] phone no seat is "you" and bots are named as in [seatName].
+String boardSummary(AppLocalizations l, GameState state, int viewSeat, {bool shared = false}) {
   final lines = [l.boardLabel];
   for (var step = 0; step < state.seats.length; step++) {
     final seat = (viewSeat + step) % state.seats.length;
-    final colour = colourName(l, seat);
+    final colour = seatName(l, state, seat, shared: shared);
     final value = state.seats[seat];
     if (value.status == SeatStatus.quit) {
       lines.add(l.seatQuit(colour));
@@ -65,14 +75,15 @@ String boardSummary(AppLocalizations l, GameState state, int viewSeat) {
     }
     final pieces = [for (var token = 0; token < value.tokens.length; token++) l.boardPiece(token + 1, placeName(l, value.tokens[token]))]
         .join(', ');
-    lines.add(seat == viewSeat ? l.boardSeatYou(colour, pieces) : l.boardSeat(colour, pieces));
+    lines.add(!shared && seat == viewSeat ? l.boardSeatYou(colour, pieces) : l.boardSeat(colour, pieces));
   }
   return lines.join('\n');
 }
 
-/// Keys seat.you and seat.computer: who plays [seat], seen from [viewSeat]. Another human shows by colour until online nicknames exist.
-String playerName(AppLocalizations l, GameState state, int seat, int viewSeat) {
-  if (seat == viewSeat) return l.seatYou;
+/// Keys seat.you, seat.player and seat.computer: who plays [seat], seen from [viewSeat], beside its colour in the results. On a [shared] phone each human is a Player, already named by colour. Another human shows by colour until online nicknames exist.
+String playerName(AppLocalizations l, GameState state, int seat, int viewSeat, {bool shared = false}) {
   if (state.seats[seat].kind == SeatKind.bot) return l.seatComputer;
+  if (shared) return l.seatPlayer;
+  if (seat == viewSeat) return l.seatYou;
   return colourName(l, seat);
 }

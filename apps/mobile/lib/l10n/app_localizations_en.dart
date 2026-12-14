@@ -21,6 +21,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String turnRollNamed(String name) {
+    return '$name’s turn to roll';
+  }
+
+  @override
+  String turnChoosePieceNamed(String name, int die) {
+    return '$name rolled $die. Choose a piece';
+  }
+
+  @override
   String turnWaiting(String name) {
     return '$name’s turn';
   }
@@ -178,6 +188,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seatComputer => 'Computer';
+
+  @override
+  String get seatPlayer => 'Player';
+
+  @override
+  String seatColourComputer(String colour) {
+    return '$colour computer';
+  }
 
   @override
   String get seatYou => 'You';

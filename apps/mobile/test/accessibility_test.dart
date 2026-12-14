@@ -125,6 +125,31 @@ void main() {
     await stopTicker(tester);
   });
 
+  test('G5: on a shared phone the board summary names no seat "you" and calls bots by colour computer', () {
+    final state = offlineStart(humans: {0, 2});
+    final lines = boardSummary(en, state, 0, shared: true).split('\n');
+    expect(lines.skip(1).map((line) => line.split(':').first), ['Red', 'Green computer', 'Yellow', 'Blue computer']);
+  });
+
+  testWidgets('G5: on a shared phone TalkBack hears the reminder in every human\'s window, never a bot\'s', (tester) async {
+    Future<void> bar(GameState state, int seconds) => tester.pumpWidget(
+      localized(
+        Scaffold(
+          body: TurnBar(state: state, viewSeat: 0, secondsLeft: seconds, shared: true),
+        ),
+      ),
+    );
+    final yellow = offlineStart(humans: {0, 2})..turn = 2;
+    await bar(yellow, 6);
+    await bar(yellow, 5);
+    expect(tester.takeAnnouncements().map((a) => a.message), ['5 seconds left']);
+
+    final green = offlineStart(humans: {0, 2})..turn = 1;
+    await bar(green, 6);
+    await bar(green, 5);
+    expect(tester.takeAnnouncements(), isEmpty, reason: 'a bot\'s window');
+  });
+
   testWidgets('no reminder in another seat\'s window or when a new window opens', (tester) async {
     Future<void> bar(GameState state, int seconds) => tester.pumpWidget(
       localized(

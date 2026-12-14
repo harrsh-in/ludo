@@ -89,19 +89,20 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
   Widget build(BuildContext context) {
     final seat = _match.humanSeat;
     final acting = _match.humanSeats.contains(_state.turn) ? _state.turn : seat;
+    final shared = _match.shared;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            TurnBar(state: _state, viewSeat: seat, secondsLeft: _secondsLeft),
-            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: true),
+            TurnBar(state: _state, viewSeat: seat, secondsLeft: _secondsLeft, shared: shared),
+            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: true, shared: shared),
             Expanded(
               child: Center(
                 // TalkBack reads the board as one summary of every seat's pieces. Board taps add no semantics; the piece buttons below are the accessible way to move.
                 child: Semantics(
                   key: const ValueKey('board-summary'),
                   container: true,
-                  label: boardSummary(AppLocalizations.of(context), _state, seat),
+                  label: boardSummary(AppLocalizations.of(context), _state, seat, shared: shared),
                   child: BoardCard(
                     child: LudoBoard(
                       state: _state,
@@ -113,7 +114,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
                 ),
               ),
             ),
-            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: false),
+            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: false, shared: shared),
             ActionRegion(state: _state, seat: acting, onRoll: () => _run(_match.roll), onMove: (token) => _run(() => _match.move(token))),
           ],
         ),

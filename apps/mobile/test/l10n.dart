@@ -136,6 +136,14 @@ class PseudoLocalizations extends AppLocalizationsEn {
   String get seatComputer => pseudo(super.seatComputer);
   @override
   String get seatYou => pseudo(super.seatYou);
+  @override
+  String get seatPlayer => pseudo(super.seatPlayer);
+  @override
+  String seatColourComputer(String colour) => pseudo(super.seatColourComputer(colour));
+  @override
+  String turnRollNamed(String name) => pseudo(super.turnRollNamed(name));
+  @override
+  String turnChoosePieceNamed(String name, int die) => pseudo(super.turnChoosePieceNamed(name, die));
 }
 
 /// Loads the bundled Anek Latin, so layout tests measure real text widths, not the test font's 1 em squares.

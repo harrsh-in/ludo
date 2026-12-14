@@ -66,6 +66,9 @@ class OfflineMatch {
   /// The first human seat: the one whose home is drawn bottom-left, named You when it is the only human.
   late final int humanSeat;
 
+  /// Whether several humans share this phone (pass-and-play).
+  bool get shared => humanSeats.length > 1;
+
   /// The human seat that may act now: the seat to move when a human plays it, otherwise [humanSeat], whose actions are then rejected as out of turn.
   int get actingSeat {
     final turn = state.turn;

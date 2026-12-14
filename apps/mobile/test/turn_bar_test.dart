@@ -8,14 +8,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
 
-GameState stateAt(int turn, Phase phase, {int die = 0}) => GameState(
+GameState stateAt(int turn, Phase phase, {int die = 0, Set<int> humans = const {0}}) => GameState(
   turn: turn,
   phase: phase,
   die: die,
   sixes: 0,
   seats: [
     for (var seat = 0; seat < Board.seats; seat++)
-      Seat(kind: seat == 0 ? SeatKind.human : SeatKind.bot, status: SeatStatus.playing, missed: 0, tokens: const [-1, -1, -1, -1]),
+      Seat(
+        kind: humans.contains(seat) ? SeatKind.human : SeatKind.bot,
+        status: SeatStatus.playing,
+        missed: 0,
+        tokens: const [-1, -1, -1, -1],
+      ),
   ],
   finishOrder: const [],
   quitOrder: const [],
@@ -50,6 +55,16 @@ void main() {
     expect(turnLabel(en, stateAt(0, Phase.ended), 0), 'Game over');
     expect(en.turnSecondsLeft(1), '1 second left');
     expect(en.turnSecondsLeft(17), '17 seconds left');
+  });
+
+  test('G5: on a shared phone each human to move is named by colour and each bot is a colour computer', () {
+    GameState shared(int turn, Phase phase, {int die = 0}) => stateAt(turn, phase, die: die, humans: {0, 2});
+    expect(turnLabel(en, shared(0, Phase.roll), 0, shared: true), 'Red’s turn to roll');
+    expect(turnLabel(en, shared(2, Phase.roll), 0, shared: true), 'Yellow’s turn to roll');
+    expect(turnLabel(en, shared(2, Phase.move, die: 4), 0, shared: true), 'Yellow rolled 4. Choose a piece');
+    expect(turnLabel(en, shared(1, Phase.roll), 0, shared: true), 'Green computer’s turn');
+    expect(turnLabel(en, shared(3, Phase.move, die: 6), 0, shared: true), 'Blue computer rolled 6');
+    expect(turnLabel(en, shared(0, Phase.ended), 0, shared: true), 'Game over');
   });
 
   testWidgets('timer keeps a fixed cell, so the label never moves as it ticks', (tester) async {
