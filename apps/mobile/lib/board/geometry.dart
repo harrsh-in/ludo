@@ -119,6 +119,11 @@ List<PlacedToken> placeTokens(GameState state) {
       groups.putIfAbsent(tokenSpot(seat, token, tokens[token]), () => []).add((seat: seat, token: token));
     }
   }
+  return _grouped(groups);
+}
+
+/// Each member of [groups] in its spot, shrunk into a grid inside the spot when it shares it, in the order listed.
+List<PlacedToken> _grouped(Map<Spot, List<({int seat, int token})>> groups) {
   final placed = <PlacedToken>[];
   for (final MapEntry(key: spot, value: members) in groups.entries) {
     var across = 1;
@@ -135,6 +140,19 @@ List<PlacedToken> placeTokens(GameState state) {
     }
   }
   return placed;
+}
+
+/// Where each of [tokens] of the seat to move in [state] would land with the current die, in its seat's unturned layout, for the faint destination outlines. Outlines that share a landing spot are shrunk into a grid inside it, ordered by token, so each number stays readable. Tokens with no move are left out.
+List<PlacedToken> landingSpots(GameState state, Iterable<int> tokens) {
+  final seat = state.turn;
+  final positions = state.seats[seat].tokens;
+  final groups = <Spot, List<({int seat, int token})>>{};
+  for (final token in [...tokens]..sort()) {
+    final to = moveTarget(positions[token], state.die);
+    if (to == null) continue;
+    groups.putIfAbsent(tokenSpot(seat, token, to), () => []).add((seat: seat, token: token));
+  }
+  return _grouped(groups);
 }
 
 /// How far from a ringed piece's centre a tap still picks it, in cells: about 48 dp across on a 360 dp phone.

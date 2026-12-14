@@ -12,7 +12,7 @@ import 'homes.dart';
 ///
 /// The board is turned so [viewSeat]'s home sits bottom-left, nearest the player's thumb and the action region. Only the drawing turns; the game state is unchanged.
 ///
-/// Tokens of the seat to move listed in [choices] are ringed and drawn on top. A tap on or near one calls [onChoose] with its token index (see [tapChoice]). Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
+/// Tokens of the seat to move listed in [choices] are ringed and drawn on top. Each also shows a faint outline of its shape and number on the square it would land on ([landingSpots]), drawn under every ringed piece, deaf to taps and silent to TalkBack, and gone once a piece moves. A tap on or near one calls [onChoose] with its token index (see [tapChoice]). Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
 ///
 /// When a new state follows a move, the moved piece hops square by square along its own path, [hopStep] per square, while every other piece stays where it was until it lands. The state itself has already changed, so the hop never holds up a turn window or the next action; a newer state ends it at once. With reduced motion the piece appears on its new square at once.
 class LudoBoard extends StatefulWidget {
@@ -129,8 +129,7 @@ class _LudoBoardState extends State<LudoBoard> with SingleTickerProviderStateMix
               if (hop == null || token.seat != hop.seat || token.token != hop.token)
                 (seat: token.seat, token: token.token, box: turnSpot(token.box, turns)),
           ];
-          // Choices last, so they paint above any piece they share a square with.
-          final ordered = [...placed.where((p) => !_isChoice(p.seat, p.token)), ...placed.where((p) => _isChoice(p.seat, p.token))];
+          final landings = hop == null ? landingSpots(widget.state, widget.choices) : const <PlacedToken>[];
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
@@ -140,13 +139,30 @@ class _LudoBoardState extends State<LudoBoard> with SingleTickerProviderStateMix
                 Positioned.fill(
                   child: CustomPaint(painter: BoardPainter(turns: turns)),
                 ),
-                for (final token in ordered)
+                for (final token in placed)
+                  if (!_isChoice(token.seat, token.token))
+                    _at(
+                      token.box,
+                      cell,
+                      key: ValueKey('token-${token.seat}-${token.token}'),
+                      child: _piece(token.seat, token.token, token.box, cell),
+                    ),
+                // Outlines above other pieces, so a capture or a block at the landing square still shows one, but under every ringed piece, which they never cover.
+                for (final landing in landings)
                   _at(
-                    token.box,
+                    turnSpot(landing.box, turns),
                     cell,
-                    key: ValueKey('token-${token.seat}-${token.token}'),
-                    child: _isChoice(token.seat, token.token) ? _choice(token, cell) : _piece(token.seat, token.token, token.box, cell),
+                    key: ValueKey('landing-${landing.token}'),
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: LandingOutline(seat: landing.seat, token: landing.token),
+                      ),
+                    ),
                   ),
+                // Choices last, so they paint above any piece or outline they share a square with.
+                for (final token in placed)
+                  if (_isChoice(token.seat, token.token))
+                    _at(token.box, cell, key: ValueKey('token-${token.seat}-${token.token}'), child: _choice(token, cell)),
                 if (hop != null) _hopper(hop, cell, turns),
               ],
             ),
@@ -242,6 +258,76 @@ class TokenPiece extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Faint outline of a piece on the square it would land on: its home's shape as a thin dark line with a white halo, so it reads on any square, including its own start, and its number, with no fill.
+class LandingOutline extends StatelessWidget {
+  const LandingOutline({super.key, required this.seat, required this.token});
+
+  /// Opacity of the outline and its number.
+  static const double faint = 0.6;
+
+  final int seat;
+  final int token;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = homeStyles[seat].shape;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = constraints.biggest.shortestSide;
+        return Opacity(
+          opacity: faint,
+          child: CustomPaint(
+            painter: _OutlinePainter(shape),
+            child: Align(
+              alignment: shape == HomeShape.triangle ? const Alignment(0, 0.4) : Alignment.center,
+              child: FractionallySizedBox(
+                widthFactor: 0.45,
+                heightFactor: 0.45,
+                child: FittedBox(
+                  child: Text(
+                    '${token + 1}',
+                    style: TextStyle(
+                      color: BoardColours.ink,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                      shadows: [
+                        for (final offset in const [Offset(1, 0), Offset(-1, 0), Offset(0, 1), Offset(0, -1)])
+                          Shadow(color: BoardColours.surface, offset: offset * (side * 0.02).clamp(0.5, 1.5)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _OutlinePainter extends CustomPainter {
+  const _OutlinePainter(this.shape);
+
+  final HomeShape shape;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final width = size.shortestSide;
+    final path = shapePath(shape, (Offset.zero & size).deflate(width * 0.14));
+    Paint stroke(double share, Color colour) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * share
+      ..strokeJoin = StrokeJoin.round
+      ..color = colour;
+    canvas.drawPath(path, stroke(0.14, BoardColours.surface));
+    canvas.drawPath(path, stroke(0.05, BoardColours.ink));
+  }
+
+  @override
+  bool shouldRepaint(_OutlinePainter oldDelegate) => oldDelegate.shape != shape;
 }
 
 class _PiecePainter extends CustomPainter {

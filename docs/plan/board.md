@@ -37,7 +37,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M3-07 | Piece hop animation square by square, off with reduced motion, and larger board tap areas | M3-02 | U4, U5 | done |
 | M3-09 | Match frame: indigo cloth theme, bundled Anek Latin, turn bar with a fixed timer cell, board card, board turned to the player's seat, outcome words on piece buttons | M3-02, M3-03 | U1, U2, U7, U8 | done |
 | M3-08 | Seat panels above and below the board, the seat to move as white card; each holds its seat's die: brief rolling animation, then the accepted number in dots, off with reduced motion | M3-09 | U6 | done |
-| M3-10 | Destination outline for each ringed piece on the square it would land on | M3-09 | U9 | todo |
+| M3-10 | Destination outline for each ringed piece on the square it would land on | M3-09 | U9 | done |
 | M3-11 | Home screen with two play modes and results screen with places, on the cloth | M3-04 | U2 | todo |
 
 ## M4 · Server core
