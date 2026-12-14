@@ -29,7 +29,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | ID | Task | Depends | Tests | Status |
 |---|---|---|---|---|
 | M3-01 | Board rendering with colour plus shape per home | M2-04 | U1 | done |
-| M3-02 | Action region: Roll button and piece choice tray | M3-01 | U1 | todo |
+| M3-02 | Action region: Roll button and piece choice tray | M3-01 | U1 | done |
 | M3-03 | Local 20 s and 40 s windows on an elapsed-time clock, no pause | M2-04 | T1, T2, T3 | todo |
 | M3-04 | Offline match, one human and three bots with a varying thinking pause, start to finish | M3-02, M3-03, M2-05 | G2, G3 | todo |
 | M3-05 | Localization setup with the English string table | M3-01 | U2 | todo |

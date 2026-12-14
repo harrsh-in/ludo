@@ -7,10 +7,18 @@ import 'geometry.dart';
 import 'homes.dart';
 
 /// The board as the largest square that fits its constraints. Under unbounded height it takes the full width.
+///
+/// Tokens of the seat to move listed in [choices] are ringed and drawn on top. Tapping one calls [onChoose] with its token index. Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
 class LudoBoard extends StatelessWidget {
-  const LudoBoard({super.key, required this.state});
+  const LudoBoard({super.key, required this.state, this.choices = const {}, this.onChoose});
 
   final GameState state;
+
+  /// Token indexes of the seat to move that can move now.
+  final Set<int> choices;
+  final ValueChanged<int>? onChoose;
+
+  bool _isChoice(PlacedToken placed) => placed.seat == state.turn && choices.contains(placed.token);
 
   @override
   Widget build(BuildContext context) {
@@ -19,24 +27,50 @@ class LudoBoard extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final cell = constraints.maxWidth / boardCells;
+          final placed = placeTokens(state);
+          // Choices last, so they paint above any piece they share a square with.
+          final ordered = [...placed.where((p) => !_isChoice(p)), ...placed.where(_isChoice)];
           return Stack(
             children: [
               const Positioned.fill(child: CustomPaint(painter: BoardPainter())),
-              for (final placed in placeTokens(state))
+              for (final token in ordered)
                 Positioned(
-                  key: ValueKey('token-${placed.seat}-${placed.token}'),
-                  left: (placed.box.x - placed.box.size / 2) * cell,
-                  top: (placed.box.y - placed.box.size / 2) * cell,
-                  width: placed.box.size * cell,
-                  height: placed.box.size * cell,
-                  child: Padding(
-                    padding: EdgeInsets.all(placed.box.size * cell * 0.08),
-                    child: TokenPiece(seat: placed.seat, token: placed.token),
-                  ),
+                  key: ValueKey('token-${token.seat}-${token.token}'),
+                  left: (token.box.x - token.box.size / 2) * cell,
+                  top: (token.box.y - token.box.size / 2) * cell,
+                  width: token.box.size * cell,
+                  height: token.box.size * cell,
+                  child: _isChoice(token) ? _choice(token, cell) : _piece(token, cell),
                 ),
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _piece(PlacedToken token, double cell) => Padding(
+    padding: EdgeInsets.all(token.box.size * cell * 0.08),
+    child: TokenPiece(seat: token.seat, token: token.token),
+  );
+
+  Widget _choice(PlacedToken token, double cell) {
+    final side = token.box.size * cell;
+    return GestureDetector(
+      key: ValueKey('choice-${token.token}'),
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onChoose == null ? null : () => onChoose!(token.token),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: BoardColours.surface,
+          border: Border.all(color: BoardColours.ink, width: (side * 0.1).clamp(1.5, 3)),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(side * 0.16),
+          child: TokenPiece(seat: token.seat, token: token.token),
+        ),
       ),
     );
   }

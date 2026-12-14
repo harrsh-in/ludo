@@ -195,7 +195,7 @@ int? boardSquare(int seat, int position) {
 bool isSafeSquare(int square) => Board.startSquares.contains(square) || Board.starSquares.contains(square);
 
 /// Position after moving by [die], or null when the move is not legal.
-int? _target(int position, int die) {
+int? moveTarget(int position, int die) {
   if (position == Board.yard) return die == 6 ? 0 : null;
   if (position == Board.home) return null;
   final next = position + die;
@@ -211,7 +211,7 @@ List<Action> legalActions(GameState state) {
   final tokens = state.seats[seat].tokens;
   return [
     for (var token = 0; token < tokens.length; token++)
-      if (_target(tokens[token], state.die) != null) MoveAction(seat, token),
+      if (moveTarget(tokens[token], state.die) != null) MoveAction(seat, token),
   ];
 }
 
@@ -281,7 +281,7 @@ void _roll(GameState state, int seat, int die) {
 void _move(GameState state, int seat, int token) {
   final mover = state.seats[seat];
   final die = state.die;
-  final next = _target(mover.tokens[token], die)!;
+  final next = moveTarget(mover.tokens[token], die)!;
   mover.missed = 0;
   mover.tokens[token] = next;
 
@@ -335,7 +335,7 @@ RejectReason? _check(GameState state, Command command) {
   if (command is MoveCommand) {
     if (state.phase != Phase.move) return RejectReason.wrongPhase;
     final tokens = state.seats[command.seat].tokens;
-    if (command.token < 0 || command.token >= tokens.length || _target(tokens[command.token], state.die) == null) {
+    if (command.token < 0 || command.token >= tokens.length || moveTarget(tokens[command.token], state.die) == null) {
       return RejectReason.illegalMove;
     }
   }

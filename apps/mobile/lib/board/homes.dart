@@ -24,6 +24,7 @@ abstract final class BoardColours {
   static const Color surface = Color(0xFFFFFFFF);
   static const Color ink = Color(0xFF18232E);
   static const Color line = Color(0x5918232E);
+  static const Color primary = Color(0xFF184B46);
 }
 
 /// Styles for seats 0–3, in clockwise seat order.

@@ -37,7 +37,7 @@ Reference screen 360 × 640 dp, portrait. Heights in dp are provisional. The ari
 | Action region | 72 | Roll button, or up to four numbered piece buttons of at least 48 × 48 dp |
 | Navigation inset | system | None |
 
-The action region holds either Roll or the piece choices, never both. Each piece button reads like “Red 2, start to square 14”. Grouped pieces on one cell appear as separate buttons. If large text cannot fit, the board shrinks before the action region does.
+The action region holds either Roll or the piece choices, never both. Each piece button reads like “Red 2, start to square 14”. Places count along the player’s own path: yard, start, square 1–55 (51–55 are the home column), then home. The button shows the piece and its destination; the label gives the full choice. Grouped pieces on one cell appear as separate buttons. If large text cannot fit, the board shrinks before the action region does.
 
 ## Bottom banner
 

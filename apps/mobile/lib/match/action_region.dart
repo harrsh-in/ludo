@@ -1,0 +1,153 @@
+// Action region under the board (docs/design/system.md, compact match layout). It holds either the Roll button or one button per legal piece, never both. Piece buttons are the accessible path to every choice; board taps are optional.
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../board/board_view.dart';
+import '../board/homes.dart';
+import '../rules/engine.dart';
+import 'labels.dart';
+
+/// Token indexes [seat] can move now. Empty when it is not that seat's move.
+Set<int> moveChoices(GameState state, int seat) => {
+  for (final action in legalActions(state))
+    if (action is MoveAction && action.seat == seat) action.token,
+};
+
+class ActionRegion extends StatelessWidget {
+  const ActionRegion({super.key, required this.state, required this.seat, this.onRoll, this.onMove});
+
+  /// Height kept even when empty, so the board never jumps. Large text may grow it.
+  static const double minHeight = 72;
+
+  /// Widest piece button.
+  static const double maxPieceWidth = 104;
+
+  static const double gap = 8;
+
+  final GameState state;
+
+  /// Seat of the player holding this device.
+  final int seat;
+  final VoidCallback? onRoll;
+  final ValueChanged<int>? onMove;
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = legalActions(state).where((action) => action.seat == seat).toList();
+    final Widget child;
+    if (actions.any((action) => action is RollAction)) {
+      child = _RollButton(onPressed: onRoll);
+    } else if (actions.isNotEmpty) {
+      child = _pieceRow([for (final action in actions) (action as MoveAction).token]);
+    } else {
+      child = const SizedBox.shrink();
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: minHeight, minWidth: double.infinity),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: gap),
+        child: Center(child: child),
+      ),
+    );
+  }
+
+  Widget _pieceRow(List<int> tokens) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = math.min(maxPieceWidth, (constraints.maxWidth - gap * (tokens.length - 1)) / tokens.length);
+      // Equal heights even when one label shrinks to fit.
+      return IntrinsicHeight(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: [
+            for (final token in tokens)
+              SizedBox(
+                width: width,
+                child: _PieceButton(
+                  key: ValueKey('move-$token'),
+                  seat: seat,
+                  token: token,
+                  from: state.seats[seat].tokens[token],
+                  to: moveTarget(state.seats[seat].tokens[token], state.die)!,
+                  onPressed: onMove == null ? null : () => onMove!(token),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _RollButton extends StatelessWidget {
+  const _RollButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      key: const ValueKey('roll'),
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: BoardColours.primary,
+        foregroundColor: BoardColours.surface,
+        minimumSize: const Size(160, 56),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+      ),
+      child: const Text(rollLabel),
+    );
+  }
+}
+
+class _PieceButton extends StatelessWidget {
+  const _PieceButton({super.key, required this.seat, required this.token, required this.from, required this.to, required this.onPressed});
+
+  final int seat;
+  final int token;
+  final int from;
+  final int to;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: BoardColours.ink,
+        backgroundColor: BoardColours.surface,
+        minimumSize: const Size(48, 56),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        side: const BorderSide(color: BoardColours.ink, width: 1.5),
+      ),
+      child: Semantics(
+        label: pieceChoiceLabel(seat, token, from, to),
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 28,
+                child: TokenPiece(seat: seat, token: token),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '→ ${placeShort(to)}',
+                  maxLines: 1,
+                  style: const TextStyle(fontSize: 16, fontFeatures: [FontFeature.tabularFigures()]),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
