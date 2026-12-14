@@ -10,7 +10,8 @@ Ludo game app in Flutter (Android first, iOS later) with a Fastify server in Typ
 - Task board: docs/plan/board.md. `/next-task` works the next ready task. Update a task's status in the same change as its work.
 
 ## Rules
-- Ask the owner before deciding gameplay, identity, data retention, ads, new services or costs.
+- Ask the owner before deciding identity, data retention, ads, new services or costs.
+- Gameplay details the docs leave open: decide yourself by the basic Ludo everyone knows, with no house variations, and make bots feel like a real careful person rather than a machine. Record the decision like an owner decision and name it in the report. Ask the owner only to change a confirmed rule or add a variation.
 - When the owner decides, overwrite the matching Serena memory (current state only, under 2 KiB) and add a decision log entry.
 - A requirement or rule change updates its acceptance case in the same edit.
 - Scope is the whole project. Fix any bug or stale text the moment you find it, in any file, without asking, and mention it in the report. Owner-only decisions above still need the owner.

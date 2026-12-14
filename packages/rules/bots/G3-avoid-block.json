@@ -1,0 +1,23 @@
+{
+  "rulesVersion": 1,
+  "id": "G3-avoid-block",
+  "rules": ["B1", "B6"],
+  "tests": ["G3"],
+  "description": "Red bot rolls 2. Its furthest token would land on the green block off a safe square and go back to the yard, so it moves the other token.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [10, 20, -1, -1] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [9, 9, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [{ "die": 2, "best": [0], "good": [0] }]
+}

@@ -1,0 +1,23 @@
+{
+  "rulesVersion": 1,
+  "id": "G3-furthest-token",
+  "rules": ["B6", "B7"],
+  "tests": ["G3"],
+  "description": "Red bot rolls 2 with no threats on the board. Either token of its leading block is best; the back token is nearly as good.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [30, 30, 5, -1] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [{ "die": 2, "best": [0, 1], "good": [0, 1, 2] }]
+}

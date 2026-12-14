@@ -6,7 +6,7 @@ These are future tests, not executed app results.
 |---|---|---|
 | G1 | Three invited humans plus one computer | Four valid seats. Bot uses the same legal actions and deadlines. |
 | G2 | Cold launch without networking | A computer match can start and finish without login or ads. |
-| G3 | Bot turn with a recorded die sequence | Bot chooses from the current die and public board only. No access to future dice. |
+| G3 | Bot turn with a recorded die sequence | Bot chooses from the current die and public board only. No access to future dice. Never walks into a block unless forced, never skips a best capture, and mostly plays its best move with occasional reasonable alternatives. |
 | G4 | Run the shared rule fixtures in Dart and on the server | Identical legal actions and resulting states for the same rules version. |
 | I1 | Platform sign-in cancelled or unavailable | Guest nickname path remains playable. |
 | I2 | Existing guest game and conflicting platform profile | No silent seat replacement or account merge. |

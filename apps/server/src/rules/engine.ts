@@ -57,7 +57,8 @@ export function boardSquare(seat: number, position: number): number | null {
   return (BOARD.startSquares[seat]! + position) % BOARD.trackLength;
 }
 
-function isSafeSquare(square: number): boolean {
+/** Whether a board square is a start or star square. */
+export function isSafeSquare(square: number): boolean {
   return (BOARD.startSquares as readonly number[]).includes(square) || (BOARD.starSquares as readonly number[]).includes(square);
 }
 

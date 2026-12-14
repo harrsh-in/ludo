@@ -1,0 +1,23 @@
+{
+  "rulesVersion": 1,
+  "id": "G3-forced-block",
+  "rules": ["B1"],
+  "tests": ["G3"],
+  "description": "Red bot rolls 2 and its only legal move lands on the green block, so it takes that move.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [20, 56, 56, 56] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [9, 9, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [{ "die": 2, "best": [0], "good": [0] }]
+}

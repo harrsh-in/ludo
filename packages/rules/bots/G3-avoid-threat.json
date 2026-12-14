@@ -1,0 +1,23 @@
+{
+  "rulesVersion": 1,
+  "id": "G3-avoid-threat",
+  "rules": ["B5"],
+  "tests": ["G3"],
+  "description": "Red bot rolls 4. Its furthest token would land three squares ahead of a blue token, so it moves the back token instead.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [10, 2, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [24, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [{ "die": 4, "best": [1], "good": [1] }]
+}

@@ -8,3 +8,4 @@
 - Exact number needed to reach home; reaching home gives no extra roll of its own.
 - No legal move after 1–5: turn passes. Single legal move still needs a tap; no automatic moves.
 - First player with all four tokens home wins; play continues until every place is settled.
+- Gameplay details the docs leave open are delegated to Claude: basic Ludo everyone knows, no house variations. Changing a confirmed rule or adding a variation needs the owner.

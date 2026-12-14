@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/rules/rules.json", "$TURBO_ROOT$/packages/rules/fixtures/**", "$TURBO_ROOT$/packages/rules/test/examples/**"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/rules/rules.json", "$TURBO_ROOT$/packages/rules/fixtures/**", "$TURBO_ROOT$/packages/rules/bots/**", "$TURBO_ROOT$/packages/rules/test/examples/**"]
     }
   }
 }

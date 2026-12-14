@@ -1,0 +1,23 @@
+{
+  "rulesVersion": 1,
+  "id": "G3-capture-first",
+  "rules": ["B2"],
+  "tests": ["G3"],
+  "description": "Red bot rolls 4. Capturing the lone yellow token beats moving its furthest token onto a star square.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [5, 30, -1, -1] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [35, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [{ "die": 4, "best": [0], "good": [0] }]
+}

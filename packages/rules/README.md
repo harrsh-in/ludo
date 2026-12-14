@@ -76,6 +76,35 @@ Engines must produce these exact values, so both agree field by field.
 - The game ends when at most one seat is still `playing` or no human is still `playing`, checked after every finish and every quit. Then `phase` is `ended`, `die` and `sixes` are 0, `turn` keeps its value, and `legal` is empty. `places` lists `finishOrder`, then the seats still playing by the sum of their token positions, higher first and ties to the lower seat, then `quitOrder` reversed.
 - Captures and blocks compare board squares, so they apply only to positions 0–50 and never on a start or star square. Positions 51–56 are never on a shared square.
 
+## Bot fixtures
+
+Bot choice rules B1–B7 are in [docs/product/rules.md](../../docs/product/rules.md). Bot fixtures live in `bots/`, one per file named `<id>.json`, in the format of `schema/bot.schema.json`. They replay a recorded die sequence: each step rolls its `die` for the seat whose turn it is, then expects the bot's `best` and `good` token sets for that seat, both ascending. When the roll leaves no move phase both sets are empty. Otherwise the runner moves the first `best` token and goes on. A bot decides from the state alone, which holds only the current die.
+
+| Field | Meaning |
+|---|---|
+| `rulesVersion`, `id`, `tests`, `description`, `state` | As in rule fixtures. `rules` names B rule IDs. |
+| `steps` | Each `{"die":d,"best":[...],"good":[...]}`. |
+
+### Scoring
+
+Engines must compute the same integer score for each legal move of the seat to move. Apply the move with the rules engine and compare the seats before and after.
+
+| Term | Points |
+|---|---|
+| The move captures an opponent token | +50 |
+| The moved token reaches home (56) | +40 |
+| The moved token leaves the yard | +25 |
+| The moved token ends on a start or star square or at 51–55 | +5 |
+| The moved token is sent back to the yard (B1) | −100 |
+| Each own token threatened after the move | −(20 + position ÷ 2, rounded down) |
+| The moved token's position before the move, 0 when in the yard | + position ÷ 10, rounded down |
+
+A token is threatened when it is at 0–50, alone on its board square, the square is neither a start nor a star square, and a token of another `playing` seat stands 1–6 squares behind it on the track and can move that far without passing its own position 50.
+
+`best` holds the moves with the top score. `good` holds `best` plus every other move within 8 points of it, except moves that score the B1 penalty unless every move does, and except moves without a capture when a `best` move captures.
+
+To choose, a bot draws a number in [0, 1). Below 0.15, and when `good` is larger than `best`, it plays a random move from `good` outside `best`. Otherwise it plays a random move from `best`.
+
 ## Commands
 
-`pnpm test` here checks the geometry, the schema, the rules version, file names, unique ids, canonical order, acceptance case IDs and rule IDs for every fixture, and that every rule R1–R9 and Q1–Q6 has a fixture.
+`pnpm test` here checks the geometry, the schema, the rules version, file names, unique ids, canonical order, acceptance case IDs and rule IDs for every fixture, and that every rule R1–R9, Q1–Q6 and B1–B7 has a fixture. It checks bot fixtures the same way.

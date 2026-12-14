@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bot.schema.json",
+  "title": "Ludo bot fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rulesVersion", "id", "rules", "tests", "description", "state", "steps"],
+  "properties": {
+    "rulesVersion": { "type": "integer", "minimum": 1 },
+    "id": { "type": "string", "pattern": "^[A-Z]{1,2}[0-9]+(-[a-z0-9]+)+$" },
+    "rules": { "type": "array", "items": { "type": "string", "pattern": "^B[0-9]+$" }, "minItems": 1, "uniqueItems": true },
+    "tests": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{1,2}[0-9]+$" }, "minItems": 1, "uniqueItems": true },
+    "description": { "type": "string", "minLength": 1 },
+    "state": { "$ref": "fixture.schema.json#/$defs/state" },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["die", "best", "good"],
+        "properties": {
+          "die": { "type": "integer", "minimum": 1, "maximum": 6 },
+          "best": { "$ref": "#/$defs/tokens" },
+          "good": { "$ref": "#/$defs/tokens" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tokens": { "type": "array", "items": { "$ref": "fixture.schema.json#/$defs/tokenIndex" }, "uniqueItems": true, "maxItems": 4 }
+  }
+}

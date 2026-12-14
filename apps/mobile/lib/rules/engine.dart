@@ -191,7 +191,8 @@ int? boardSquare(int seat, int position) {
   return (Board.startSquares[seat] + position) % Board.trackLength;
 }
 
-bool _isSafeSquare(int square) => Board.startSquares.contains(square) || Board.starSquares.contains(square);
+/// Whether a board square is a start or star square.
+bool isSafeSquare(int square) => Board.startSquares.contains(square) || Board.starSquares.contains(square);
 
 /// Position after moving by [die], or null when the move is not legal.
 int? _target(int position, int die) {
@@ -285,7 +286,7 @@ void _move(GameState state, int seat, int token) {
   mover.tokens[token] = next;
 
   final square = boardSquare(seat, next);
-  if (square != null && !_isSafeSquare(square)) {
+  if (square != null && !isSafeSquare(square)) {
     for (var index = 0; index < state.seats.length; index++) {
       if (index == seat) continue;
       final other = state.seats[index];

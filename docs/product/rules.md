@@ -37,8 +37,19 @@ Offline games follow the same rules. Backgrounding or a phone call does not paus
 
 ## Bots
 
-- Dice are random and drawn the same way for every seat. A bot never sees future dice.
-- A bot plays to win, like a careful human: capture, reach safety, enter home, advance the leading token. It picks randomly between equally good moves.
-- One level in v1.x. A bot acts after a short visible pause, well inside each window. The pause length is provisional.
+- Dice are random and drawn the same way for every seat. A bot never sees future dice. It decides from the current die and the board everyone can see.
+- A bot plays to win and should feel like a careful person, not a machine. It weighs each legal move by the points below, usually plays the best one and sometimes another reasonable one.
+- One level in v1.x.
+- A bot rolls and moves after a thinking pause that varies like a person's: short for an obvious move, longer when the choice is close, always well inside the window. Pause lengths are provisional.
+
+| ID | Bot choice |
+|---|---|
+| B1 | Never move onto an opponent block off a safe square, which sends its own token back to the yard, unless no other move exists. |
+| B2 | Strongly prefer a capture. |
+| B3 | Prefer taking a token home. |
+| B4 | Prefer bringing a token out of the yard on a six. |
+| B5 | Avoid leaving its tokens where an opponent 1–6 squares behind can hit them, more so the further a token has come. Landing on a safe square or in the home column is a small plus. |
+| B6 | Otherwise advance the token furthest along. |
+| B7 | Usually play the best move. Sometimes play another move that is nearly as good, but never one that skips a capture or breaks B1. Pick at random between equally good moves. |
 
 Variations documented in the same article, such as a bonus roll for captures or for reaching home, are excluded.

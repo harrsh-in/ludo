@@ -22,7 +22,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M2-02 | Fixtures for quitting rules Q1–Q6 | M1-04 | QT1–QT4 | done |
 | M2-03 | TypeScript engine in apps/server passing all fixtures | M2-01, M2-02, M1-02 | G4 | done |
 | M2-04 | Dart engine in apps/mobile passing all fixtures | M2-01, M2-02, M1-03 | G4 | done |
-| M2-05 | Bot move choice in both engines, fixtures with recorded dice | M2-03, M2-04 | G3 | todo |
+| M2-05 | Bot move choice in both engines, fixtures with recorded dice | M2-03, M2-04 | G3 | done |
 
 ## M3 · Offline play
 
@@ -31,7 +31,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M3-01 | Board rendering with colour plus shape per home | M2-04 | U1 | todo |
 | M3-02 | Action region: Roll button and piece choice tray | M3-01 | U1 | todo |
 | M3-03 | Local 20 s and 40 s windows on an elapsed-time clock, no pause | M2-04 | T1, T2, T3 | todo |
-| M3-04 | Offline match, one human and three bots, start to finish | M3-02, M3-03, M2-05 | G2, G3 | todo |
+| M3-04 | Offline match, one human and three bots with a varying thinking pause, start to finish | M3-02, M3-03, M2-05 | G2, G3 | todo |
 | M3-05 | Localization setup with the English string table | M3-01 | U2 | todo |
 | M3-06 | TalkBack labels, large text and reduced motion | M3-02 | U1, U2 | todo |
 
@@ -44,7 +44,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M4-03 | Deadlines and expiry through the same transition path | M4-02 | T1, T2, T3, T4 | todo |
 | M4-04 | Restart recovery with a fresh window after outage | M4-03 | T7, N7 | todo |
 | M4-05 | Retryable errors when the store is unavailable | M4-02 | N6 | todo |
-| M4-06 | Server bots acting through the same path | M4-03, M2-05 | G1, G3 | todo |
+| M4-06 | Server bots acting through the same path with a varying thinking pause | M4-03, M2-05 | G1, G3 | todo |
 
 ## M5 · Rooms and joining
 

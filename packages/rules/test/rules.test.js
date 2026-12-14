@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { checkFixture, checkFixtureDir, fixturesDir, rules } from '../src/check.js';
+import { join } from 'node:path';
+import { botsDir, checkBotFixture, checkFixture, checkFixtureDir, fixturesDir, rules } from '../src/check.js';
 
 const example = JSON.parse(readFileSync(new URL('./examples/GR1-six-enters.json', import.meta.url), 'utf8'));
 const acceptance = readFileSync(new URL('../../../docs/testing/acceptance.md', import.meta.url), 'utf8');
 const rulesDoc = readFileSync(new URL('../../../docs/product/rules.md', import.meta.url), 'utf8');
 const clone = () => structuredClone(example);
-const fixtureFiles = () => checkFixtureDir(fixturesDir).files.map(file => JSON.parse(readFileSync(fileURLToPath(new URL(`../fixtures/${file}`, import.meta.url)), 'utf8')));
+const readDir = (dir, check) => checkFixtureDir(dir, check).files.map(file => JSON.parse(readFileSync(join(dir, file), 'utf8')));
+const fixtureFiles = () => [...readDir(fixturesDir, checkFixture), ...readDir(botsDir, checkBotFixture)];
 
 test('board geometry is consistent', () => {
   const b = rules.board;
@@ -25,6 +26,17 @@ test('every fixture in fixtures/ is valid for the current rules version', () => 
   assert.deepEqual(problems, []);
 });
 
+test('every fixture in bots/ is valid for the current rules version', () => {
+  const { files, problems } = checkFixtureDir(botsDir, checkBotFixture);
+  assert.ok(files.length > 0);
+  assert.deepEqual(problems, []);
+});
+
+test('fixture ids are unique across fixtures/ and bots/', () => {
+  const ids = fixtureFiles().map(f => f.id);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
 test('every fixture names acceptance cases that exist', () => {
   const ids = new Set([...acceptance.matchAll(/^\| ([A-Z]{1,2}\d+) \|/gm)].map(m => m[1]));
   for (const fixture of fixtureFiles()) {
@@ -34,7 +46,7 @@ test('every fixture names acceptance cases that exist', () => {
 });
 
 test('fixtures name only existing rules and cover every rule', () => {
-  const ruleIds = [...rulesDoc.matchAll(/^\| ([RQ]\d+) \|/gm)].map(m => m[1]);
+  const ruleIds = [...rulesDoc.matchAll(/^\| ([RQB]\d+) \|/gm)].map(m => m[1]);
   const named = new Set(fixtureFiles().flatMap(f => f.rules));
   for (const r of named) assert.ok(ruleIds.includes(r), `fixtures name unknown rule ${r}`);
   const uncovered = ruleIds.filter(r => !named.has(r));
@@ -43,6 +55,20 @@ test('fixtures name only existing rules and cover every rule', () => {
 
 test('the example fixture is valid', () => {
   assert.deepEqual(checkFixture(example, 'GR1-six-enters.json'), []);
+});
+
+test('bot token sets out of order, outside good or half empty are rejected', () => {
+  const bot = { rulesVersion: rules.rulesVersion, id: 'G3-x', rules: ['B1'], tests: ['G3'], description: 'x', state: example.state, steps: [{ die: 1, best: [0], good: [0] }] };
+  assert.deepEqual(checkBotFixture(bot, 'G3-x.json'), []);
+  const cases = [
+    { die: 1, best: [1, 0], good: [0, 1] },
+    { die: 1, best: [2], good: [0] },
+    { die: 1, best: [], good: [0] },
+    { die: 7, best: [0], good: [0] },
+  ];
+  for (const step of cases) {
+    assert.notDeepEqual(checkBotFixture({ ...bot, steps: [step] }, 'G3-x.json'), [], JSON.stringify(step));
+  }
 });
 
 test('a fixture for another rules version is rejected', () => {
