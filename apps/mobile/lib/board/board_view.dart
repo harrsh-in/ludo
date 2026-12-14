@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../lacquer.dart';
 import '../rules/engine.dart';
 import 'geometry.dart';
 import 'homes.dart';
@@ -12,7 +13,7 @@ import 'homes.dart';
 ///
 /// The board is turned so [viewSeat]'s home sits bottom-left, nearest the player's thumb and the action region. Only the drawing turns; the game state is unchanged.
 ///
-/// Tokens of the seat to move listed in [choices] are ringed and drawn on top. Each also shows a faint outline of its shape and number on the square it would land on ([landingSpots]), drawn under every ringed piece, deaf to taps and silent to TalkBack, and gone once a piece moves. A tap on or near one calls [onChoose] with its token index (see [tapChoice]). Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
+/// Tokens of the seat to move listed in [choices] are ringed and drawn on top, lifted a little, with a ring in their colour turning round them once every [ringTurn] (still with reduced motion). Each also shows a faint outline of its pawn and number on the square it would land on ([landingSpots]), drawn under every ringed piece, deaf to taps and silent to TalkBack, and gone once a piece moves. A tap on or near one calls [onChoose] with its token index (see [tapChoice]). Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
 ///
 /// When a new state follows a move, the moved piece hops square by square along its own path, [hopStep] per square, while every other piece stays where it was until it lands. The state itself has already changed, so the hop never holds up a turn window or the next action; a newer state ends it at once. With reduced motion the piece appears on its new square at once.
 class LudoBoard extends StatefulWidget {
@@ -20,6 +21,9 @@ class LudoBoard extends StatefulWidget {
 
   /// Time for one hop from square to square.
   static const Duration hopStep = Duration(milliseconds: 100);
+
+  /// Time for one full turn of the ring round a piece that can move.
+  static const Duration ringTurn = Duration(milliseconds: 1800);
 
   final GameState state;
 
@@ -37,33 +41,56 @@ class LudoBoard extends StatefulWidget {
 /// A piece hopping from [start] through [path], drawn over [before], the state before the move.
 typedef _Hop = ({GameState before, int seat, int token, Spot start, List<Spot> path});
 
-class _LudoBoardState extends State<LudoBoard> with SingleTickerProviderStateMixin {
+class _LudoBoardState extends State<LudoBoard> with TickerProviderStateMixin {
   late final AnimationController _hopping = AnimationController(vsync: this)..addStatusListener(_hopStatus);
+  late final AnimationController _ringing = AnimationController(vsync: this, duration: LudoBoard.ringTurn);
   _Hop? _hop;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncRing();
+  }
+
+  /// Turns the rings only while ringed pieces show and the phone allows motion, so a board with nothing to choose is still.
+  void _syncRing() {
+    final turning = _hop == null && widget.choices.isNotEmpty && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (turning && !_ringing.isAnimating) {
+      _ringing.repeat();
+    } else if (!turning && (_ringing.isAnimating || _ringing.value != 0)) {
+      _ringing.value = 0;
+    }
+  }
 
   @override
   void didUpdateWidget(LudoBoard old) {
     super.didUpdateWidget(old);
-    if (_sameState(old.state, widget.state)) return;
-    _hopping.stop();
-    _hop = null;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final hop = reduceMotion ? null : _hopBetween(old.state, widget.state);
-    if (hop == null) return;
-    _hop = hop;
-    _hopping
-      ..duration = LudoBoard.hopStep * hop.path.length
-      ..forward(from: 0);
+    if (!_sameState(old.state, widget.state)) {
+      _hopping.stop();
+      _hop = null;
+      final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      final hop = reduceMotion ? null : _hopBetween(old.state, widget.state);
+      if (hop != null) {
+        _hop = hop;
+        _hopping
+          ..duration = LudoBoard.hopStep * hop.path.length
+          ..forward(from: 0);
+      }
+    }
+    _syncRing();
   }
 
   @override
   void dispose() {
     _hopping.dispose();
+    _ringing.dispose();
     super.dispose();
   }
 
   void _hopStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed) setState(() => _hop = null);
+    if (status != AnimationStatus.completed) return;
+    setState(() => _hop = null);
+    _syncRing();
   }
 
   /// Whether two states draw the same board; screens hand over fresh copies of an unchanged state.
@@ -208,24 +235,42 @@ class _LudoBoardState extends State<LudoBoard> with SingleTickerProviderStateMix
     child: TokenPiece(seat: seat, token: token),
   );
 
+  /// A piece that can move: lifted inside its turning ring. The ring reaches a little past the piece's box, never catching taps of its own.
   Widget _choice(PlacedToken token, double cell) {
-    final side = token.box.size * cell;
-    return DecoratedBox(
+    final colour = homeStyles[token.seat].colour;
+    return Stack(
       key: ValueKey('choice-${token.token}'),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: BoardColours.surface,
-        border: Border.all(color: BoardColours.ink, width: (side * 0.1).clamp(1.5, 3)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(side * 0.16),
-        child: TokenPiece(seat: token.seat, token: token.token),
-      ),
+      alignment: Alignment.topLeft,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: Transform.scale(
+            scale: 1.3,
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _ringing,
+                builder: (context, _) => CustomPaint(
+                  painter: ChoiceRingPainter(colour: colour, turn: _ringing.value),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: Transform.translate(
+            offset: Offset(0, -token.box.size * cell * 0.08),
+            child: Transform.scale(
+              scale: 1.08,
+              child: TokenPiece(seat: token.seat, token: token.token),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// One piece: its home's shape in its home's colour, numbered 1–4.
+/// One piece: the turned pawn in its home's colour, numbered 1–4 on its head. Every seat plays the same shape.
 class TokenPiece extends StatelessWidget {
   const TokenPiece({super.key, required this.seat, required this.token});
 
@@ -238,29 +283,10 @@ class TokenPiece extends StatelessWidget {
   String get number => '${token + 1}';
 
   @override
-  Widget build(BuildContext context) {
-    final style = this.style;
-    return CustomPaint(
-      painter: _PiecePainter(style),
-      child: Align(
-        // A triangle's visual centre sits low.
-        alignment: style.shape == HomeShape.triangle ? const Alignment(0, 0.4) : Alignment.center,
-        child: FractionallySizedBox(
-          widthFactor: 0.5,
-          heightFactor: 0.5,
-          child: FittedBox(
-            child: Text(
-              number,
-              style: TextStyle(color: style.label, fontWeight: FontWeight.w700, height: 1),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Pawn(seat: seat, number: number);
 }
 
-/// Faint outline of a piece on the square it would land on: its home's shape as a thin dark line with a white halo, so it reads on any square, including its own start, and its number, with no fill.
+/// Faint outline of a piece on the square it would land on: the pawn as a thin dark line with a white halo, so it reads on any square, including its own start, and its number, with no fill.
 class LandingOutline extends StatelessWidget {
   const LandingOutline({super.key, required this.seat, required this.token});
 
@@ -272,34 +298,38 @@ class LandingOutline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = homeStyles[seat].shape;
     return LayoutBuilder(
       builder: (context, constraints) {
         final side = constraints.biggest.shortestSide;
+        final head = side * pawnHead.radius * 2 * 0.7;
         return Opacity(
           opacity: faint,
           child: CustomPaint(
-            painter: _OutlinePainter(shape),
-            child: Align(
-              alignment: shape == HomeShape.triangle ? const Alignment(0, 0.4) : Alignment.center,
-              child: FractionallySizedBox(
-                widthFactor: 0.45,
-                heightFactor: 0.45,
-                child: FittedBox(
-                  child: Text(
-                    '${token + 1}',
-                    style: TextStyle(
-                      color: BoardColours.ink,
-                      fontWeight: FontWeight.w700,
-                      height: 1,
-                      shadows: [
-                        for (final offset in const [Offset(1, 0), Offset(-1, 0), Offset(0, 1), Offset(0, -1)])
-                          Shadow(color: BoardColours.surface, offset: offset * (side * 0.02).clamp(0.5, 1.5)),
-                      ],
+            painter: const _OutlinePainter(),
+            child: Stack(
+              alignment: Alignment.topLeft,
+              children: [
+                Positioned(
+                  left: side * pawnHead.x - head / 2,
+                  top: side * pawnHead.y - head / 2,
+                  width: head,
+                  height: head,
+                  child: FittedBox(
+                    child: Text(
+                      '${token + 1}',
+                      style: TextStyle(
+                        color: BoardColours.ink,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                        shadows: [
+                          for (final offset in const [Offset(1, 0), Offset(-1, 0), Offset(0, 1), Offset(0, -1)])
+                            Shadow(color: BoardColours.surface, offset: offset * (side * 0.02).clamp(0.5, 1.5)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         );
@@ -309,59 +339,82 @@ class LandingOutline extends StatelessWidget {
 }
 
 class _OutlinePainter extends CustomPainter {
-  const _OutlinePainter(this.shape);
-
-  final HomeShape shape;
+  const _OutlinePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     final width = size.shortestSide;
-    final path = shapePath(shape, (Offset.zero & size).deflate(width * 0.14));
+    final path = pawnPath((Offset.zero & size).deflate(width * 0.1));
     Paint stroke(double share, Color colour) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width * share
       ..strokeJoin = StrokeJoin.round
       ..color = colour;
-    canvas.drawPath(path, stroke(0.14, BoardColours.surface));
+    canvas.drawPath(path, stroke(0.12, BoardColours.surface));
     canvas.drawPath(path, stroke(0.05, BoardColours.ink));
   }
 
   @override
-  bool shouldRepaint(_OutlinePainter oldDelegate) => oldDelegate.shape != shape;
+  bool shouldRepaint(_OutlinePainter oldDelegate) => false;
 }
 
-class _PiecePainter extends CustomPainter {
-  const _PiecePainter(this.style);
+/// The turning ring around a piece that can move: a halo in its colour that breathes, a ring in its colour edged in ink, and white dashes running round it. [turn] is the share of a full turn, 0–1; it stays at 0 with reduced motion.
+class ChoiceRingPainter extends CustomPainter {
+  const ChoiceRingPainter({required this.colour, required this.turn});
 
-  final HomeStyle style;
+  final Color colour;
+  final double turn;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final path = shapePath(style.shape, rect.deflate(size.shortestSide * 0.06));
-    final width = size.shortestSide;
-    // A white halo outside a dark outline keeps the piece visible on any square, including its own colour.
-    canvas.drawPath(
-      path,
+    final centre = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final breath = 0.5 + 0.5 * math.sin(turn * 4 * math.pi);
+    canvas.drawCircle(
+      centre,
+      radius * (1.02 + 0.1 * breath),
       Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width * 0.14
-        ..strokeJoin = StrokeJoin.round
-        ..color = BoardColours.surface,
+        ..shader = RadialGradient(
+          colors: [
+            colour.withValues(alpha: 0),
+            colour.withValues(alpha: 0.45 - 0.2 * breath),
+            colour.withValues(alpha: 0),
+          ],
+          stops: const [0.55, 0.8, 1],
+        ).createShader(Rect.fromCircle(center: centre, radius: radius * 1.12)),
     );
-    canvas.drawPath(path, Paint()..color = style.colour);
-    canvas.drawPath(
-      path,
+    final ring = radius * 0.86;
+    final width = radius * 0.2;
+    canvas.drawCircle(
+      centre,
+      ring,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = width * 0.05
-        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = width + 2
         ..color = BoardColours.ink,
     );
+    canvas.drawCircle(
+      centre,
+      ring,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = colour,
+    );
+    const dashes = 8;
+    final dash = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 0.55
+      ..strokeCap = StrokeCap.round
+      ..color = BoardColours.surface;
+    final box = Rect.fromCircle(center: centre, radius: ring);
+    for (var i = 0; i < dashes; i++) {
+      canvas.drawArc(box, turn * 2 * math.pi + i * 2 * math.pi / dashes, math.pi / dashes * 0.9, false, dash);
+    }
   }
 
   @override
-  bool shouldRepaint(_PiecePainter oldDelegate) => oldDelegate.style != style;
+  bool shouldRepaint(ChoiceRingPainter oldDelegate) => oldDelegate.turn != turn || oldDelegate.colour != colour;
 }
 
 /// Static board: yards, track, start and star squares, home columns and the centre.
@@ -400,19 +453,30 @@ class BoardPainter extends CustomPainter {
       // The board is symmetric, so a seat's yard turned lands on another seat's yard.
       final origin = yardOrigin(seat + turns);
       final yard = Rect.fromLTWH(origin.col * cell, origin.row * cell, cell * 6, cell * 6);
-      canvas.drawRect(yard, Paint()..color = style.colour);
-      final inner = yard.deflate(cell);
-      canvas.drawRect(inner, Paint()..color = BoardColours.surface);
-      canvas.drawRect(inner, ink);
+      canvas.drawRect(
+        yard,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(style.colour, BoardColours.surface, 0.12)!, style.colour, Color.lerp(style.colour, style.lip, 0.5)!],
+          ).createShader(yard),
+      );
+      // A white lacquer inset with four nests where the pawns rest.
+      final inset = RRect.fromRectAndRadius(yard.deflate(cell * 0.75), Radius.circular(cell * 0.9));
+      canvas.drawRRect(inset.shift(Offset(0, cell * 0.12)), Paint()..color = style.lip);
+      canvas.drawRRect(inset, Paint()..color = BoardColours.surface);
       for (var token = 0; token < Board.tokensPerSeat; token++) {
         final spot = tokenSpot(seat, token, Board.yard);
-        final rect = Rect.fromCenter(center: point((x: spot.x, y: spot.y)), width: spot.size * cell, height: spot.size * cell);
-        canvas.drawPath(shapePath(style.shape, rect.deflate(cell * 0.1)), Paint()..color = style.colour.withValues(alpha: 0.18));
-        canvas.drawPath(
-          shapePath(style.shape, rect.deflate(cell * 0.1)),
+        final centre = point((x: spot.x, y: spot.y));
+        final radius = spot.size * cell * 0.46;
+        canvas.drawCircle(centre, radius, Paint()..color = style.colour.withValues(alpha: 0.2));
+        canvas.drawCircle(
+          centre,
+          radius,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = (cell * 0.08).clamp(1, 3)
+            ..strokeWidth = (cell * 0.1).clamp(1, 3)
             ..color = style.colour,
         );
       }
@@ -424,6 +488,14 @@ class BoardPainter extends CustomPainter {
 
       final triangle = finishTriangle(seat).map(point).toList();
       canvas.drawPath(Path()..addPolygon(triangle, true), Paint()..color = style.colour);
+      canvas.drawPath(
+        Path()..addPolygon(triangle, true),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (cell * 0.06).clamp(1, 2)
+          ..strokeJoin = StrokeJoin.round
+          ..color = BoardColours.surface,
+      );
     }
 
     for (var square = 0; square < trackCells.length; square++) {
@@ -432,22 +504,30 @@ class BoardPainter extends CustomPainter {
       if (start >= 0) {
         final style = homeStyles[start];
         canvas.drawRect(rect, Paint()..color = style.colour);
-        canvas.drawPath(shapePath(style.shape, rect.deflate(cell * 0.28)), Paint()..color = style.label);
+        canvas.drawCircle(
+          rect.center,
+          cell * 0.27,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = (cell * 0.09).clamp(1, 3)
+            ..color = style.label,
+        );
       } else if (Board.starSquares.contains(square)) {
-        canvas.drawPath(starPath(rect.deflate(cell * 0.14)), ink);
+        final star = starPath(rect.deflate(cell * 0.12));
+        canvas.drawPath(star, Paint()..color = BoardColours.star);
+        canvas.drawPath(star, ink);
       }
       canvas.drawRect(rect, line);
     }
 
     canvas.drawRect(Rect.fromLTWH(6 * cell, 6 * cell, 3 * cell, 3 * cell), ink);
-    canvas.drawRect(Offset.zero & size, ink);
   }
 
   @override
   bool shouldRepaint(BoardPainter oldDelegate) => oldDelegate.turns != turns;
 }
 
-/// The board's card: a white edge and the screen's only shadow, so the board reads as an object on the cloth and dark yards never meet the indigo.
+/// The board's card: a white lacquered edge and one deep shadow, so the board reads as an object lying on the felt and coloured yards never meet it.
 class BoardCard extends StatelessWidget {
   const BoardCard({super.key, required this.child});
 
@@ -460,10 +540,13 @@ class BoardCard extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: BoardColours.surface,
-        borderRadius: BorderRadius.all(Radius.circular(4)),
-        boxShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 16, offset: Offset(0, 6))],
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+        boxShadow: [BoxShadow(color: Color(0x8C0A0214), blurRadius: 28, offset: Offset(0, 12))],
       ),
-      child: Padding(padding: const EdgeInsets.all(edge), child: child),
+      child: Padding(
+        padding: const EdgeInsets.all(edge),
+        child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(7)), child: child),
+      ),
     );
   }
 }

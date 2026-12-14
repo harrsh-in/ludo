@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../board/board_view.dart';
 import '../board/homes.dart';
 import '../l10n/app_localizations.dart';
+import '../lacquer.dart';
 import '../rules/engine.dart';
 import 'labels.dart';
 import 'move_outcome.dart';
+import 'seat_panel.dart' show DieFacePainter;
 
 /// Token indexes [seat] can move now. Empty when it is not that seat's move.
 Set<int> moveChoices(GameState state, int seat) => {
@@ -41,7 +43,19 @@ class ActionRegion extends StatelessWidget {
     final actions = legalActions(state).where((action) => action.seat == seat).toList();
     final Widget child;
     if (actions.any((action) => action is RollAction)) {
-      child = CardButton(key: const ValueKey('roll'), label: l.actionRoll, onPressed: onRoll);
+      final style = homeStyles[seat];
+      child = CardButton(
+        key: const ValueKey('roll'),
+        label: l.actionRoll,
+        onPressed: onRoll,
+        colour: style.colour,
+        lip: style.lip,
+        labelColour: style.label,
+        leading: SizedBox.square(
+          dimension: 30,
+          child: CustomPaint(painter: DieFacePainter(face: 5, colour: style.lip)),
+        ),
+      );
     } else if (actions.isNotEmpty) {
       child = _pieceRow([for (final action in actions) (action as MoveAction).token]);
     } else {
@@ -86,25 +100,52 @@ class ActionRegion extends StatelessWidget {
   );
 }
 
-/// A wide white card button on the cloth, like the board and the dice: Roll, and Play again on the results.
+/// A wide lacquered block: Roll in the colour of the seat to roll, and Play again on the results. White with ink when no colour is given.
 class CardButton extends StatelessWidget {
-  const CardButton({super.key, required this.label, required this.onPressed});
+  const CardButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.colour = BoardColours.surface,
+    this.lip = BoardColours.cardLip,
+    this.labelColour = BoardColours.ink,
+    this.leading,
+  });
 
   final String label;
   final VoidCallback? onPressed;
+  final Color colour;
+  final Color lip;
+  final Color labelColour;
+
+  /// Seen only, before the label.
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: BoardColours.surface,
-        foregroundColor: BoardColours.ink,
-        minimumSize: const Size(160, 56),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+    final leading = this.leading;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 200),
+      child: LacquerBlock(
+        onPressed: onPressed,
+        colour: colour,
+        lip: lip,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 12,
+          children: [
+            if (leading != null) ExcludeSemantics(child: leading),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: labelColour, letterSpacing: 0.3),
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Text(label),
     );
   }
 }
@@ -130,16 +171,12 @@ class _PieceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return OutlinedButton(
+    final style = homeStyles[seat];
+    return LacquerBlock(
       onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: BoardColours.ink,
-        backgroundColor: BoardColours.surface,
-        minimumSize: const Size(48, 56),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        side: const BorderSide(color: BoardColours.ink, width: 1.5),
-      ),
+      lip: style.lip,
+      radius: 14,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Semantics(
         label: pieceChoiceLabel(l, seat, token, from, to, outcome),
         child: ExcludeSemantics(
@@ -147,7 +184,7 @@ class _PieceButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox.square(
-                dimension: 28,
+                dimension: 32,
                 child: TokenPiece(seat: seat, token: token),
               ),
               const SizedBox(height: 2),
@@ -157,7 +194,7 @@ class _PieceButton extends StatelessWidget {
                   outcomeShort(l, outcome),
                   key: const ValueKey('outcome'),
                   maxLines: 1,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: BoardColours.ink),
                 ),
               ),
             ],

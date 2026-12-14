@@ -1,4 +1,4 @@
-// Pass-and-play setup (docs/design/system.md, screen anatomy 1): Play on this phone asks how many people share it. One large white card per choice, 2–4 players, each showing the homes the people play and how many computers take the empty seats. Choosing starts the game; Back returns home.
+// Pass-and-play setup (docs/design/system.md, screen anatomy 1): Play on this phone asks how many people share it. One large white block per choice, 2–4 players, each showing the pawns the people play and how many computers take the empty seats. Choosing starts the game; Back returns home.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -19,18 +19,14 @@ class PlayersScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 40, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
               Semantics(
                 header: true,
-                child: Text(
-                  l.playersTitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-                ),
+                child: Text(l.playersTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
               ),
               const SizedBox(height: 8),
               for (var players = 2; players <= Board.seats; players++)

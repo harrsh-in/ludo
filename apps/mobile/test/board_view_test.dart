@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/lacquer.dart';
 import 'package:ludo/match/labels.dart';
 import 'package:ludo/board/board_view.dart';
 import 'package:ludo/board/homes.dart';
@@ -34,14 +35,13 @@ Future<void> pumpBoard(WidgetTester tester, GameState state, {double width = 360
 }
 
 void main() {
-  test('every home pairs a distinct colour with a distinct shape', () {
-    expect(homeStyles.map((s) => s.shape).toSet(), hasLength(4));
+  test('every home has a distinct colour', () {
     expect(homeStyles.map((s) => s.colour).toSet(), hasLength(4));
     expect([for (var seat = 0; seat < 4; seat++) colourName(en, seat)], ['Red', 'Green', 'Yellow', 'Blue']);
   });
 
   for (final width in [320.0, 360.0]) {
-    testWidgets('U1: board is square at $width dp and every piece shows its shape and number', (tester) async {
+    testWidgets('U1: board is square at $width dp and every piece is the same pawn with its number', (tester) async {
       await pumpBoard(
         tester,
         stateWith([
@@ -57,11 +57,12 @@ void main() {
       final pieces = tester.widgetList<TokenPiece>(find.byType(TokenPiece)).toList();
       expect(pieces, hasLength(16));
       for (final piece in pieces) {
-        expect(piece.style.shape, homeStyles[piece.seat].shape);
+        expect(piece.style.colour, homeStyles[piece.seat].colour);
+        expect(find.descendant(of: find.byWidget(piece), matching: find.byType(Pawn)), findsOneWidget);
         expect(find.descendant(of: find.byWidget(piece), matching: find.text(piece.number)), findsOneWidget);
       }
-      // Without colour: each seat has its own shape, and numbers tell its pieces apart.
-      final labels = {for (final piece in pieces) (piece.style.shape, piece.number)};
+      // Numbers tell a seat's pieces apart; the seat's corner and its name in text tell seats apart.
+      final labels = {for (final piece in pieces) (piece.seat, piece.number)};
       expect(labels, hasLength(16));
     });
   }

@@ -99,9 +99,12 @@ void main() {
     testWidgets('the same number twice in a row tumbles again', (tester) async {
       await pumpDie(tester, (die: 4, serial: 1));
       await pumpDie(tester, (die: 4, serial: 2));
-      await tester.pump(SeatDie.tumble * 0.9);
+      await tester.pump(SeatDie.tumble * SeatDie.airborne * 0.95);
       expect(tester.hasRunningAnimations, isTrue);
-      expect(faceOf(tester, 1), isNot(4), reason: 'it lands on the number only at the end');
+      expect(faceOf(tester, 1), isNot(4), reason: 'it shows the number only once it lands');
+      await tester.pump(SeatDie.tumble * 0.1);
+      expect(faceOf(tester, 1), 4, reason: 'it lands on the number, then bounces');
+      expect(tester.hasRunningAnimations, isTrue);
       await tester.pumpAndSettle();
       expect(faceOf(tester, 1), 4);
     });
@@ -128,16 +131,17 @@ void main() {
       return (box.decoration! as BoxDecoration).color;
     }
 
-    testWidgets('the seat to move is the white card; the change is instant', (tester) async {
+    testWidgets('the seat to move is a block in its colour; the change is instant', (tester) async {
       await pumpScreen(tester, LoadedDice([3, 5]));
-      expect(panelColour(tester, 0), BoardColours.surface);
+      final felt = BoardColours.night.withValues(alpha: 0.55);
+      expect(panelColour(tester, 0), homeStyles[0].colour);
       for (final seat in [1, 2, 3]) {
-        expect(panelColour(tester, seat), isNull);
+        expect(panelColour(tester, seat), felt);
       }
       await tester.tap(find.byKey(const ValueKey('roll')));
       await tester.pump();
-      expect(panelColour(tester, 0), isNull);
-      expect(panelColour(tester, 1), BoardColours.surface);
+      expect(panelColour(tester, 0), felt);
+      expect(panelColour(tester, 1), homeStyles[1].colour);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -147,9 +151,27 @@ void main() {
       await tester.pump();
       expect(tester.hasRunningAnimations, isTrue);
       expect(find.byKey(const ValueKey('move-0')), findsOneWidget, reason: 'the tumble never delays the move');
-      await tester.pump(SeatDie.tumble);
+      await tester.pump(SeatDie.tumble * 0.4);
+      expect(faceOf(tester, 0), isNot(6), reason: 'the die is still in the air');
+      await tester.pump(SeatDie.tumble * 0.6);
       expect(faceOf(tester, 0), 6);
       expect(find.bySemanticsLabel('Red, last roll 6'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('tapping the player\'s own die rolls; other dice do nothing', (tester) async {
+      await pumpScreen(tester, LoadedDice([6]));
+      await tester.tap(find.byKey(const ValueKey('die-1')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('roll')), findsOneWidget, reason: 'green\'s die is not this player\'s to roll');
+      await tester.tap(find.byKey(const ValueKey('die-0')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('roll')), findsNothing);
+      expect(find.byKey(const ValueKey('move-0')), findsOneWidget);
+      await tester.pump(SeatDie.tumble * 0.4);
+      expect(faceOf(tester, 0), isNot(6), reason: 'the die is still in the air');
+      await tester.pump(SeatDie.tumble * 0.6);
+      expect(faceOf(tester, 0), 6);
       await tester.pumpWidget(const SizedBox());
     });
 

@@ -48,8 +48,9 @@ Offline play ships to the Play Store before any online feature (D33). Online mil
 |---|---|---|---|---|
 | M13-01 | Pass-and-play setup: Play on this phone card on Home, choose 2–4 players, bots fill the empty seats | M3-11 | G5 | done |
 | M13-02 | Pass-and-play match: only the seat to move can act, board fixed with the first player's home bottom-left, turn bar, seat panels, TalkBack and results name each human by colour and bots Computer | M13-01 | G5, U7 | done |
+| M13-11 | Lacquer toy look: felt, saturated homes, one pawn shape, turning ring on movable pieces, leaping dice, tap own die to roll, lacquered blocks on every screen | M13-02 | U1, U6, U9 | done |
 | M13-03 | Leave in the offline match with confirmation; on a shared phone it asks which colour leaves | M3-11 | QT2, QT3 | todo |
-| M13-04 | App icon, splash screen on the cloth, version 1.0.0 | – | – | todo |
+| M13-04 | App icon, splash screen on the felt, version 1.0.0 | – | – | todo |
 | M12-01 | Choose the entry-level test phone | – | – | blocked |
 | M13-05 | Offline baseline measurements on the test phone: cold start, frames, memory over repeated games | M12-01, M13-02 | U3 | todo |
 | M13-06 | Play Console app, upload key and release signing for `com.harrsh.ludo` | – | – | blocked |

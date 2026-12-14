@@ -194,4 +194,35 @@ void main() {
       expect(find.byKey(const ValueKey('choice-0')), findsOneWidget, reason: 'the next move is offered at once');
     });
   });
+
+  group('U9: turning ring', () {
+    double ringTurn(WidgetTester tester, int token) {
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(of: find.byKey(ValueKey('choice-$token')), matching: find.byType(CustomPaint)).first,
+      );
+      return (paint.painter! as ChoiceRingPainter).turn;
+    }
+
+    testWidgets('turns round each piece that can move, and stops once a piece moves', (tester) async {
+      final before = redToMove(const [5, 20, -1, -1], 3);
+      await pumpBoard(tester, before);
+      await tester.pump(LudoBoard.ringTurn * 0.25);
+      final first = ringTurn(tester, 0);
+      expect(first, greaterThan(0));
+      expect(ringTurn(tester, 1), first, reason: 'every ring turns together');
+      await tester.pump(LudoBoard.ringTurn * 0.25);
+      expect(ringTurn(tester, 0), isNot(first));
+      await pumpBoard(tester, moved(before, 0));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChoiceRingPainter), findsNothing);
+      expect(tester.hasRunningAnimations, isFalse, reason: 'a board with nothing to choose is still');
+    });
+
+    testWidgets('with reduced motion the ring stays still', (tester) async {
+      await pumpBoard(tester, redToMove(const [5, 20, -1, -1], 3), reducedMotion: true);
+      await tester.pump(LudoBoard.ringTurn * 0.25);
+      expect(ringTurn(tester, 0), 0);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
 }

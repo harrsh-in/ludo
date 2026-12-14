@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/lacquer.dart';
 import 'package:ludo/board/board_view.dart';
 import 'package:ludo/match/labels.dart';
 import 'package:ludo/match/offline_match.dart';
@@ -174,21 +175,33 @@ void main() {
   });
 
   for (final reducedMotion in [false, true]) {
-    testWidgets('U2: pressing Roll ${reducedMotion ? 'with reduced motion shows no ripple' : 'without reduced motion ripples'}', (
-      tester,
-    ) async {
-      await pumpScreen(tester, offlineStart(), reducedMotion: reducedMotion);
-      final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('roll'))));
-      await tester.pump(const Duration(milliseconds: 100));
-      final ink = tester.allRenderObjects.whereType<MaterialInkController>().expand(
-        // The ink controller's class is private; its debug list of ink features is public for tests.
-        (controller) => ((controller as dynamic).debugInkFeatures as List<InkFeature>?) ?? <InkFeature>[],
-      );
-      final ripples = ink.where((feature) => feature is! InkHighlight);
-      expect(ripples, reducedMotion ? isEmpty : isNotEmpty);
-      await gesture.cancel();
-      await stopTicker(tester);
-    });
+    testWidgets(
+      'U2: pressing Roll ${reducedMotion ? 'with reduced motion pushes the block down at once' : 'without reduced motion pushes the block down briefly'}',
+      (tester) async {
+        await pumpScreen(tester, offlineStart(), reducedMotion: reducedMotion);
+        final roll = find.byKey(const ValueKey('roll'));
+        final face = find
+            .descendant(
+              of: find.descendant(of: roll, matching: find.byType(AnimatedContainer)),
+              matching: find.byType(DecoratedBox),
+            )
+            .first;
+        double depth() => tester.getTopLeft(face).dy - tester.getTopLeft(roll).dy;
+        expect(depth(), 0);
+        final gesture = await tester.startGesture(tester.getCenter(roll));
+        await tester.pump(const Duration(milliseconds: 1));
+        await tester.pump(const Duration(milliseconds: 20));
+        if (reducedMotion) {
+          expect(depth(), LacquerBlock.lipHeight, reason: 'the face sits on its lip at once');
+        } else {
+          expect(depth(), allOf(greaterThan(0), lessThan(LacquerBlock.lipHeight)), reason: 'the face is on its way down');
+        }
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(depth(), LacquerBlock.lipHeight);
+        await gesture.cancel();
+        await stopTicker(tester);
+      },
+    );
   }
 
   for (final size in [const Size(320, 568), const Size(360, 640)]) {

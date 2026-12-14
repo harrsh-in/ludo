@@ -1,10 +1,11 @@
-// Turn bar above the board (docs/design/system.md, compact match layout): whose turn and phase on the left, the countdown in a fixed cell on the right so it never shifts. TalkBack hears the label on every turn or phase change and the timer once, at a single reminder in the player's own window, never every second.
+// Turn bar above the board (docs/design/system.md, compact match layout): the pawn of the seat to move, then whose turn and phase on the left, the countdown in a fixed cell on the right so it never shifts. TalkBack hears the label on every turn or phase change and the timer once, at a single reminder in the player's own window, never every second.
 
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../board/homes.dart';
 import '../l10n/app_localizations.dart';
+import '../lacquer.dart';
 import '../rules/engine.dart';
 import '../theme.dart';
 import 'labels.dart';
@@ -62,9 +63,9 @@ class _TurnBarState extends State<TurnBar> {
     final width = scaler.scale(fontSize) > fontSize * 1.3 ? condensedWidth : 100.0;
     final style = TextStyle(
       fontSize: fontSize,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       color: BoardColours.surface,
-      fontVariations: [FontVariation.width(width)],
+      fontVariations: [FontVariation.weight(700), FontVariation.width(width)],
     );
     final seconds = widget.secondsLeft;
     return ConstrainedBox(
@@ -73,6 +74,14 @@ class _TurnBarState extends State<TurnBar> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Row(
           children: [
+            // The pawn of the seat to move leads the label, so whose turn it is shows before it is read.
+            if (state.phase != Phase.ended)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ExcludeSemantics(
+                  child: Pawn(key: const ValueKey('turn-pawn'), seat: state.turn, size: 28),
+                ),
+              ),
             Expanded(
               // A live region announces the label when the turn or phase changes, never the ticking timer.
               child: Semantics(

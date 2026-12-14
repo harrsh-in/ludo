@@ -1,17 +1,20 @@
-// Home screen (docs/design/system.md, screen anatomy 1): the three play modes as large white cards on the cloth, with Resume first while a game is in progress. Play against computer and Play on this phone start offline games with no login, ads or network; Play on this phone first asks how many share the phone. Play with friends waits for online rooms.
+// Home screen (docs/design/system.md, screen anatomy 1): a wide heavy title over the four pawns, then the three play modes as large lacquered blocks on the felt, with Resume first while a game is in progress. Play against computer and Play on this phone start offline games with no login, ads or network; Play on this phone first asks how many share the phone. Play with friends waits for online rooms.
 //
 // The home keeps the offline game it started, so leaving the match screen with Back never loses it: Resume returns to it, and the game carries on in match time meanwhile. Once its results show, the game is gone; nothing is stored on the phone.
+
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../board/homes.dart';
 import '../l10n/app_localizations.dart';
+import '../lacquer.dart';
 import '../match/clock.dart';
 import '../match/offline_match.dart';
 import '../match/offline_screen.dart';
 import '../match/results_screen.dart';
-import '../match/seat_panel.dart';
 import '../motion.dart';
+import '../theme.dart';
 import '../rules/engine.dart';
 import 'players_screen.dart';
 
@@ -87,35 +90,76 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final red = homeStyles[0];
+    final blue = homeStyles[3];
+    final yellow = homeStyles[2];
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              ExcludeSemantics(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 12,
-                  children: [for (var seat = 0; seat < Board.seats; seat++) HomeMark(seat: seat, size: 28)],
-                ),
+        // Centred on a tall phone, scrolling under large text.
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: math.max(0, viewport.maxHeight - 48)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: const Text(
+                      'Ludo',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 72,
+                        height: 1,
+                        fontWeight: FontWeight.w800,
+                        fontVariations: [FontVariation.weight(800), FontVariation.width(wideWidth)],
+                        letterSpacing: -1,
+                        color: BoardColours.surface,
+                        shadows: [Shadow(color: Color(0x660A0214), offset: Offset(0, 4), blurRadius: 12)],
+                      ),
+                    ),
+                  ),
+                  // The four pawns stand in a row, as at the start of a game.
+                  ExcludeSemantics(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 6,
+                      children: [for (var seat = 0; seat < Board.seats; seat++) Pawn(seat: seat, size: 52)],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_match != null)
+                    ModeCard(
+                      key: const ValueKey('resume'),
+                      label: l.homeResume,
+                      colour: yellow.colour,
+                      lip: yellow.lip,
+                      labelColour: yellow.label,
+                      onPressed: _resume,
+                    ),
+                  ModeCard(
+                    key: const ValueKey('play-computer'),
+                    label: l.homePlayComputer,
+                    colour: red.colour,
+                    lip: red.lip,
+                    labelColour: red.label,
+                    onPressed: _playComputer,
+                  ),
+                  ModeCard(
+                    key: const ValueKey('play-phone'),
+                    label: l.homePlayPhone,
+                    colour: blue.colour,
+                    lip: blue.lip,
+                    labelColour: blue.label,
+                    onPressed: _playPhone,
+                  ),
+                  ModeCard(key: const ValueKey('play-friends'), label: l.homePlayFriends, note: l.homeComingSoon),
+                ],
               ),
-              Semantics(
-                header: true,
-                child: const Text(
-                  'Ludo',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (_match != null) ModeCard(key: const ValueKey('resume'), label: l.homeResume, onPressed: _resume),
-              ModeCard(key: const ValueKey('play-computer'), label: l.homePlayComputer, onPressed: _playComputer),
-              ModeCard(key: const ValueKey('play-phone'), label: l.homePlayPhone, onPressed: _playPhone),
-              ModeCard(key: const ValueKey('play-friends'), label: l.homePlayFriends, note: l.homeComingSoon),
-            ],
+            ),
           ),
         ),
       ),
@@ -123,9 +167,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// A large play mode card on the cloth: white with an ink label when it can be used, a thread outline when it cannot yet. A [note] adds a line under the label, and [seats] the marks of those homes, seen only.
+/// A large play mode block on the felt: lacquered in [colour] when it can be used, a dim outline when it cannot yet. A [note] adds a line under the label, and [seats] the pawns of those homes, seen only.
 class ModeCard extends StatelessWidget {
-  const ModeCard({super.key, required this.label, this.note, this.seats = const {}, this.onPressed});
+  const ModeCard({
+    super.key,
+    required this.label,
+    this.note,
+    this.seats = const {},
+    this.onPressed,
+    this.colour = BoardColours.surface,
+    this.lip = BoardColours.cardLip,
+    this.labelColour = BoardColours.ink,
+  });
 
   /// Height at normal text size; large text grows it.
   static const double minHeight = 72;
@@ -134,35 +187,48 @@ class ModeCard extends StatelessWidget {
   final String? note;
   final Set<int> seats;
   final VoidCallback? onPressed;
+  final Color colour;
+  final Color lip;
+  final Color labelColour;
 
   @override
   Widget build(BuildContext context) {
     final note = this.note;
     final enabled = onPressed != null;
-    return FilledButton(
+    final text = enabled ? labelColour : BoardColours.thread;
+    return LacquerBlock(
       onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: BoardColours.surface,
-        foregroundColor: BoardColours.ink,
-        disabledBackgroundColor: Colors.transparent,
-        disabledForegroundColor: BoardColours.thread,
-        minimumSize: const Size.fromHeight(minHeight),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        alignment: Alignment.centerLeft,
-        side: BorderSide(color: enabled ? BoardColours.surface : BoardColours.thread, width: 1.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      colour: colour,
+      lip: lip,
+      radius: 18,
+      minHeight: minHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      child: Row(
+        spacing: 12,
         children: [
-          Text(label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
-          if (note != null) Text(note, style: const TextStyle(fontSize: 16)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: text),
+                ),
+                if (note != null)
+                  Text(
+                    note,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: text.withValues(alpha: 0.85)),
+                  ),
+              ],
+            ),
+          ),
           if (seats.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ExcludeSemantics(
-                child: Row(spacing: 8, children: [for (final seat in seats) HomeMark(seat: seat, size: 24)]),
+            ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [for (final seat in seats) Pawn(seat: seat, size: 34)],
               ),
             ),
         ],

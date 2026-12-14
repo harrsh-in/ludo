@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:ludo/l10n/app_localizations.dart';
 import 'package:ludo/l10n/app_localizations_en.dart';
 import 'package:ludo/main.dart';
-import 'package:ludo/motion.dart';
 import 'package:ludo/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +15,7 @@ Widget localized(Widget home, {AppLocalizations? strings}) => MaterialApp(
   theme: ludoTheme(),
   localizationsDelegates: [if (strings != null) _Fixed(strings), ...appLocalizationsDelegates],
   supportedLocales: AppLocalizations.supportedLocales,
-  builder: motionBuilder,
+  builder: appBuilder,
   home: home,
 );
 

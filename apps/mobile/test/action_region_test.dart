@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/lacquer.dart';
 import 'package:ludo/board/board_view.dart';
-import 'package:ludo/board/homes.dart';
 import 'package:ludo/match/action_region.dart';
 import 'package:ludo/match/labels.dart';
 import 'package:ludo/match/move_outcome.dart';
@@ -119,9 +119,9 @@ void main() {
     for (final token in [0, 1, 2]) {
       final button = find.byKey(ValueKey('move-$token'));
       expectTarget(tester, button);
-      // Identifiable without colour: the piece's shape and number sit on the button.
+      // Identifiable without colour: the piece's number sits on the button, and its label names the colour.
       final piece = tester.widget<TokenPiece>(find.descendant(of: button, matching: find.byType(TokenPiece)));
-      expect(piece.style.shape, homeStyles[0].shape);
+      expect(piece.seat, 0);
       expect(piece.token, token);
       await tester.tap(button);
     }
@@ -138,7 +138,7 @@ void main() {
 
   testWidgets('another seat to move: region stays at its height and offers nothing', (tester) async {
     await pumpRegion(tester, stateWith(const [-1, -1, -1, -1], phase: Phase.roll, die: 0, turn: 1));
-    expect(find.byType(ButtonStyleButton), findsNothing);
+    expect(find.byType(LacquerBlock), findsNothing);
     expect(tester.getSize(find.byType(ActionRegion)).height, greaterThanOrEqualTo(ActionRegion.minHeight));
   });
 

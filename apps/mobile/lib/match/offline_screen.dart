@@ -1,6 +1,7 @@
 // Offline match screen: one human plays red against three bots, or 2–4 humans share the phone with bots in the empty seats. Top to bottom: turn bar, the two seats drawn at the top, the board, the two seats drawn at the bottom, the action region. The board is drawn from the first human's seat and never turns; the action region and board taps act for the human seat to move. Bots roll and move on their own after a thinking pause. Once the game is over the finished board stays a moment, then the results take its place.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -90,32 +91,48 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
     final seat = _match.humanSeat;
     final acting = _match.humanSeats.contains(_state.turn) ? _state.turn : seat;
     final shared = _match.shared;
+    // Tapping the seat's own die rolls too, as on a real board; Roll stays the accessible path.
+    final canRoll = legalActions(_state).any((action) => action is RollAction && action.seat == acting);
+    final rollSeat = canRoll ? acting : null;
+    void roll() => _run(_match.roll);
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             TurnBar(state: _state, viewSeat: seat, secondsLeft: _secondsLeft, shared: shared),
-            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: true, shared: shared),
+            // The seat panels hug the board's corners; on a short screen the board shrinks first.
             Expanded(
-              child: Center(
-                // TalkBack reads the board as one summary of every seat's pieces. Board taps add no semantics; the piece buttons below are the accessible way to move.
-                child: Semantics(
-                  key: const ValueKey('board-summary'),
-                  container: true,
-                  label: boardSummary(AppLocalizations.of(context), _state, seat, shared: shared),
-                  child: BoardCard(
-                    child: LudoBoard(
-                      state: _state,
-                      viewSeat: seat,
-                      choices: moveChoices(_state, acting),
-                      onChoose: (token) => _run(() => _match.move(token)),
-                    ),
-                  ),
-                ),
+              child: LayoutBuilder(
+                builder: (context, space) {
+                  final side = math.max(0.0, math.min(space.maxWidth, space.maxHeight - 2 * SeatRow.height));
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: true, shared: shared, rollSeat: rollSeat, onRoll: roll),
+                      SizedBox.square(
+                        dimension: side,
+                        // TalkBack reads the board as one summary of every seat's pieces. Board taps add no semantics; the piece buttons below are the accessible way to move.
+                        child: Semantics(
+                          key: const ValueKey('board-summary'),
+                          container: true,
+                          label: boardSummary(AppLocalizations.of(context), _state, seat, shared: shared),
+                          child: BoardCard(
+                            child: LudoBoard(
+                              state: _state,
+                              viewSeat: seat,
+                              choices: moveChoices(_state, acting),
+                              onChoose: (token) => _run(() => _match.move(token)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: false, shared: shared, rollSeat: rollSeat, onRoll: roll),
+                    ],
+                  );
+                },
               ),
             ),
-            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: false, shared: shared),
-            ActionRegion(state: _state, seat: acting, onRoll: () => _run(_match.roll), onMove: (token) => _run(() => _match.move(token))),
+            ActionRegion(state: _state, seat: acting, onRoll: roll, onMove: (token) => _run(() => _match.move(token))),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/lacquer.dart';
 import 'package:ludo/board/board_view.dart';
 import 'package:ludo/home/home_screen.dart';
 import 'package:ludo/home/players_screen.dart';
@@ -9,7 +10,6 @@ import 'package:ludo/main.dart';
 import 'package:ludo/match/offline_match.dart';
 import 'package:ludo/match/offline_screen.dart';
 import 'package:ludo/match/results_screen.dart';
-import 'package:ludo/match/seat_panel.dart';
 import 'package:ludo/rules/engine.dart';
 
 import 'timed_match_test.dart' show FakeClock;
@@ -193,7 +193,7 @@ void main() {
       final card = find.byKey(ValueKey('players-$players'));
       expect(find.descendant(of: card, matching: find.text('$players players')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text(computers)), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.byType(HomeMark)), findsNWidgets(players));
+      expect(find.descendant(of: card, matching: find.byType(Pawn)), findsNWidgets(players));
     }
     expect(started, isEmpty, reason: 'no game before the players choose');
 
@@ -323,10 +323,17 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('home lays out on a first frame with no height, as a phone may give at launch', (tester) async {
+    tester.view.physicalSize = const Size(1080, 0);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(localized(const HomeScreen()));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Play with friends waits for online rooms: shown, not usable', (tester) async {
     await tester.pumpWidget(localized(const HomeScreen()));
     final friends = find.byKey(const ValueKey('play-friends'));
-    expect(tester.widget<FilledButton>(find.descendant(of: friends, matching: find.byType(FilledButton))).onPressed, isNull);
+    expect(tester.widget<LacquerBlock>(find.descendant(of: friends, matching: find.byType(LacquerBlock))).onPressed, isNull);
     expect(find.descendant(of: friends, matching: find.text('Coming soon')), findsOneWidget);
   });
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
 import 'home/home_screen.dart';
+import 'lacquer.dart';
 import 'motion.dart';
 import 'theme.dart';
 
@@ -16,6 +17,9 @@ const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
   ...GlobalMaterialLocalizations.delegates,
 ];
 
+/// MaterialApp.builder: the felt under every screen, then [motionBuilder].
+Widget appBuilder(BuildContext context, Widget? child) => Felt(child: motionBuilder(context, child));
+
 class LudoApp extends StatelessWidget {
   const LudoApp({super.key});
 
@@ -26,7 +30,7 @@ class LudoApp extends StatelessWidget {
       theme: ludoTheme(),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: motionBuilder,
+      builder: appBuilder,
       home: const HomeScreen(),
     );
   }
