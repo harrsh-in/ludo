@@ -13,7 +13,7 @@ Keep the traditional Indian cross-shaped track, four coloured homes, safe-star m
 | Type | Anek Latin, bundled with the app (SIL Open Font License), one variable file with weight and width axes. 16 sp body, 18 sp actions, 20 sp turn label, 24 sp headings, 32 sp result places, tabular timer digits. Under large text the turn label narrows to width 75 before it wraps. Anek’s Devanagari, Bengali, Tamil and other Indian scripts join with translations. |
 | Spacing | 4, 8, 12, 16, 24, 32 dp |
 | Controls | At least 48 × 48 dp interactive area, 12 dp corner radius |
-| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, 100 ms a square, while the other pieces stay put until it lands; the game itself has already moved on, so the hop never delays a window or the next action. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes and no button ripples. |
+| Motion | A rolled die tumbles for half a second, then shows its number. A moved piece hops square by square, 100 ms a square, while the other pieces stay put until it lands; the game itself has already moved on, so the hop never delays a window or the next action. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes and no button ripples. |
 
 Use dark ink on yellow and light labels on dark homes after contrast checks. White on the cloth is about 12:1 and thread about 7.7:1. Red and blue yards against the cloth are under 3:1, which is why the board keeps its white edge. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
 
@@ -48,7 +48,7 @@ The action region holds either Roll or the piece choices, never both. Each piece
 
 TalkBack reads the board as one summary, the player’s seat first and then clockwise, each piece by number and place along its own colour’s path, like “Red, you: 1 yard, 2 square 14, 3 start, 4 home”. Board taps add no TalkBack nodes; the piece buttons are the accessible path.
 
-Each seat has a panel beside its home’s corner of the board, holding its home shape, its name and its own die in its colour, showing dots. The seat to move has a white card panel; the others are outlines on the cloth with thread text. The change is instant, never animated. A panel never covers track squares, pieces or the action region; on a short screen the board shrinks first. If large text cannot fit, the board shrinks before the action region does.
+Each seat has a panel beside its home’s corner of the board, holding its home shape, its name and its own die in its colour, showing dots. The seat to move has a white card panel; the others are outlines on the cloth with thread text. The change is instant, never animated. Each die keeps showing its seat’s last accepted number until that seat rolls again, and is blank before its first roll. Every accepted roll tumbles, the same number twice included; the move is offered at once, never after the tumble. TalkBack reads a panel as “Green, last roll 5”. A panel never covers track squares, pieces or the action region; on a short screen the board shrinks first. If large text cannot fit, the board shrinks before the action region does.
 
 ## Bottom banner
 
@@ -95,6 +95,7 @@ The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLo
 | colour.red / .green / .yellow / .blue | Red / Green / Yellow / Blue |
 | place.yard / .start / .home | yard / start / home |
 | place.square | square {number} |
+| seat.lastRoll | {name}, last roll {die} |
 | seat.computer | Computer |
 | seat.disconnected | {name} is reconnecting |
 | connection.reconnecting | Reconnecting… |

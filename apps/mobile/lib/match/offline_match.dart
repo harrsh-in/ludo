@@ -29,6 +29,9 @@ GameState offlineStart({int human = 0}) => GameState(
   places: const [],
 );
 
+/// A seat's last accepted roll. [serial] counts every accepted roll in the match, so the same number twice is still two rolls.
+typedef SeatRoll = ({int die, int serial});
+
 class OfflineMatch {
   /// [random] draws every die, for the human and the bots alike, at the moment of the roll, and the bots' choices and pauses.
   OfflineMatch(MatchClock clock, {this.humanSeat = 0, Random? random, GameState? initial})
@@ -47,6 +50,14 @@ class OfflineMatch {
   /// Match time the bot to move acts, planned when its phase opens. Null on the human's turn or once the game has ended.
   Duration? _botAt;
   int _revision = 0;
+  final List<SeatRoll?> _rolls = List.filled(Board.seats, null);
+  int _rollSerial = 0;
+
+  /// Each seat's last accepted roll, null before its first. The state forgets a die once the turn passes; the seat's die beside its home keeps showing it.
+  List<SeatRoll?> get rolls {
+    _catchUp();
+    return List.unmodifiable(_rolls);
+  }
 
   /// Counts every change of state: rolls, moves and expired windows.
   int get revision {
@@ -68,7 +79,7 @@ class OfflineMatch {
   /// The human rolls; the die is drawn now.
   ApplyResult roll() {
     _catchUp();
-    return _accept(_match.roll(humanSeat, _rollDie()));
+    return _accept(_rolled(humanSeat, _rollDie()));
   }
 
   /// The human moves [token] by the accepted die.
@@ -78,6 +89,12 @@ class OfflineMatch {
   }
 
   int _rollDie() => _random.nextInt(6) + 1;
+
+  ApplyResult _rolled(int seat, int die) {
+    final result = _match.roll(seat, die);
+    if (result is Accepted) _rolls[seat] = (die: die, serial: ++_rollSerial);
+    return result;
+  }
 
   ApplyResult _accept(ApplyResult result) {
     if (result is Accepted) _changed();
@@ -120,9 +137,7 @@ class OfflineMatch {
   void _botAct() {
     final state = _match.state;
     final seat = state.turn;
-    final result = state.phase == Phase.roll
-        ? _match.roll(seat, _rollDie())
-        : _match.move(seat, chooseBotToken(state, _random.nextDouble)!);
+    final result = state.phase == Phase.roll ? _rolled(seat, _rollDie()) : _match.move(seat, chooseBotToken(state, _random.nextDouble)!);
     if (result is Rejected) throw StateError('bot action rejected: ${result.reason.code}');
   }
 }

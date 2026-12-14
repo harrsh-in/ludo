@@ -1,4 +1,4 @@
-// Offline match screen: the human plays red against three bots on this device. The turn bar, board and action region follow the human's seat; bots roll and move on their own after a thinking pause.
+// Offline match screen: the human plays red against three bots on this device. Top to bottom: turn bar, the two seats drawn at the top, the board, the two seats drawn at the bottom, the action region; all follow the human's seat. Bots roll and move on their own after a thinking pause.
 
 import 'dart:async';
 
@@ -11,6 +11,7 @@ import 'action_region.dart';
 import 'labels.dart';
 import 'clock.dart';
 import 'offline_match.dart';
+import 'seat_panel.dart';
 import 'turn_bar.dart';
 
 class OfflineMatchScreen extends StatefulWidget {
@@ -29,6 +30,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
 
   late OfflineMatch _match;
   late GameState _state;
+  late List<SeatRoll?> _rolls;
   late int _revision;
   var _started = false;
   int? _secondsLeft;
@@ -56,7 +58,10 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
   void _read() {
     final revision = _match.revision;
     // A fresh state only when the game changed, so a countdown second never restarts the board's hop.
-    if (!_started || revision != _revision) _state = _match.state;
+    if (!_started || revision != _revision) {
+      _state = _match.state;
+      _rolls = _match.rolls;
+    }
     _started = true;
     _revision = revision;
     _secondsLeft = _match.secondsLeft;
@@ -79,6 +84,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
         child: Column(
           children: [
             TurnBar(state: _state, viewSeat: seat, secondsLeft: _secondsLeft),
+            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: true),
             Expanded(
               child: Center(
                 // TalkBack reads the board as one summary of every seat's pieces. Board taps add no semantics; the piece buttons below are the accessible way to move.
@@ -97,6 +103,7 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
                 ),
               ),
             ),
+            SeatRow(state: _state, rolls: _rolls, viewSeat: seat, top: false),
             ActionRegion(
               state: _state,
               seat: seat,

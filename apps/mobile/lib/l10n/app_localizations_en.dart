@@ -139,6 +139,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seatComputer => 'Computer';
 
   @override
+  String seatLastRoll(String name, int die) {
+    return '$name, last roll $die';
+  }
+
+  @override
   String seatDisconnected(String name) {
     return '$name is reconnecting';
   }

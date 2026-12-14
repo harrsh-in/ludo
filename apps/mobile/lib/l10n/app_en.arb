@@ -119,6 +119,12 @@
   "seatComputer": "Computer",
   "@seatComputer": { "description": "seat.computer: a seat played by a bot." },
 
+  "seatLastRoll": "{name}, last roll {die}",
+  "@seatLastRoll": {
+    "description": "seat.lastRoll: TalkBack label of a seat panel once that seat has rolled; the panel's die shows the number.",
+    "placeholders": { "name": { "type": "String" }, "die": { "type": "int" } }
+  },
+
   "seatDisconnected": "{name} is reconnecting",
   "@seatDisconnected": {
     "description": "seat.disconnected: a human seat whose phone lost its connection.",

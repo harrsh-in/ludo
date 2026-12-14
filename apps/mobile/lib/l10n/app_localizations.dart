@@ -274,6 +274,12 @@ abstract class AppLocalizations {
   /// **'Computer'**
   String get seatComputer;
 
+  /// seat.lastRoll: TalkBack label of a seat panel once that seat has rolled; the panel's die shows the number.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, last roll {die}'**
+  String seatLastRoll(String name, int die);
+
   /// seat.disconnected: a human seat whose phone lost its connection.
   ///
   /// In en, this message translates to:
