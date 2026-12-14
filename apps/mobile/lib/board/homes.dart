@@ -8,10 +8,8 @@ enum HomeShape { circle, triangle, diamond, square }
 
 /// Look of one seat's home and pieces.
 class HomeStyle {
-  const HomeStyle({required this.name, required this.colour, required this.shape, required this.label});
+  const HomeStyle({required this.colour, required this.shape, required this.label});
 
-  /// English colour name. Localized in M3-05.
-  final String name;
   final Color colour;
   final HomeShape shape;
 
@@ -37,10 +35,10 @@ abstract final class BoardColours {
 
 /// Styles for seats 0–3, in clockwise seat order.
 const List<HomeStyle> homeStyles = [
-  HomeStyle(name: 'Red', colour: Color(0xFFB42332), shape: HomeShape.circle, label: BoardColours.surface),
-  HomeStyle(name: 'Green', colour: Color(0xFF176747), shape: HomeShape.triangle, label: BoardColours.surface),
-  HomeStyle(name: 'Yellow', colour: Color(0xFFF2BC37), shape: HomeShape.diamond, label: BoardColours.ink),
-  HomeStyle(name: 'Blue', colour: Color(0xFF205ABD), shape: HomeShape.square, label: BoardColours.surface),
+  HomeStyle(colour: Color(0xFFB42332), shape: HomeShape.circle, label: BoardColours.surface),
+  HomeStyle(colour: Color(0xFF176747), shape: HomeShape.triangle, label: BoardColours.surface),
+  HomeStyle(colour: Color(0xFFF2BC37), shape: HomeShape.diamond, label: BoardColours.ink),
+  HomeStyle(colour: Color(0xFF205ABD), shape: HomeShape.square, label: BoardColours.surface),
 ];
 
 /// Outline of [shape] filling [rect].

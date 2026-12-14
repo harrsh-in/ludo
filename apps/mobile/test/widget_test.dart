@@ -9,6 +9,7 @@ import 'package:ludo/match/offline_screen.dart';
 import 'package:ludo/rules/engine.dart';
 
 import 'timed_match_test.dart' show FakeClock;
+import 'l10n.dart';
 
 String turnLabel(WidgetTester tester) => tester.widget<Text>(find.byKey(const ValueKey('turn-label'))).data!;
 
@@ -27,7 +28,11 @@ void main() {
   testWidgets('a bot rolls on its own after its thinking pause', (tester) async {
     final clock = FakeClock();
     await tester.pumpWidget(
-      MaterialApp(home: OfflineMatchScreen(newMatch: () => OfflineMatch(clock, random: Random(4), initial: offlineStart()..turn = 1))),
+      localized(
+        OfflineMatchScreen(
+          newMatch: () => OfflineMatch(clock, random: Random(4), initial: offlineStart()..turn = 1),
+        ),
+      ),
     );
     expect(turnLabel(tester), 'Green’s turn');
     expect(find.byKey(const ValueKey('roll')), findsNothing, reason: 'no Roll on a bot\'s turn');
@@ -44,7 +49,7 @@ void main() {
 
   testWidgets('the human rolls with the Roll button', (tester) async {
     final clock = FakeClock();
-    await tester.pumpWidget(MaterialApp(home: OfflineMatchScreen(newMatch: () => OfflineMatch(clock, random: Random(4)))));
+    await tester.pumpWidget(localized(OfflineMatchScreen(newMatch: () => OfflineMatch(clock, random: Random(4)))));
     await tester.tap(find.byKey(const ValueKey('roll')));
     await tester.pump();
     expect(turnLabel(tester), isNot('Your turn to roll'));
@@ -66,7 +71,7 @@ void main() {
       );
     }
 
-    await tester.pumpWidget(MaterialApp(home: OfflineMatchScreen(newMatch: newMatch)));
+    await tester.pumpWidget(localized(OfflineMatchScreen(newMatch: newMatch)));
     expect(turnLabel(tester), 'Game over');
     expect(find.byKey(const ValueKey('timer')), findsNothing);
 

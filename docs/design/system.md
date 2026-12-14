@@ -69,8 +69,11 @@ Ask for Android 13+ notification permission when the player first joins an onlin
 
 Use message keys such as turn.roll, turn.choosePiece and room.seatsRemaining. Use plural-aware templates with named values. Avoid joining sentence fragments. Keep game-state identifiers separate from English labels. Exercise long strings, larger fonts and bidirectional layouts before adding translations.
 
+The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLocalizations` by Flutter's gen-l10n. Each key below becomes its ARB name without the dot, in camel case: turn.roll is `turnRoll`. A new language is one more ARB file. Tests check every match screen state on 320 dp at text scale 2.0 with a long pseudo-translation.
+
 | Key | English, ICU message format |
 |---|---|
+| action.roll | Roll |
 | turn.roll | Your turn to roll |
 | turn.choosePiece | You rolled {die}. Choose a piece |
 | turn.waiting | {name}’s turn |
@@ -83,6 +86,9 @@ Use message keys such as turn.roll, turn.choosePiece and room.seatsRemaining. Us
 | piece.choice | {colour} {number}, {from} to {to} |
 | piece.choiceOutcome | {colour} {number}, {from} to {to}, {outcome, select, capture{captures a piece} sentBack{sent back to its yard} other{safe square}} |
 | outcome.out / .capture / .sentBack / .home / .safe / .move | Out / Capture / Sent back / Home / Safe / Move |
+| colour.red / .green / .yellow / .blue | Red / Green / Yellow / Blue |
+| place.yard / .start / .home | yard / start / home |
+| place.square | square {number} |
 | seat.computer | Computer |
 | seat.disconnected | {name} is reconnecting |
 | connection.reconnecting | Reconnecting… |

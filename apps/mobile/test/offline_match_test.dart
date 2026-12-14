@@ -31,7 +31,12 @@ class CountingRandom implements Random {
 GameState botToRoll() => offlineStart()..turn = 1;
 
 /// The human acts [after] into each of their phases, playing the bot's choice; the clock steps by [step].
-GameState playOut(OfflineMatch match, FakeClock clock, {Duration step = const Duration(milliseconds: 100), Duration after = const Duration(seconds: 2)}) {
+GameState playOut(
+  OfflineMatch match,
+  FakeClock clock, {
+  Duration step = const Duration(milliseconds: 100),
+  Duration after = const Duration(seconds: 2),
+}) {
   Duration? humanSince;
   var lastRevision = -1;
   for (var i = 0; i < 200000; i++) {

@@ -1,0 +1,142 @@
+{
+  "@@locale": "en",
+
+  "actionRoll": "Roll",
+  "@actionRoll": { "description": "action.roll: button that rolls the player's die." },
+
+  "turnRoll": "Your turn to roll",
+  "@turnRoll": { "description": "turn.roll: turn bar when the player must roll." },
+
+  "turnChoosePiece": "You rolled {die}. Choose a piece",
+  "@turnChoosePiece": {
+    "description": "turn.choosePiece: turn bar when the player must move.",
+    "placeholders": { "die": { "type": "int" } }
+  },
+
+  "turnWaiting": "{name}’s turn",
+  "@turnWaiting": {
+    "description": "turn.waiting: turn bar while another seat must roll. name is a colour name offline or a nickname online.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "turnOtherRolled": "{name} rolled {die}",
+  "@turnOtherRolled": {
+    "description": "turn.otherRolled: turn bar while another seat must move.",
+    "placeholders": { "name": { "type": "String" }, "die": { "type": "int" } }
+  },
+
+  "turnGameOver": "Game over",
+  "@turnGameOver": { "description": "turn.gameOver: turn bar once the game has ended." },
+
+  "turnMissedRoll": "{name} missed a turn",
+  "@turnMissedRoll": {
+    "description": "turn.missedRoll: a seat let its roll window pass.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "turnSecondsLeft": "{seconds, plural, =1{1 second left} other{{seconds} seconds left}}",
+  "@turnSecondsLeft": {
+    "description": "turn.secondsLeft: spoken label of the turn timer.",
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+
+  "turnMissedWarning": "{count, plural, =1{1 more missed turn and you leave the game} other{{count} more missed turns and you leave the game}}",
+  "@turnMissedWarning": {
+    "description": "turn.missedWarning: missed chances left before the player becomes a quitter.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "colourRed": "Red",
+  "@colourRed": { "description": "colour.red: name of the red seat." },
+  "colourGreen": "Green",
+  "@colourGreen": { "description": "colour.green: name of the green seat." },
+  "colourYellow": "Yellow",
+  "@colourYellow": { "description": "colour.yellow: name of the yellow seat." },
+  "colourBlue": "Blue",
+  "@colourBlue": { "description": "colour.blue: name of the blue seat." },
+
+  "placeYard": "yard",
+  "@placeYard": { "description": "place.yard: a piece's place before it comes out, inside a piece choice." },
+  "placeStart": "start",
+  "@placeStart": { "description": "place.start: the seat's start square, inside a piece choice." },
+  "placeSquare": "square {number}",
+  "@placeSquare": {
+    "description": "place.square: a square counted along the player's own path, 1–55; 51–55 are the home column.",
+    "placeholders": { "number": { "type": "int" } }
+  },
+  "placeHome": "home",
+  "@placeHome": { "description": "place.home: the end of the path, inside a piece choice." },
+
+  "pieceChoice": "{colour} {number}, {from} to {to}",
+  "@pieceChoice": {
+    "description": "piece.choice: spoken label of a piece button. from and to are place names.",
+    "placeholders": { "colour": { "type": "String" }, "number": { "type": "int" }, "from": { "type": "String" }, "to": { "type": "String" } }
+  },
+
+  "pieceChoiceOutcome": "{colour} {number}, {from} to {to}, {outcome, select, capture{captures a piece} sentBack{sent back to its yard} other{safe square}}",
+  "@pieceChoiceOutcome": {
+    "description": "piece.choiceOutcome: piece button label when the places alone do not say what the move does.",
+    "placeholders": { "colour": { "type": "String" }, "number": { "type": "int" }, "from": { "type": "String" }, "to": { "type": "String" }, "outcome": { "type": "String" } }
+  },
+
+  "outcomeOut": "Out",
+  "@outcomeOut": { "description": "outcome.out: piece button word, the piece leaves its yard." },
+  "outcomeCapture": "Capture",
+  "@outcomeCapture": { "description": "outcome.capture: piece button word, the move sends an opponent back." },
+  "outcomeSentBack": "Sent back",
+  "@outcomeSentBack": { "description": "outcome.sentBack: piece button word, the piece lands on an opponent block and goes back to its yard." },
+  "outcomeHome": "Home",
+  "@outcomeHome": { "description": "outcome.home: piece button word, the piece reaches home." },
+  "outcomeSafe": "Safe",
+  "@outcomeSafe": { "description": "outcome.safe: piece button word, the piece lands on a start, star or home column square." },
+  "outcomeMove": "Move",
+  "@outcomeMove": { "description": "outcome.move: piece button word for any other move." },
+
+  "resultsPlayAgain": "Play again",
+  "@resultsPlayAgain": { "description": "results.playAgain: starts a new offline game once the game is over." },
+
+  "seatComputer": "Computer",
+  "@seatComputer": { "description": "seat.computer: a seat played by a bot." },
+
+  "seatDisconnected": "{name} is reconnecting",
+  "@seatDisconnected": {
+    "description": "seat.disconnected: a human seat whose phone lost its connection.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "seatQuit": "{name} left the game",
+  "@seatQuit": {
+    "description": "seat.quit: a seat became a quitter.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "connectionReconnecting": "Reconnecting…",
+  "@connectionReconnecting": { "description": "connection.reconnecting: this phone lost its connection to the game." },
+
+  "roomSeatsRemaining": "{count, plural, =0{Room full} =1{1 seat left} other{{count} seats left}}",
+  "@roomSeatsRemaining": {
+    "description": "room.seatsRemaining: open seats in the lobby.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "roomCode": "Room code {first} {second}",
+  "@roomCode": {
+    "description": "room.code: the six-digit room code as two groups of three digits.",
+    "placeholders": { "first": { "type": "String" }, "second": { "type": "String" } }
+  },
+
+  "joinNicknamePrompt": "Your name for this game",
+  "@joinNicknamePrompt": { "description": "join.nicknamePrompt: nickname field on every join." },
+
+  "leaveConfirm": "Leave this game? You can’t come back to it.",
+  "@leaveConfirm": { "description": "leave.confirm: confirmation before quitting." },
+
+  "inviteUnavailable": "This game is not available. Check the code or ask for a new link.",
+  "@inviteUnavailable": { "description": "invite.unavailable: an invite or code that leads to no joinable game." },
+
+  "notifyYourTurn": "Your turn to roll. You have 20 seconds.",
+  "@notifyYourTurn": { "description": "notify.yourTurn: turn notification for a backgrounded phone." },
+
+  "notifyPermissionReason": "Get an alert when it is your turn.",
+  "@notifyPermissionReason": { "description": "notify.permissionReason: one line shown before asking for notification permission." }
+}

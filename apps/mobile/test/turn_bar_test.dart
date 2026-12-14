@@ -6,6 +6,8 @@ import 'package:ludo/match/turn_bar.dart';
 import 'package:ludo/rules/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n.dart';
+
 GameState stateAt(int turn, Phase phase, {int die = 0}) => GameState(
   turn: turn,
   phase: phase,
@@ -25,8 +27,8 @@ Future<void> pumpBar(WidgetTester tester, GameState state, int? seconds, {double
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      home: MediaQuery(
+    localized(
+      MediaQuery(
         data: MediaQueryData(size: Size(width, 640), textScaler: TextScaler.linear(textScale)),
         child: Scaffold(
           body: Align(
@@ -41,13 +43,13 @@ Future<void> pumpBar(WidgetTester tester, GameState state, int? seconds, {double
 
 void main() {
   test('turn labels speak to the player and name other seats', () {
-    expect(turnLabel(stateAt(0, Phase.roll), 0), 'Your turn to roll');
-    expect(turnLabel(stateAt(0, Phase.move, die: 4), 0), 'You rolled 4. Choose a piece');
-    expect(turnLabel(stateAt(1, Phase.roll), 0), 'Green’s turn');
-    expect(turnLabel(stateAt(2, Phase.move, die: 6), 0), 'Yellow rolled 6');
-    expect(turnLabel(stateAt(0, Phase.ended), 0), 'Game over');
-    expect(secondsLeftLabel(1), '1 second left');
-    expect(secondsLeftLabel(17), '17 seconds left');
+    expect(turnLabel(en, stateAt(0, Phase.roll), 0), 'Your turn to roll');
+    expect(turnLabel(en, stateAt(0, Phase.move, die: 4), 0), 'You rolled 4. Choose a piece');
+    expect(turnLabel(en, stateAt(1, Phase.roll), 0), 'Green’s turn');
+    expect(turnLabel(en, stateAt(2, Phase.move, die: 6), 0), 'Yellow rolled 6');
+    expect(turnLabel(en, stateAt(0, Phase.ended), 0), 'Game over');
+    expect(en.turnSecondsLeft(1), '1 second left');
+    expect(en.turnSecondsLeft(17), '17 seconds left');
   });
 
   testWidgets('timer keeps a fixed cell, so the label never moves as it ticks', (tester) async {

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../board/board_view.dart';
 import '../board/homes.dart';
+import '../l10n/app_localizations.dart';
 import '../rules/engine.dart';
 import 'labels.dart';
 import 'move_outcome.dart';
@@ -39,12 +40,13 @@ class ActionRegion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final actions = legalActions(state).where((action) => action.seat == seat).toList();
     final Widget child;
     if (state.phase == Phase.ended && onPlayAgain != null) {
-      child = CardButton(key: const ValueKey('play-again'), label: playAgainLabel, onPressed: onPlayAgain);
+      child = CardButton(key: const ValueKey('play-again'), label: l.resultsPlayAgain, onPressed: onPlayAgain);
     } else if (actions.any((action) => action is RollAction)) {
-      child = CardButton(key: const ValueKey('roll'), label: rollLabel, onPressed: onRoll);
+      child = CardButton(key: const ValueKey('roll'), label: l.actionRoll, onPressed: onRoll);
     } else if (actions.isNotEmpty) {
       child = _pieceRow([for (final action in actions) (action as MoveAction).token]);
     } else {
@@ -132,6 +134,7 @@ class _PieceButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
@@ -143,7 +146,7 @@ class _PieceButton extends StatelessWidget {
         side: const BorderSide(color: BoardColours.ink, width: 1.5),
       ),
       child: Semantics(
-        label: pieceChoiceLabel(seat, token, from, to, outcome),
+        label: pieceChoiceLabel(l, seat, token, from, to, outcome),
         child: ExcludeSemantics(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -156,7 +159,7 @@ class _PieceButton extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  outcomeShort(outcome),
+                  outcomeShort(l, outcome),
                   key: const ValueKey('outcome'),
                   maxLines: 1,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),

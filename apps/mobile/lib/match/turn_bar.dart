@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../board/homes.dart';
+import '../l10n/app_localizations.dart';
 import '../rules/engine.dart';
 import '../theme.dart';
 import 'labels.dart';
@@ -25,6 +26,7 @@ class TurnBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     // Above 1.3× the label switches to Anek's condensed width before it would wrap.
     final width = scaler.scale(fontSize) > fontSize * 1.3 ? condensedWidth : 100.0;
@@ -45,7 +47,7 @@ class TurnBar extends StatelessWidget {
               // A live region announces the label when the turn or phase changes, never the ticking timer.
               child: Semantics(
                 liveRegion: true,
-                child: Text(turnLabel(state, viewSeat), key: const ValueKey('turn-label'), style: style),
+                child: Text(turnLabel(l, state, viewSeat), key: const ValueKey('turn-label'), style: style),
               ),
             ),
             SizedBox(
@@ -54,7 +56,7 @@ class TurnBar extends StatelessWidget {
               child: seconds == null
                   ? null
                   : Semantics(
-                      label: secondsLeftLabel(seconds),
+                      label: l.turnSecondsLeft(seconds),
                       child: ExcludeSemantics(
                         child: Text(
                           '$seconds',

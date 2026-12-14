@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/match/labels.dart';
 import 'package:ludo/board/board_view.dart';
 import 'package:ludo/board/homes.dart';
 import 'package:ludo/rules/engine.dart';
+
+import 'l10n.dart';
 
 GameState stateWith(List<List<int>> tokens) => GameState(
   turn: 0,
@@ -34,7 +37,7 @@ void main() {
   test('every home pairs a distinct colour with a distinct shape', () {
     expect(homeStyles.map((s) => s.shape).toSet(), hasLength(4));
     expect(homeStyles.map((s) => s.colour).toSet(), hasLength(4));
-    expect(homeStyles.map((s) => s.name), ['Red', 'Green', 'Yellow', 'Blue']);
+    expect([for (var seat = 0; seat < 4; seat++) colourName(en, seat)], ['Red', 'Green', 'Yellow', 'Blue']);
   });
 
   for (final width in [320.0, 360.0]) {

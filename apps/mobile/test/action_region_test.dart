@@ -7,6 +7,8 @@ import 'package:ludo/match/move_outcome.dart';
 import 'package:ludo/rules/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n.dart';
+
 GameState stateWith(List<int> red, {Phase phase = Phase.move, int die = 6, int turn = 0}) => GameState(
   turn: turn,
   phase: phase,
@@ -34,8 +36,8 @@ Future<void> pumpRegion(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      home: MediaQuery(
+    localized(
+      MediaQuery(
         data: MediaQueryData(size: Size(width, 640), textScaler: TextScaler.linear(textScale)),
         child: Scaffold(
           body: Align(
@@ -56,13 +58,13 @@ void expectTarget(WidgetTester tester, Finder finder) {
 
 void main() {
   test('choice labels name colour, number, from and to', () {
-    expect(pieceChoiceLabel(0, 0, Board.yard, 0), 'Red 1, yard to start');
-    expect(pieceChoiceLabel(1, 1, 8, 14), 'Green 2, square 8 to square 14');
-    expect(pieceChoiceLabel(2, 2, 50, 53), 'Yellow 3, square 50 to square 53');
-    expect(pieceChoiceLabel(3, 3, 52, Board.home), 'Blue 4, square 52 to home');
-    expect(pieceChoiceLabel(0, 0, 5, 8, MoveOutcome.safe), 'Red 1, square 5 to square 8, safe square');
-    expect(pieceChoiceLabel(0, 0, 5, 9, MoveOutcome.capture), 'Red 1, square 5 to square 9, captures a piece');
-    expect(pieceChoiceLabel(0, 0, 5, 9, MoveOutcome.sentBack), 'Red 1, square 5 to square 9, sent back to its yard');
+    expect(pieceChoiceLabel(en, 0, 0, Board.yard, 0), 'Red 1, yard to start');
+    expect(pieceChoiceLabel(en, 1, 1, 8, 14), 'Green 2, square 8 to square 14');
+    expect(pieceChoiceLabel(en, 2, 2, 50, 53), 'Yellow 3, square 50 to square 53');
+    expect(pieceChoiceLabel(en, 3, 3, 52, Board.home), 'Blue 4, square 52 to home');
+    expect(pieceChoiceLabel(en, 0, 0, 5, 8, MoveOutcome.safe), 'Red 1, square 5 to square 8, safe square');
+    expect(pieceChoiceLabel(en, 0, 0, 5, 9, MoveOutcome.capture), 'Red 1, square 5 to square 9, captures a piece');
+    expect(pieceChoiceLabel(en, 0, 0, 5, 9, MoveOutcome.sentBack), 'Red 1, square 5 to square 9, sent back to its yard');
   });
 
   group('move outcome', () {
@@ -95,7 +97,7 @@ void main() {
     var rolled = 0;
     await pumpRegion(tester, stateWith(const [-1, -1, -1, -1], phase: Phase.roll, die: 0), onRoll: () => rolled++);
 
-    expect(find.text(rollLabel), findsOneWidget);
+    expect(find.text(en.actionRoll), findsOneWidget);
     expect(find.byType(TokenPiece), findsNothing);
     expectTarget(tester, find.byKey(const ValueKey('roll')));
     await tester.tap(find.byKey(const ValueKey('roll')));
@@ -107,7 +109,7 @@ void main() {
     // Six rolled: red 1 leaves the yard, red 2 and 3 share square 5, red 4 is home and cannot move.
     await pumpRegion(tester, stateWith(const [-1, 5, 5, 56]), onMove: moved.add);
 
-    expect(find.text(rollLabel), findsNothing);
+    expect(find.text(en.actionRoll), findsNothing);
     expect(find.byType(TokenPiece), findsNWidgets(3));
     expect(find.bySemanticsLabel('Red 1, yard to start'), findsOneWidget);
     expect(find.bySemanticsLabel('Red 2, square 5 to square 11'), findsOneWidget);
