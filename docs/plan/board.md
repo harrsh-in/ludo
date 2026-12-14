@@ -40,6 +40,24 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M3-10 | Destination outline for each ringed piece on the square it would land on | M3-09 | U9 | done |
 | M3-11 | Home screen with two play modes and results screen with places, on the cloth | M3-04 | U2 | done |
 
+## M13 · Offline launch
+
+Offline play ships to the Play Store before any online feature (D33). Online milestones M4–M12 follow after it.
+
+| ID | Task | Depends | Tests | Status |
+|---|---|---|---|---|
+| M13-01 | Pass-and-play setup: Play on this phone card on Home, choose 2–4 players, bots fill the empty seats | M3-11 | G5 | todo |
+| M13-02 | Pass-and-play match: only the seat to move can act, board fixed with the first player's home bottom-left, turn bar, seat panels, TalkBack and results name each human by colour and bots Computer | M13-01 | G5, U7 | todo |
+| M13-03 | Leave in the offline match with confirmation; on a shared phone it asks which colour leaves | M3-11 | QT2, QT3 | todo |
+| M13-04 | App icon, splash screen on the cloth, version 1.0.0 | – | – | todo |
+| M12-01 | Choose the entry-level test phone | – | – | blocked |
+| M13-05 | Offline baseline measurements on the test phone: cold start, frames, memory over repeated games | M12-01, M13-02 | U3 | todo |
+| M13-06 | Play Console app, upload key and release signing for `com.harrsh.ludo` | – | – | blocked |
+| M13-07 | Privacy policy page for an app that collects no data, and the Play Data safety form | M13-06 | – | blocked |
+| M13-08 | Play target audience declaration and content rating questionnaire for the offline app | M13-06, M13-07 | – | todo |
+| M13-09 | Release build on a real phone with network off: one player and pass-and-play to results, Back and Resume, Leave, app killed mid-game, TalkBack and large text | M13-02, M13-03, M13-04 | G2, G5, G6, U1, U2 | todo |
+| M13-10 | Store listing, internal testing track, then production release of the offline app | M13-05, M13-08, M13-09 | S1 | todo |
+
 ## M4 · Server core
 
 | ID | Task | Depends | Tests | Status |
@@ -114,9 +132,8 @@ The server runs locally until every feature milestone above is done.
 
 | ID | Task | Depends | Tests | Status |
 |---|---|---|---|---|
-| M12-01 | Choose the entry-level test phone | – | – | blocked |
 | M12-02 | Baseline measurements per the measurement plan | M12-01, M6-05 | U3 | todo |
-| M12-03 | Scope review, store listing and release build | M12-02, M9-04, M11-02, M11-03 | S1 | todo |
+| M12-03 | Online release: scope review, store listing update and release build | M12-02, M9-04, M11-02, M11-03 | S1 | todo |
 
 ## Waiting on the owner
 
@@ -128,3 +145,5 @@ The server runs locally until every feature milestone above is done.
 | M11-01 | VPS access and backup location |
 | M11-03 | Domain for invitation links |
 | M12-01 | Entry-level phone model ([open question](../product/open.md)) |
+| M13-06 | Play Console developer account, the app entry and an upload key kept by the owner |
+| M13-07 | A public URL to host the privacy policy |

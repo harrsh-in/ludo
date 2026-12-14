@@ -1,6 +1,6 @@
 # Ludo
 
-Ludo game app in Flutter (Android first, iOS later) with a Fastify server in TypeScript. Monorepo with Turborepo and pnpm: `apps/mobile` (Flutter), `apps/server` (Fastify), `packages/rules` (shared JSON rule fixtures). Each holds a skeleton; game features are not built yet.
+Ludo game app in Flutter (Android first, iOS later) with a Fastify server in TypeScript. Monorepo with Turborepo and pnpm: `apps/mobile` (Flutter), `apps/server` (Fastify), `packages/rules` (shared JSON rule fixtures). Offline play against three bots is built; online features are not. Offline launches first (board milestone M13).
 
 ## Where things live
 - Owner decisions: Serena memories `decisions/*`. Claude auto memory is off.

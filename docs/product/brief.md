@@ -7,7 +7,7 @@ A familiar game of Ludo for Indian families and friends aged 13–80. Someone op
 | ID | Requirement | Verification |
 |---|---|---|
 | P1 | Flutter, Android first and iOS later. Fastify backend. | Architecture review and Android device matrix |
-| P2 | Private online rooms for friends and family. Four seats per game: 2–4 humans online with bots filling empty seats, one human and three bots offline. | G1–G4 |
+| P2 | Private online rooms for friends and family. Four seats per game: 2–4 humans online with bots filling empty seats. Offline: one human and three bots, or pass-and-play with 2–4 humans on one phone and bots in the empty seats. | G1–G5 |
 | P3 | Guest account first. Nickname entered on every join. Optional Google Play Games link later on Android. | I1–I3 |
 | P4 | Six-digit code, WhatsApp-shareable invitation link and QR code. | J1–J4 |
 | P5 | A player has 20 seconds to roll and a separate 40 seconds to move after rolling. A missed deadline forfeits that opportunity. | T1–T7 |
@@ -19,9 +19,10 @@ A familiar game of Ludo for Indian families and friends aged 13–80. Someone op
 | P12 | Common Ludo rules with Indian star safe squares, one rule set everywhere. See [rules](rules.md). | GR1–GR9 |
 | P13 | Five missed chances in a row or a confirmed Leave make a quitter. Disconnects never do. | QT1–QT4 |
 | P11 | Live updates without constant polling. Firebase Cloud Messaging turn notifications when the app is in the background. | NT1–NT3 |
+| P14 | Offline play ships first, before any online feature: one player against three computers and pass-and-play on one phone, with no login, ads or network. An offline game is not saved; closing the app ends it. | G2, G5, G6 |
 
 ## Proposed first-use flow
 
-Home offers **Play with friends** and **Play against computer**. Friends opens Create or Join. A valid invite opens the room preview directly. Ask for a nickname on every join. Use “Join game” for the final action. Show the room code as two groups of three digits with Copy and Share. Keep reconnect prominent when there is an active match.
+Home offers **Play against computer**, **Play on this phone** (pass-and-play) and **Play with friends**. Friends opens Create or Join. A valid invite opens the room preview directly. Ask for a nickname on every join. Use “Join game” for the final action. Show the room code as two groups of three digits with Copy and Share. Keep reconnect prominent when there is an active match.
 
-No public matchmaking, local pass-and-play, chat, purchases or progression are assumed. A filled computer seat and an absent human seat are different states. See [rules](rules.md) and [open decisions](open.md).
+No public matchmaking, chat, purchases or progression are assumed. A filled computer seat and an absent human seat are different states. See [rules](rules.md) and [open decisions](open.md).

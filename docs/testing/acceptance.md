@@ -8,6 +8,8 @@ These are future tests, not executed app results.
 | G2 | Cold launch without networking | A computer match can start and finish without login or ads. |
 | G3 | Bot turn with a recorded die sequence | Bot chooses from the current die and public board only. No access to future dice. Never walks into a block unless forced, never skips a best capture, and mostly plays its best move with occasional reasonable alternatives. |
 | G4 | Run the shared rule fixtures in Dart and on the server | Identical legal actions and resulting states for the same rules version. |
+| G5 | Pass-and-play on one phone with network off, with two, three and four players | Bots fill the empty seats. Only the seat to move can roll or move. The board stays fixed with the first player's home bottom-left. Turn bar, seat panels, TalkBack and results name each human by colour and each bot Computer. The game ends once every human has finished or quit (Q6). |
+| G6 | Kill the app during an offline game, then reopen it | Home shows no Resume game. Nothing about the game was stored. |
 | I1 | Platform sign-in cancelled or unavailable | Guest nickname path remains playable. |
 | I2 | Existing guest game and conflicting platform profile | No silent seat replacement or account merge. |
 | I3 | Join two rooms in a row | Nickname asked each time. No Play Games prompt before the player chooses to link. |
@@ -32,7 +34,7 @@ These are future tests, not executed app results.
 | GR8 | Move window missed after a six | Turn ends. Extra roll lost. |
 | GR9 | First player gets all tokens home; every human finishes while bots still play | Winner declared. Play continues for remaining places. Once every human has finished or quit the game ends and seats still playing are placed by token progress. |
 | QT1 | Five missed windows in a row; four then an accepted roll | Quitter after five; count resets after the roll. |
-| QT2 | Leave, then cancel; Leave, then confirm | Cancel keeps the seat. Confirm quits at once. |
+| QT2 | Leave, then cancel; Leave, then confirm; Leave on a shared phone | Cancel keeps the seat. Confirm quits at once. On a shared phone Leave first asks which colour leaves and quits only that seat. |
 | QT3 | Quitter during a game | Tokens removed, turns skipped, last place. No bot takes the seat. |
 | QT4 | Disconnect for under five windows, then reconnect | Same seat, count as missed windows only. No quit. |
 | N1 | Simulate latency, dropped acknowledgements and duplicate packets | Same action ID yields one committed effect. |
@@ -48,7 +50,7 @@ These are future tests, not executed app results.
 | U4 | Compact phone: tap beside a ringed piece, and on a square holding two ringed pieces | A tap near a ringed piece moves it, including a piece still in its yard. A tap that could mean two pieces moves neither and the player can still pick either. A tap never moves a piece that is not ringed. |
 | U5 | Move a piece six squares, into the home column and home, with and without reduced motion | The piece hops square by square along its own path, briefly. With reduced motion it appears on its new square at once. The hop never shortens a turn window or blocks the next action. |
 | U6 | Any seat rolls, offline and online: the player, a bot, another phone, and the same number twice in a row | Every phone shows that seat's die beside its home rolling briefly, then the number in dots. Online the die lands only on the number the server accepted. With reduced motion the number appears at once. The roll never delays the move window or the next action. |
-| U7 | Open a match as each seat, offline and online | Every phone draws its own home bottom-left with seats in clockwise order. Positions, rules, labels and messages match an unturned board. |
+| U7 | Open a match as each seat, offline and online, and a pass-and-play match | Every phone draws its own home bottom-left with seats in clockwise order; a pass-and-play match draws its first player's home there and never turns. Positions, rules, labels and messages match an unturned board. |
 | U8 | Legal choices that leave the yard, capture, land on a block, reach home, land on a safe square, or none of these, with TalkBack | Each piece button shows the matching word (Out, Capture, Sent back, Home, Safe, Move) and its label adds the outcome when the places alone do not say it. The word always agrees with the move the rules engine makes. |
 | U9 | Compact phone, it is the player's move with up to four ringed pieces | Each ringed piece shows a faint outline of its shape and number on the square it would land on. Outlines never cover a ringed piece or catch a tap, and vanish once a piece moves. |
 | A1 | Banner loads late, rotates or fails | No overlapping or moving active controls. |

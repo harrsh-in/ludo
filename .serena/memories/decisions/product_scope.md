@@ -2,13 +2,13 @@
 - Ludo for Indian families and friends aged 13-80. Understandable without a tutorial.
 - Flutter app. Android first, iOS later.
 - App name "Ludo". Android application ID com.harrsh.ludo.
-- Private online rooms for friends and family. No public matchmaking, chat, purchases, progression or pass-and-play assumed.
+- Offline launches first, before any online feature: one player vs three computers, and pass-and-play with 2-4 humans on one phone. No login, ads or network. An offline game is not saved; closing the app ends it.
+- Private online rooms for friends and family come after. No public matchmaking, chat, purchases or progression.
 - Computer opponents online and offline.
-- Offline computer play works without login, ads or network.
 - English first, localization-ready.
 - Free. No leaderboard or rankings in v1.x.
 - Board: tapping a ringed legal piece moves it by the die, or out of its yard on a six. Tap areas larger than the drawn piece. Moved piece hops square by square, off with reduced motion. Piece buttons under the board stay as the accessible path.
 - Dice: each seat has its own die in a seat panel beside its home. Every roll (player, bot, other phones) tumbles briefly and lands on the accepted number in dots, seen by everyone. Off with reduced motion.
 - Look: board is a white card on indigo cloth (#253461); everything touched is white card. One bundled font, Anek Latin. Each phone draws its own home bottom-left. Piece buttons name the move's outcome: Out, Capture, Sent back, Home, Safe, Move.
-- Home: Play against computer and Play with friends as large cards; friends shows Coming soon until online rooms exist. Back from an offline game keeps it; Home offers Resume game until its results show.
-- Results: a finished game keeps its last board 1.5 s, then places 1-4 with shape, colour and You or Computer, then Play again and Home. Screens change without animation.
+- Home: Play against computer, Play on this phone and Play with friends as large cards; friends shows Coming soon until online rooms exist. Back from an offline game keeps it; Home offers Resume game until its results show.
+- Results: a finished game keeps its last board 1.5 s, then places 1-4 with shape, colour and You or Computer (pass-and-play: colour name), then Play again and Home. Screens change without animation.
