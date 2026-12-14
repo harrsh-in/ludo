@@ -1,0 +1,87 @@
+{
+  "rulesVersion": 1,
+  "id": "GR7-three-sixes-no-legal-move",
+  "rules": ["R2", "R7"],
+  "tests": ["GR7", "T6"],
+  "description": "Sixes with no legal move keep giving another roll until the third six in a row, which passes the turn.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 53] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "roll", "seat": 0, "die": 6 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 1,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 53] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 0 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 0, "die": 6 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 2,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 53] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 0 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 0, "die": 6 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 53] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    }
+  ]
+}

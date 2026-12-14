@@ -1,0 +1,74 @@
+{
+  "rulesVersion": 1,
+  "id": "GR9-last-place-settled",
+  "rules": ["R9"],
+  "tests": ["GR9"],
+  "description": "Two seats have finished. The third finishes, which settles the last place, and the game ends.",
+  "state": {
+    "turn": 2,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+      { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 55] },
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [10, -1, -1, -1] }
+    ],
+    "finishOrder": [1, 0],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "roll", "seat": 2, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 2,
+          "phase": "move",
+          "die": 1,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+            { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 55] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [10, -1, -1, -1] }
+          ],
+          "finishOrder": [1, 0],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "move", "seat": 2, "token": 3 }]
+      }
+    },
+    {
+      "command": { "type": "move", "seat": 2, "token": 3 },
+      "expect": {
+        "state": {
+          "turn": 2,
+          "phase": "ended",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+            { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+            { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [10, -1, -1, -1] }
+          ],
+          "finishOrder": [1, 0, 2],
+          "quitOrder": [],
+          "places": [1, 0, 2, 3]
+        },
+        "legal": []
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 3, "die": 2 },
+      "expect": { "reject": "game_over" }
+    },
+    {
+      "command": { "type": "move", "seat": 3, "token": 0 },
+      "expect": { "reject": "game_over" }
+    }
+  ]
+}

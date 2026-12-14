@@ -6,7 +6,9 @@ import { checkFixture, checkFixtureDir, fixturesDir, rules } from '../src/check.
 
 const example = JSON.parse(readFileSync(new URL('./examples/GR1-six-enters.json', import.meta.url), 'utf8'));
 const acceptance = readFileSync(new URL('../../../docs/testing/acceptance.md', import.meta.url), 'utf8');
+const rulesDoc = readFileSync(new URL('../../../docs/product/rules.md', import.meta.url), 'utf8');
 const clone = () => structuredClone(example);
+const fixtureFiles = () => checkFixtureDir(fixturesDir).files.map(file => JSON.parse(readFileSync(fileURLToPath(new URL(`../fixtures/${file}`, import.meta.url)), 'utf8')));
 
 test('board geometry is consistent', () => {
   const b = rules.board;
@@ -25,11 +27,18 @@ test('every fixture in fixtures/ is valid for the current rules version', () => 
 
 test('every fixture names acceptance cases that exist', () => {
   const ids = new Set([...acceptance.matchAll(/^\| ([A-Z]{1,2}\d+) \|/gm)].map(m => m[1]));
-  for (const file of checkFixtureDir(fixturesDir).files) {
-    const fixture = JSON.parse(readFileSync(fileURLToPath(new URL(`../fixtures/${file}`, import.meta.url)), 'utf8'));
-    for (const t of fixture.tests) assert.ok(ids.has(t), `${file} names unknown test ${t}`);
+  for (const fixture of fixtureFiles()) {
+    for (const t of fixture.tests) assert.ok(ids.has(t), `${fixture.id} names unknown test ${t}`);
   }
   assert.ok(example.tests.every(t => ids.has(t)));
+});
+
+test('fixtures name only existing rules and cover every play rule', () => {
+  const ruleIds = [...rulesDoc.matchAll(/^\| ([RQ]\d+) \|/gm)].map(m => m[1]);
+  const named = new Set(fixtureFiles().flatMap(f => f.rules));
+  for (const r of named) assert.ok(ruleIds.includes(r), `fixtures name unknown rule ${r}`);
+  const uncovered = ruleIds.filter(r => r.startsWith('R') && !named.has(r));
+  assert.deepEqual(uncovered, []);
 });
 
 test('the example fixture is valid', () => {

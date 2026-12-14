@@ -20,17 +20,17 @@ These are future tests, not executed app results.
 | T3 | No move for 40 s after accepted roll | No piece moves. Expire once. |
 | T4 | Attempt just before, at and after deadline | One deterministic outcome under approved boundary rule. |
 | T5 | Duplicate roll, illegal move, old timeout | No second die, extension or double advance. |
-| T6 | Roll six, no legal action, one legal action | Extra roll; turn passes; tap still required. |
+| T6 | Roll six; roll 1–5 with no legal action; one legal action | Extra roll; turn passes; tap still required. |
 | T7 | Server down across a roll deadline, then recovers | Fresh full window. No timeout and no missed chance recorded. |
 | GR1 | Rolls of 1–5 and then 6 with all tokens in the yard | Only the 6 brings a token out, onto its start square, and gives another roll. |
 | GR2 | Three sixes in a row | Third six cannot be moved. Turn passes. |
 | GR3 | Land on a single opponent token off a safe square | Token returns to its yard. No extra roll. |
 | GR4 | Land on an opponent token or block on a start square or on a star square eight past a start | No capture and nobody sent back. Both share the square. |
 | GR5 | Land on an opponent block; pass over a block | Mover returns to its yard; passing is allowed. |
-| GR6 | Token three squares from home rolls 5, then 3 | 5 is not legal for that token; 3 reaches home with no extra roll. |
-| GR7 | No legal move after a roll | Turn passes without a move window. |
+| GR6 | Token three squares from home rolls 5, then 3 | 5 is not legal for that token; 3 reaches home with no extra roll. A six that takes a token home still gives another roll. |
+| GR7 | No legal move after a roll of 1–5; no legal move after a six | Turn passes without a move window; after the six the same player rolls again. |
 | GR8 | Move window missed after a six | Turn ends. Extra roll lost. |
-| GR9 | First player gets all tokens home | Winner declared. Play continues for remaining places. |
+| GR9 | First player gets all tokens home; every human finishes while bots still play | Winner declared. Play continues for remaining places. Once every human has finished or quit the game ends and seats still playing are placed by token progress. |
 | QT1 | Five missed windows in a row; four then an accepted roll | Quitter after five; count resets after the roll. |
 | QT2 | Leave, then cancel; Leave, then confirm | Cancel keeps the seat. Confirm quits at once. |
 | QT3 | Quitter during a game | Tokens removed, turns skipped, last place. No bot takes the seat. |

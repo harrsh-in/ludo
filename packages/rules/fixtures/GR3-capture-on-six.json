@@ -1,0 +1,113 @@
+{
+  "rulesVersion": 1,
+  "id": "GR3-capture-on-six",
+  "rules": ["R2", "R3"],
+  "tests": ["GR3"],
+  "description": "A six captures a single opponent token. The six gives its one extra roll; the capture adds none.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [0, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [32, -1, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "roll", "seat": 0, "die": 6 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "move",
+          "die": 6,
+          "sixes": 1,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [0, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [32, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [
+          { "type": "move", "seat": 0, "token": 0 },
+          { "type": "move", "seat": 0, "token": 1 },
+          { "type": "move", "seat": 0, "token": 2 },
+          { "type": "move", "seat": 0, "token": 3 }
+        ]
+      }
+    },
+    {
+      "command": { "type": "move", "seat": 0, "token": 0 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 1,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [6, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 0 }]
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 0, "die": 2 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "move",
+          "die": 2,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [6, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "move", "seat": 0, "token": 0 }]
+      }
+    },
+    {
+      "command": { "type": "move", "seat": 0, "token": 0 },
+      "expect": {
+        "state": {
+          "turn": 1,
+          "phase": "roll",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [8, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [-1, -1, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "roll", "seat": 1 }]
+      }
+    }
+  ]
+}

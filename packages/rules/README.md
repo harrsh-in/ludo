@@ -58,8 +58,23 @@ Each step expects either the full resulting `state` with the `legal` actions tha
 
 Legal actions are `{"type":"roll","seat":s}` or `{"type":"move","seat":s,"token":t}`. They are listed in canonical order: by seat, then roll before move, then by token. Engines compare states and legal actions by value.
 
+When several reasons apply, the first in this order wins: `game_over`, `not_playing`, `not_your_turn`, `wrong_phase`, `illegal_move`.
+
 `test/examples/GR1-six-enters.json` is a complete example.
+
+### Transitions
+
+Engines must produce these exact values, so both agree field by field.
+
+- An accepted roll or move sets the seat's `missed` to 0. An `expire` adds 1 and passes the turn, in either phase.
+- A six adds 1 to `sixes`. Any other roll sets it to 0. A third six passes the turn without a move phase.
+- After a roll with at least one legal move, `phase` is `move` and `die` holds the roll. With none, a six leaves `phase` at `roll` for the same seat with `die` 0, and any other roll passes the turn.
+- After a move, a six gives the same seat another roll (`phase` `roll`, `die` 0, `sixes` kept). Otherwise the turn passes. A move that takes the seat's last token home finishes the seat and always passes the turn.
+- Passing the turn sets `phase` to `roll`, `die` and `sixes` to 0, and `turn` to the next seat clockwise whose `status` is `playing`.
+- A seat finishes when all four tokens are at 56: `status` becomes `finished` and it joins `finishOrder`.
+- The game ends when at most one seat is still `playing` or no human is still `playing`. Then `phase` is `ended`, `die` and `sixes` are 0, `turn` stays on the seat that acted, and `legal` is empty. `places` lists `finishOrder`, then the seats still playing by the sum of their token positions, higher first and ties to the lower seat, then `quitOrder` reversed.
+- Captures and blocks compare board squares, so they apply only to positions 0–50 and never on a start or star square. Positions 51–56 are never on a shared square.
 
 ## Commands
 
-`pnpm test` here checks the geometry, the schema, the rules version, file names, unique ids, canonical order and acceptance case IDs for every fixture.
+`pnpm test` here checks the geometry, the schema, the rules version, file names, unique ids, canonical order, acceptance case IDs and rule IDs for every fixture, and that every play rule R1–R9 has a fixture.

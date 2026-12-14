@@ -26,7 +26,7 @@ stateDiagram-v2
   Ended --> [*]: next turn, or another roll after a six (R2)
 ```
 
-With no legal move the turn passes (R7). A missed move window ends the turn and loses a pending extra roll (R8). Each missed window counts toward quitting (Q1, Q2). Rule IDs are in [rules](rules.md).
+With no legal move after a roll of 1–5 the turn passes (R7). A six always gives another roll unless it is the third in a row (R2). A missed move window ends the turn and loses a pending extra roll (R8). Each missed window counts toward quitting (Q1, Q2). Rule IDs are in [rules](rules.md).
 
 Acceptance must be strictly before the deadline. A valid duplicate returns its original result even after expiry. A stale or illegal attempt cannot restart a clock. A delayed timeout must verify the current turn and phase before applying. Reconnection must not reset the deadline.
 

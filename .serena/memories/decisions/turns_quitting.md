@@ -8,4 +8,4 @@
 - Five missed chances in a row = quitter. Leave asks for confirmation, then quits at once.
 - Quitter: tokens removed, turns skipped, last places (earliest quitter last), permanent for that game.
 - A disconnect alone never makes a quitter and never hands the seat to a bot.
-- Game ends when every human has finished or quit.
+- Game ends when every human has finished or quit. Seats still playing are placed after finishers by total token progress, ties to the lower seat; quitters last.

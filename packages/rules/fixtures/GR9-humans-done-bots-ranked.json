@@ -1,0 +1,70 @@
+{
+  "rulesVersion": 1,
+  "id": "GR9-humans-done-bots-ranked",
+  "rules": ["R9", "Q6"],
+  "tests": ["GR9"],
+  "description": "The only human finishes while three bots still play. The game ends and the bots are placed by total token progress, ties to the lower seat.",
+  "state": {
+    "turn": 0,
+    "phase": "roll",
+    "die": 0,
+    "sixes": 0,
+    "seats": [
+      { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 55] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [10, 5, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [20, 0, -1, -1] },
+      { "kind": "bot", "status": "playing", "missed": 0, "tokens": [12, 3, -1, -1] }
+    ],
+    "finishOrder": [],
+    "quitOrder": [],
+    "places": []
+  },
+  "steps": [
+    {
+      "command": { "type": "roll", "seat": 0, "die": 1 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "move",
+          "die": 1,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "playing", "missed": 0, "tokens": [56, 56, 56, 55] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [10, 5, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [20, 0, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [12, 3, -1, -1] }
+          ],
+          "finishOrder": [],
+          "quitOrder": [],
+          "places": []
+        },
+        "legal": [{ "type": "move", "seat": 0, "token": 3 }]
+      }
+    },
+    {
+      "command": { "type": "move", "seat": 0, "token": 3 },
+      "expect": {
+        "state": {
+          "turn": 0,
+          "phase": "ended",
+          "die": 0,
+          "sixes": 0,
+          "seats": [
+            { "kind": "human", "status": "finished", "missed": 0, "tokens": [56, 56, 56, 56] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [10, 5, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [20, 0, -1, -1] },
+            { "kind": "bot", "status": "playing", "missed": 0, "tokens": [12, 3, -1, -1] }
+          ],
+          "finishOrder": [0],
+          "quitOrder": [],
+          "places": [0, 2, 1, 3]
+        },
+        "legal": []
+      }
+    },
+    {
+      "command": { "type": "roll", "seat": 1, "die": 6 },
+      "expect": { "reject": "game_over" }
+    }
+  ]
+}

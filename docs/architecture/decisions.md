@@ -15,6 +15,7 @@
 | D11 | Owner confirmed | Banners on lobby and results screens only. No banner on the live match screen. | Follows AdMob placement guidance. Reduces ad inventory. |
 | D12 | Owner confirmed | Cleanup every 24 h deletes games that ended or expired more than 24 h ago, and unfinished games with no human activity for 24 h. 12 h or 6 h also acceptable. No match history. One database backup, replaced by each new backup. | Bounds stored player data. |
 | D13 | Owner confirmed | Declare the Play target audience after a pre-release policy review. Plan for AdMob teen age treatment. | Affects ad SDK configuration and store review. |
+| D14 | Owner confirmed · tooling | Serena memories under decisions/ hold current business decisions per domain. Claude auto memory is off for this project. | One memory source. Docs keep specifications and evidence. |
 | D15 | Owner confirmed | Firebase Cloud Messaging turn notifications for backgrounded online players. | New external service. Requires a Firebase project before implementation. |
 | D16 | Owner confirmed | Common Ludo rules with Indian star safe squares. No variations such as capture bonus. One rule set everywhere. | Fixtures and bots follow [rules](../product/rules.md). |
 | D17 | Owner confirmed | Five missed chances in a row or a confirmed Leave make a permanent quitter. Tokens removed, turns skipped, last place. | Replaces an open abandonment question. No bot takeover. |
@@ -26,7 +27,7 @@
 | D23 | Owner confirmed | App name "Ludo". Android application ID `com.harrsh.ludo`. | The ID is permanent after the first Play release; Firebase and Play Games register against it. |
 | D24 | Owner confirmed | Common board: one star square eight squares past each start, eight safe squares in all. A safe square protects every token, so a block there sends nobody back. | Fixes R4 and R5 for fixtures; affects GR4 and GR5. |
 | D25 | Owner confirmed · process | Claude's scope is the whole project. Any bug or stale text found while working is fixed immediately, in any file, and reported. | Board tasks still run one at a time; owner-only decisions still need the owner. |
-| D14 | Owner confirmed · tooling | Serena memories under decisions/ hold current business decisions per domain. Claude auto memory is off for this project. | One memory source. Docs keep specifications and evidence. |
+| D26 | Owner confirmed | Basic Ludo: a six always gives another roll, also with no legal move and when it takes a token home; only the third six in a row passes the turn. When the game ends with seats still playing, they are placed after the finishers by total token progress, ties to the lower seat. | Settles R2 against R7 and the ranking for Q6; affects T6, GR6, GR7, GR9. |
 
 ## Entries · 14 December 2026
 
@@ -43,5 +44,7 @@
 **D05, D12.** Owner: product, confirmed. Context: a single VPS with Docker. Consequence: one PostgreSQL instance with our own backups. A cleanup run every 24 h means a game can exist for just under 48 h after it ends. Human activity is a human roll, move, join or resume; timeouts and bot turns do not count, otherwise an all-absent game with a bot would never be deleted. A single backup has no fallback if it is corrupt. Reversal: moving hosts needs a data migration. Shortening the horizon is cheap. Affects: N3, N5, N6, N7, PV2, PV3.
 
 **D16–D20.** Owner: product, 14 December 2026. Evidence: [Ludo on Wikipedia](https://en.wikipedia.org/wiki/Ludo), Rules section, for D16. The owner asked for common rules without innovations. Block passing and no extra roll for reaching home follow the article's silence and its variation list. D20 applies the recommendations the owner delegated. Reversal: rule changes need a rules version bump and new fixtures. Affects: GR1–GR9, QT1–QT4, T6, T7, N5, N7, I3.
+
+**D26.** Owner: product, 14 December 2026. Context: R2 and R7 disagreed on a six with no legal move, R6 left a six that takes a token home open, and Q6 did not rank seats still playing when the game ends. The owner asked for basic Ludo rules everyone knows and chose ranking by progress. Alternatives: turn passes on a six without a move, unranked or played-out bot seats. Consequence: a six never ends a turn except the third in a row. Reversal: rules version bump and new fixtures. Affects: T6, GR6, GR7, GR9.
 
 For a consequential change, add a dated entry with status, owner, context, alternatives, evidence links, consequences, reversal cost and affected acceptance cases. Supersede earlier decisions explicitly. Do not record a technical preference as a user requirement.
