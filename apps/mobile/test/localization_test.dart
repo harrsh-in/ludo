@@ -32,6 +32,8 @@ void expectNothingClipped(WidgetTester tester, Size screen) {
 }
 
 void main() {
+  setUpAll(loadAppFont);
+
   test('English strings come from the string table', () {
     expect(en.actionRoll, 'Roll');
     expect(en.turnChoosePiece(4), 'You rolled 4. Choose a piece');

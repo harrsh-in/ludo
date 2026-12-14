@@ -1,5 +1,6 @@
-// Turn bar above the board (docs/design/system.md, compact match layout): whose turn and phase on the left, the countdown in a fixed cell on the right so it never shifts.
+// Turn bar above the board (docs/design/system.md, compact match layout): whose turn and phase on the left, the countdown in a fixed cell on the right so it never shifts. TalkBack hears the label on every turn or phase change and the timer once, at a single reminder in the player's own window, never every second.
 
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../board/homes.dart';
@@ -8,13 +9,16 @@ import '../rules/engine.dart';
 import '../theme.dart';
 import 'labels.dart';
 
-class TurnBar extends StatelessWidget {
+class TurnBar extends StatefulWidget {
   const TurnBar({super.key, required this.state, required this.viewSeat, required this.secondsLeft});
 
   /// Height at normal text size. Large text may grow it; the label narrows first, then wraps, never clips.
   static const double minHeight = 40;
 
   static const double fontSize = 20;
+
+  /// Seconds left in the player's own window when TalkBack reads the timer once. Provisional.
+  static const int reminderSeconds = 5;
 
   final GameState state;
 
@@ -25,9 +29,29 @@ class TurnBar extends StatelessWidget {
   final int? secondsLeft;
 
   @override
+  State<TurnBar> createState() => _TurnBarState();
+}
+
+class _TurnBarState extends State<TurnBar> {
+  @override
+  void didUpdateWidget(TurnBar old) {
+    super.didUpdateWidget(old);
+    final state = widget.state;
+    final samePhase = old.state.turn == state.turn && old.state.phase == state.phase && old.state.die == state.die;
+    final (before, now) = (old.secondsLeft, widget.secondsLeft);
+    if (state.turn != widget.viewSeat || state.phase == Phase.ended || !samePhase || before == null || now == null) return;
+    if (before > TurnBar.reminderSeconds && now <= TurnBar.reminderSeconds) {
+      SemanticsService.sendAnnouncement(View.of(context), AppLocalizations.of(context).turnSecondsLeft(now), Directionality.of(context));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
+    final viewSeat = widget.viewSeat;
     final l = AppLocalizations.of(context);
     final scaler = MediaQuery.textScalerOf(context);
+    const fontSize = TurnBar.fontSize;
     // Above 1.3× the label switches to Anek's condensed width before it would wrap.
     final width = scaler.scale(fontSize) > fontSize * 1.3 ? condensedWidth : 100.0;
     final style = TextStyle(
@@ -36,9 +60,9 @@ class TurnBar extends StatelessWidget {
       color: BoardColours.surface,
       fontVariations: [FontVariation.width(width)],
     );
-    final seconds = secondsLeft;
+    final seconds = widget.secondsLeft;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: minHeight, minWidth: double.infinity),
+      constraints: const BoxConstraints(minHeight: TurnBar.minHeight, minWidth: double.infinity),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Row(

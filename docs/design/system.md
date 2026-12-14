@@ -13,7 +13,7 @@ Keep the traditional Indian cross-shaped track, four coloured homes, safe-star m
 | Type | Anek Latin, bundled with the app (SIL Open Font License), one variable file with weight and width axes. 16 sp body, 18 sp actions, 20 sp turn label, 24 sp headings, 32 sp result places, tabular timer digits. Under large text the turn label narrows to width 75 before it wraps. Anek’s Devanagari, Bengali, Tamil and other Indian scripts join with translations. |
 | Spacing | 4, 8, 12, 16, 24, 32 dp |
 | Controls | At least 48 × 48 dp interactive area, 12 dp corner radius |
-| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, briefly. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes. |
+| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, briefly. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes and no button ripples. |
 
 Use dark ink on yellow and light labels on dark homes after contrast checks. White on the cloth is about 12:1 and thread about 7.7:1. Red and blue yards against the cloth are under 3:1, which is why the board keeps its white edge. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
 
@@ -45,6 +45,8 @@ The regions add up to 568 dp: the reference screen less a 24 dp status bar and a
 Each phone turns the board so its own home is drawn bottom-left, nearest the thumb and the action region. Seats keep their clockwise order: seen from red, green is top-left, yellow top-right and blue bottom-right. Only the drawing turns; positions, rules and messages are unchanged.
 
 The action region holds either Roll or the piece choices, never both. Each piece button’s label reads like “Red 2, start to square 14”. Places count along the player’s own path: yard, start, square 1–55 (51–55 are the home column), then home. The button shows the piece and one word for what the move does: Out, Capture, Sent back (onto an opponent block), Home, Safe (start, star or home column) or Move. The label gives the full choice and adds the outcome when the places alone do not say it, like “Red 2, square 5 to square 8, safe square”. Grouped pieces on one cell appear as separate buttons. When it is the player’s move, each ringed piece also shows a faint outline of its shape, with its number, on the square it would land on.
+
+TalkBack reads the board as one summary, the player’s seat first and then clockwise, each piece by number and place along its own colour’s path, like “Red, you: 1 yard, 2 square 14, 3 start, 4 home”. Board taps add no TalkBack nodes; the piece buttons are the accessible path.
 
 Each seat has a panel beside its home’s corner of the board, holding its home shape, its name and its own die in its colour, showing dots. The seat to move has a white card panel; the others are outlines on the cloth with thread text. The change is instant, never animated. A panel never covers track squares, pieces or the action region; on a short screen the board shrinks first. If large text cannot fit, the board shrinks before the action region does.
 
@@ -83,6 +85,10 @@ The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLo
 | turn.secondsLeft | {seconds, plural, =1{1 second left} other{{seconds} seconds left}} |
 | room.seatsRemaining | {count, plural, =0{Room full} =1{1 seat left} other{{count} seats left}} |
 | room.code | Room code {first} {second} |
+| board.label | Board. Squares count along each colour’s own path. |
+| board.seat | {colour}: {pieces} |
+| board.seatYou | {colour}, you: {pieces} |
+| board.piece | {number} {place} |
 | piece.choice | {colour} {number}, {from} to {to} |
 | piece.choiceOutcome | {colour} {number}, {from} to {to}, {outcome, select, capture{captures a piece} sentBack{sent back to its yard} other{safe square}} |
 | outcome.out / .capture / .sentBack / .home / .safe / .move | Out / Capture / Sent back / Home / Safe / Move |
@@ -101,4 +107,4 @@ The app's string table is apps/mobile/lib/l10n/app_en.arb, generated into `AppLo
 | invite.unavailable | This game is not available. Check the code or ask for a new link. |
 | results.playAgain | Play again |
 
-Read the timer aloud only on phase changes and at a single reminder, not every second. The reminder point is provisional.
+Read the timer aloud only on phase changes and at a single reminder, not every second. The reminder comes at 5 seconds left in the player's own window; the point is provisional.

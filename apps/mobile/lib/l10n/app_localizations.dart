@@ -190,6 +190,30 @@ abstract class AppLocalizations {
   /// **'home'**
   String get placeHome;
 
+  /// board.label: TalkBack name of the board, read before each seat's pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Board. Squares count along each colour’s own path.'**
+  String get boardLabel;
+
+  /// board.seat: one seat's pieces on the board for TalkBack. pieces is a list of board.piece.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour}: {pieces}'**
+  String boardSeat(String colour, String pieces);
+
+  /// board.seatYou: the player's own seat on the board for TalkBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour}, you: {pieces}'**
+  String boardSeatYou(String colour, String pieces);
+
+  /// board.piece: one piece in a board.seat list, like "2 square 14". place is a place name.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} {place}'**
+  String boardPiece(int number, String place);
+
   /// piece.choice: spoken label of a piece button. from and to are place names.
   ///
   /// In en, this message translates to:

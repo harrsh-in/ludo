@@ -82,6 +82,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeHome => 'home';
 
   @override
+  String get boardLabel => 'Board. Squares count along each colour’s own path.';
+
+  @override
+  String boardSeat(String colour, String pieces) {
+    return '$colour: $pieces';
+  }
+
+  @override
+  String boardSeatYou(String colour, String pieces) {
+    return '$colour, you: $pieces';
+  }
+
+  @override
+  String boardPiece(int number, String place) {
+    return '$number $place';
+  }
+
+  @override
   String pieceChoice(String colour, int number, String from, String to) {
     return '$colour $number, $from to $to';
   }

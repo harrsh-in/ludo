@@ -67,6 +67,27 @@
   "placeHome": "home",
   "@placeHome": { "description": "place.home: the end of the path, inside a piece choice." },
 
+  "boardLabel": "Board. Squares count along each colour’s own path.",
+  "@boardLabel": { "description": "board.label: TalkBack name of the board, read before each seat's pieces." },
+
+  "boardSeat": "{colour}: {pieces}",
+  "@boardSeat": {
+    "description": "board.seat: one seat's pieces on the board for TalkBack. pieces is a list of board.piece.",
+    "placeholders": { "colour": { "type": "String" }, "pieces": { "type": "String" } }
+  },
+
+  "boardSeatYou": "{colour}, you: {pieces}",
+  "@boardSeatYou": {
+    "description": "board.seatYou: the player's own seat on the board for TalkBack.",
+    "placeholders": { "colour": { "type": "String" }, "pieces": { "type": "String" } }
+  },
+
+  "boardPiece": "{number} {place}",
+  "@boardPiece": {
+    "description": "board.piece: one piece in a board.seat list, like \"2 square 14\". place is a place name.",
+    "placeholders": { "number": { "type": "int" }, "place": { "type": "String" } }
+  },
+
   "pieceChoice": "{colour} {number}, {from} to {to}",
   "@pieceChoice": {
     "description": "piece.choice: spoken label of a piece button. from and to are place names.",

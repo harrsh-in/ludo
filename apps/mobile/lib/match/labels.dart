@@ -51,3 +51,21 @@ String pieceChoiceLabel(AppLocalizations l, int seat, int token, int from, int t
     MoveOutcome.home || MoveOutcome.out || MoveOutcome.plain => l.pieceChoice(colour, number, fromName, toName),
   };
 }
+
+/// Keys board.label, board.seat, board.seatYou, board.piece and seat.quit: what TalkBack reads for the board, one line per seat, the player's own first, then clockwise.
+String boardSummary(AppLocalizations l, GameState state, int viewSeat) {
+  final lines = [l.boardLabel];
+  for (var step = 0; step < state.seats.length; step++) {
+    final seat = (viewSeat + step) % state.seats.length;
+    final colour = colourName(l, seat);
+    final value = state.seats[seat];
+    if (value.status == SeatStatus.quit) {
+      lines.add(l.seatQuit(colour));
+      continue;
+    }
+    final pieces = [for (var token = 0; token < value.tokens.length; token++) l.boardPiece(token + 1, placeName(l, value.tokens[token]))]
+        .join(', ');
+    lines.add(seat == viewSeat ? l.boardSeatYou(colour, pieces) : l.boardSeat(colour, pieces));
+  }
+  return lines.join('\n');
+}

@@ -5,8 +5,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../board/board_view.dart';
+import '../l10n/app_localizations.dart';
 import '../rules/engine.dart';
 import 'action_region.dart';
+import 'labels.dart';
 import 'clock.dart';
 import 'offline_match.dart';
 import 'turn_bar.dart';
@@ -74,12 +76,18 @@ class _OfflineMatchScreenState extends State<OfflineMatchScreen> {
             TurnBar(state: _state, viewSeat: seat, secondsLeft: _secondsLeft),
             Expanded(
               child: Center(
-                child: BoardCard(
-                  child: LudoBoard(
-                    state: _state,
-                    viewSeat: seat,
-                    choices: moveChoices(_state, seat),
-                    onChoose: (token) => _run(() => _match.move(token)),
+                // TalkBack reads the board as one summary of every seat's pieces. Board taps add no semantics; the piece buttons below are the accessible way to move.
+                child: Semantics(
+                  key: const ValueKey('board-summary'),
+                  container: true,
+                  label: boardSummary(AppLocalizations.of(context), _state, seat),
+                  child: BoardCard(
+                    child: LudoBoard(
+                      state: _state,
+                      viewSeat: seat,
+                      choices: moveChoices(_state, seat),
+                      onChoose: (token) => _run(() => _match.move(token)),
+                    ),
                   ),
                 ),
               ),

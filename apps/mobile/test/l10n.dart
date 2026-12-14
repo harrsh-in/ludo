@@ -1,17 +1,22 @@
 // Test strings: the English table and a long pseudo-translation for U2 (docs/design/system.md, Language).
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:ludo/l10n/app_localizations.dart';
 import 'package:ludo/l10n/app_localizations_en.dart';
 import 'package:ludo/main.dart';
+import 'package:ludo/motion.dart';
+import 'package:ludo/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 final AppLocalizations en = lookupAppLocalizations(const Locale('en'));
 
-/// A MaterialApp with the app's localizations, or [strings] in place of English.
+/// A MaterialApp set up like the app: its theme, localizations and reduced motion, with [strings] in place of English when given.
 Widget localized(Widget home, {AppLocalizations? strings}) => MaterialApp(
+  theme: ludoTheme(),
   localizationsDelegates: [if (strings != null) _Fixed(strings), ...appLocalizationsDelegates],
   supportedLocales: AppLocalizations.supportedLocales,
+  builder: motionBuilder,
   home: home,
 );
 
@@ -105,4 +110,9 @@ class PseudoLocalizations extends AppLocalizationsEn {
   String get outcomeMove => pseudo(super.outcomeMove);
   @override
   String get resultsPlayAgain => pseudo(super.resultsPlayAgain);
+}
+
+/// Loads the bundled Anek Latin, so layout tests measure real text widths, not the test font's 1 em squares.
+Future<void> loadAppFont() async {
+  await (FontLoader(fontFamily)..addFont(rootBundle.load('assets/fonts/AnekLatin.ttf'))).load();
 }
