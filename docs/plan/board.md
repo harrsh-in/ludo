@@ -34,6 +34,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M3-04 | Offline match, one human and three bots with a varying thinking pause, start to finish | M3-02, M3-03, M2-05 | G2, G3 | todo |
 | M3-05 | Localization setup with the English string table | M3-01 | U2 | todo |
 | M3-06 | TalkBack labels, large text and reduced motion | M3-02 | U1, U2 | todo |
+| M3-07 | Piece hop animation square by square, off with reduced motion, and larger board tap areas | M3-02 | U4, U5 | todo |
 
 ## M4 · Server core
 

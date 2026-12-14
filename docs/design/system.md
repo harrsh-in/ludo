@@ -12,7 +12,7 @@ Keep the traditional Indian cross-shaped track, four coloured homes, safe-star m
 | Type | System sans, 16 sp body, 18 sp actions, 24 sp headings, tabular timer digits |
 | Spacing | 4, 8, 12, 16, 24, 32 dp |
 | Controls | At least 48 × 48 dp interactive area, 12 dp corner radius |
-| Motion | Brief optional movement. Reduced motion uses immediate state changes. |
+| Motion | A moved piece hops square by square, briefly. Reduced motion uses immediate state changes. |
 
 Use dark ink on yellow and light labels on dark homes after contrast checks. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
 
@@ -33,7 +33,7 @@ Reference screen 360 × 640 dp, portrait. Heights in dp are provisional. The ari
 |---|---|---|
 | Status bar inset | system | None |
 | Turn label | 48 | “Your turn • Roll” and a stable timer |
-| Board | full width, square | Highlighted legal pieces. Taps are optional. |
+| Board | full width, square | Ringed legal pieces. Tapping one moves it by the die, or out of its yard on a six. |
 | Action region | 72 | Roll button, or up to four numbered piece buttons of at least 48 × 48 dp |
 | Navigation inset | system | None |
 

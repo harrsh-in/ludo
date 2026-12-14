@@ -7,3 +7,4 @@
 - Offline computer play works without login, ads or network.
 - English first, localization-ready.
 - Free. No leaderboard or rankings in v1.x.
+- Board: tapping a ringed legal piece moves it by the die, or out of its yard on a six. Tap areas larger than the drawn piece. Moved piece hops square by square, off with reduced motion. Piece buttons under the board stay as the accessible path.

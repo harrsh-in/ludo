@@ -45,6 +45,8 @@ These are future tests, not executed app results.
 | U1 | Compact phone with overlapping pieces and TalkBack | Every legal choice identifiable and reachable without colour alone. |
 | U2 | Large text, long pseudo-translations and reduced motion | No clipped critical action or mandatory animation. |
 | U3 | Repeated match, reconnect and exit cycles | Measure retained memory and idle work. Investigate sustained growth. |
+| U4 | Compact phone: tap beside a ringed piece, and on a square holding two ringed pieces | A tap near a ringed piece moves it, including a piece still in its yard. A tap that could mean two pieces moves neither and the player can still pick either. A tap never moves a piece that is not ringed. |
+| U5 | Move a piece six squares, into the home column and home, with and without reduced motion | The piece hops square by square along its own path, briefly. With reduced motion it appears on its new square at once. The hop never shortens a turn window or blocks the next action. |
 | A1 | Banner loads late, rotates or fails | No overlapping or moving active controls. |
 | A2 | Short screen, offline or consent unavailable | Suppress unsuitable ads without blocking play. |
 | A3 | Inspect every ad-enabled screen | Safe separation from repeated gestures, no misleading controls. |
