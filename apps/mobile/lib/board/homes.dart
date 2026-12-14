@@ -19,12 +19,20 @@ class HomeStyle {
   final Color label;
 }
 
+/// The board is a white card on an indigo cloth. Everything a player touches is card; text off the card sits on the cloth.
 abstract final class BoardColours {
-  static const Color canvas = Color(0xFFF7F5F0);
+  /// Indigo cloth around the board.
+  static const Color cloth = Color(0xFF253461);
+
+  /// Card: the board, buttons and dice.
   static const Color surface = Color(0xFFFFFFFF);
+
+  /// Text and lines on card.
   static const Color ink = Color(0xFF18232E);
+
+  /// Secondary text on the cloth.
+  static const Color thread = Color(0xFFC9D0E6);
   static const Color line = Color(0x5918232E);
-  static const Color primary = Color(0xFF184B46);
 }
 
 /// Styles for seats 0–3, in clockwise seat order.

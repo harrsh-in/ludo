@@ -8,4 +8,5 @@
 - English first, localization-ready.
 - Free. No leaderboard or rankings in v1.x.
 - Board: tapping a ringed legal piece moves it by the die, or out of its yard on a six. Tap areas larger than the drawn piece. Moved piece hops square by square, off with reduced motion. Piece buttons under the board stay as the accessible path.
-- Dice: each seat has its own die beside its home. Every roll (player, bot, other phones) tumbles briefly and lands on the accepted number in dots, seen by everyone. Off with reduced motion.
+- Dice: each seat has its own die in a seat panel beside its home. Every roll (player, bot, other phones) tumbles briefly and lands on the accepted number in dots, seen by everyone. Off with reduced motion.
+- Look: board is a white card on indigo cloth (#253461); everything touched is white card. One bundled font, Anek Latin. Each phone draws its own home bottom-left. Piece buttons name the move's outcome: Out, Capture, Sent back, Home, Safe, Move.

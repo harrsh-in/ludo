@@ -42,7 +42,11 @@ const List<({double x, double y})> _redYard = [(x: 2, y: 2), (x: 4, y: 2), (x: 2
 // Centre of red's finishing triangle inside the central 3 × 3 square.
 const ({double x, double y}) _redFinish = (x: 6.55, y: 7.5);
 
-Cell _turnCell(Cell cell, int quarters) {
+/// Quarter turns clockwise that bring [viewSeat]'s home to the bottom-left corner, where each phone draws its own seat.
+int viewTurns(int viewSeat) => (3 - viewSeat) % 4;
+
+/// [cell] turned [quarters] quarter turns clockwise about the board centre.
+Cell turnCell(Cell cell, int quarters) {
   var value = cell;
   for (var i = 0; i < quarters % 4; i++) {
     value = (col: boardCells - 1 - value.row, row: value.col);
@@ -50,7 +54,8 @@ Cell _turnCell(Cell cell, int quarters) {
   return value;
 }
 
-({double x, double y}) _turnPoint(({double x, double y}) point, int quarters) {
+/// [point] turned [quarters] quarter turns clockwise about the board centre.
+({double x, double y}) turnPoint(({double x, double y}) point, int quarters) {
   var value = point;
   for (var i = 0; i < quarters % 4; i++) {
     value = (x: boardCells - value.y, y: value.x);
@@ -58,14 +63,20 @@ Cell _turnCell(Cell cell, int quarters) {
   return value;
 }
 
+/// [spot] turned [quarters] quarter turns clockwise about the board centre.
+Spot turnSpot(Spot spot, int quarters) {
+  final centre = turnPoint((x: spot.x, y: spot.y), quarters);
+  return (x: centre.x, y: centre.y, size: spot.size);
+}
+
 /// Cells of the 52 shared track squares, indexed by board square.
 final List<Cell> trackCells = List.unmodifiable([
   for (var quarter = 0; quarter < Board.seats; quarter++)
-    for (final cell in _redQuarter) _turnCell(cell, quarter),
+    for (final cell in _redQuarter) turnCell(cell, quarter),
 ]);
 
 /// Cells of a seat's home column, indexed by position minus 51.
-List<Cell> homeColumnCells(int seat) => [for (final cell in _redHomeColumn) _turnCell(cell, seat)];
+List<Cell> homeColumnCells(int seat) => [for (final cell in _redHomeColumn) turnCell(cell, seat)];
 
 /// Top-left cell of a seat's 6 × 6 yard.
 Cell yardOrigin(int seat) => switch (seat % 4) {
@@ -77,7 +88,7 @@ Cell yardOrigin(int seat) => switch (seat % 4) {
 
 /// Corners of a seat's finishing triangle in the central square, outer edge first, then the board centre.
 List<({double x, double y})> finishTriangle(int seat) => [
-  for (final point in const [(x: 6.0, y: 6.0), (x: 6.0, y: 9.0), (x: 7.5, y: 7.5)]) _turnPoint(point, seat),
+  for (final point in const [(x: 6.0, y: 6.0), (x: 6.0, y: 9.0), (x: 7.5, y: 7.5)]) turnPoint(point, seat),
 ];
 
 Spot _cellSpot(Cell cell) => (x: cell.col + 0.5, y: cell.row + 0.5, size: 1);
@@ -85,11 +96,11 @@ Spot _cellSpot(Cell cell) => (x: cell.col + 0.5, y: cell.row + 0.5, size: 1);
 /// Where a single token stands, before overlapping tokens are grouped.
 Spot tokenSpot(int seat, int token, int position) {
   if (position == Board.yard) {
-    final centre = _turnPoint(_redYard[token], seat);
+    final centre = turnPoint(_redYard[token], seat);
     return (x: centre.x, y: centre.y, size: 1.2);
   }
   if (position == Board.home) {
-    final centre = _turnPoint(_redFinish, seat);
+    final centre = turnPoint(_redFinish, seat);
     return (x: centre.x, y: centre.y, size: 0.9);
   }
   final square = boardSquare(seat, position);

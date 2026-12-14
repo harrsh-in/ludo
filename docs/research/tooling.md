@@ -56,10 +56,20 @@ claude plugin install skill-creator@claude-plugins-official --scope project
 
 Removal: `claude plugin uninstall skill-creator@claude-plugins-official --scope project`, then confirm the `enabledPlugins` entry is gone from .claude/settings.json.
 
+### frontend-design · installed at user scope by the owner, 14 December 2026
+
+| Item | Evidence |
+|---|---|
+| Source | `frontend-design@anthropic-plugin-directory` |
+| Revision | `1.1.1-c976f697a0dd`, reported by `claude plugin list --json` |
+| Scope | User scope on the owner's machine. Not in .claude/settings.json, so not project configuration. |
+| Contents | One skill with visual design guidance, written for web pages. Used once to plan the match screen look recorded in [design](../design/system.md) (D30). |
+
+Removal: `claude plugin uninstall frontend-design@anthropic-plugin-directory --scope user`.
+
 ### Not installed
 
 - Superpowers: adds a second mandatory workflow. No documented gap.
-- Anthropic frontend-design: web-oriented. /board-review covers this Flutter project.
 - Plugins installed at user scope on one machine are not project configuration. Do not rely on them in project instructions.
 
 Record future candidates here with date, source, revision, scope, status, evidence and removal method. Do not paste local paths containing personal identifiers or secrets.

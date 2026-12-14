@@ -82,7 +82,7 @@ Linking is optional and user-initiated. It restores the guest account on another
 
 - A turn has at most four legal pieces. Four 48 dp buttons plus three 8 dp gaps need 216 dp, which fits a 320 dp width with 16 dp margins (288 dp).
 - Board cells are 15 across. A full-width board gives 24 dp cells at 360 dp and about 21 dp at 320 dp. Cells cannot meet 48 dp, so board taps are a convenience, never the only path.
-- Vertical arithmetic for a 360 × 640 dp screen without a match banner: turn label 48, board 360, action region 72, spacing 32. Total 512 dp leaves room for status and navigation bars. Large text needs testing (U1, U2).
+- Vertical arithmetic for a 360 × 640 dp screen without a match banner: turn bar 40, two rows of seat panels at 48 each, board 360 including its card edge, action region 72. Total 568 dp, the screen less a 24 dp status bar and a 48 dp navigation bar; the board shrinks first on shorter screens. Large text needs testing (U1, U2).
 - A large anchored adaptive banner can be 50–150 dp, up to 20% of screen height. The owner kept banners off the live match (D11, A4).
 
 Unresolved: minimum supported screen and tray behaviour when several pieces share a cell.

@@ -1,27 +1,28 @@
-# Familiar board, quiet interface · recommended direction
+# Card board on indigo cloth
 
-Keep the traditional Indian cross-shaped track, four coloured homes, safe-star markings and clear centre. Use warm neutral space outside the board, flat tokens, a single type family and restrained elevation. Skip metallic frames, spinning rewards, decorative currencies and flashing turn indicators.
+Keep the traditional Indian cross-shaped track, four coloured homes, safe-star markings and clear centre. The board is a white printed card lying on indigo-dyed cotton, like a dhurrie or block-printed cloth. The board is the one bold element; everything around it stays flat and quiet. Everything a player touches (board, dice, Roll and piece buttons) is white card; text off the card sits on the cloth. Flat tokens, one type family, one shadow, under the board. Skip metallic frames, spinning rewards, decorative currencies and flashing turn indicators.
 
 ## Proposed tokens
 
 | Role | Starting value |
 |---|---|
-| Canvas / surface / ink | #F7F5F0 / #FFFFFF / #18232E |
-| Primary action | #184B46 with white label |
+| Cloth / card / ink / thread | #253461 / #FFFFFF / #18232E / #C9D0E6. Thread is secondary text on the cloth. |
+| Board card | 6 dp white edge and the screen’s only shadow, so the dark yards never meet the cloth |
+| Primary action | White card with ink label, like the board and dice |
 | Homes | #B42332 red circle, #176747 green triangle, #F2BC37 yellow diamond, #205ABD blue square |
-| Type | System sans, 16 sp body, 18 sp actions, 24 sp headings, tabular timer digits |
+| Type | Anek Latin, bundled with the app (SIL Open Font License), one variable file with weight and width axes. 16 sp body, 18 sp actions, 20 sp turn label, 24 sp headings, 32 sp result places, tabular timer digits. Under large text the turn label narrows to width 75 before it wraps. Anek’s Devanagari, Bengali, Tamil and other Indian scripts join with translations. |
 | Spacing | 4, 8, 12, 16, 24, 32 dp |
 | Controls | At least 48 × 48 dp interactive area, 12 dp corner radius |
-| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, briefly. Reduced motion uses immediate state changes. |
+| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, briefly. Nothing else moves: no screen entrances, no idle motion. Reduced motion uses immediate state changes. |
 
-Use dark ink on yellow and light labels on dark homes after contrast checks. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
+Use dark ink on yellow and light labels on dark homes after contrast checks. White on the cloth is about 12:1 and thread about 7.7:1. Red and blue yards against the cloth are under 3:1, which is why the board keeps its white edge. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
 
 ## Screen anatomy
 
-1. Home shows a clear resume action when appropriate, two play modes and quiet settings. Guest play stays visible during platform sign-in.
+1. Home shows a clear resume action when appropriate, two play modes as large card buttons on the cloth and quiet settings. Guest play stays visible during platform sign-in.
 2. Lobby shows code, Copy, Share, QR, open seats and named computer seats. Separate Start from the banner. Use the platform share sheet.
-3. Match uses a compact turn label, square board, stable timer and a large action area. Use “Your turn • Roll”, “Choose a piece” and “Reconnecting…”. Never show a cached roll as accepted. Announce phase changes with TalkBack without reading every second.
-4. Results show the outcome and clear exit or replay options if supported. No rankings service.
+3. Match uses a turn bar with a stable timer, seat panels above and below a square board, and a large action area. Use “Your turn to roll”, “You rolled 4. Choose a piece” and “Reconnecting…”. Never show a cached roll as accepted. Announce phase changes with TalkBack without reading every second.
+4. Results list places 1–4 with each seat’s shape, colour name and player name, place numbers at 32 sp, then clear exit or replay options if supported. No rankings service.
 
 A 15-cell-wide board on a 360 dp phone gives at most 24 dp per cell. Do not pretend every cell can be a separate 48 dp target. Highlight legal pieces and provide a second row of large, numbered piece choices with destination previews and accessible labels. Group overlapping pieces. Keep the board visible with large text and test short screens.
 
@@ -32,12 +33,20 @@ Reference screen 360 × 640 dp, portrait. Heights in dp are provisional. The ari
 | Region | Height | Content |
 |---|---|---|
 | Status bar inset | system | None |
-| Turn label | 48 | “Your turn • Roll” and a stable timer |
-| Board | full width, square | Ringed legal pieces. Tapping one moves it by the die, or out of its yard on a six. |
+| Turn bar | 40 | “Your turn to roll” on the left; the timer on the right in a fixed two-digit cell, so nothing shifts as it ticks |
+| Seat panels | 48 | The two seats drawn at the top: home shape, name and die |
+| Board | full width less the 6 dp card edge, square | Ringed legal pieces. Tapping one moves it by the die, or out of its yard on a six. |
+| Seat panels | 48 | The two seats drawn at the bottom, the player’s own on the left |
 | Action region | 72 | Roll button, or up to four numbered piece buttons of at least 48 × 48 dp |
 | Navigation inset | system | None |
 
-The action region holds either Roll or the piece choices, never both. Each piece button reads like “Red 2, start to square 14”. Places count along the player’s own path: yard, start, square 1–55 (51–55 are the home column), then home. The button shows the piece and its destination; the label gives the full choice. Grouped pieces on one cell appear as separate buttons. Each seat has its own die at its home’s corner of the board, in its colour and shape, showing dots. It never covers track squares, pieces or the action region; on a short screen the board shrinks first. If large text cannot fit, the board shrinks before the action region does.
+The regions add up to 568 dp: the reference screen less a 24 dp status bar and a 48 dp navigation bar.
+
+Each phone turns the board so its own home is drawn bottom-left, nearest the thumb and the action region. Seats keep their clockwise order: seen from red, green is top-left, yellow top-right and blue bottom-right. Only the drawing turns; positions, rules and messages are unchanged.
+
+The action region holds either Roll or the piece choices, never both. Each piece button’s label reads like “Red 2, start to square 14”. Places count along the player’s own path: yard, start, square 1–55 (51–55 are the home column), then home. The button shows the piece and one word for what the move does: Out, Capture, Sent back (onto an opponent block), Home, Safe (start, star or home column) or Move. The label gives the full choice and adds the outcome when the places alone do not say it, like “Red 2, square 5 to square 8, safe square”. Grouped pieces on one cell appear as separate buttons. When it is the player’s move, each ringed piece also shows a faint outline of its shape, with its number, on the square it would land on.
+
+Each seat has a panel beside its home’s corner of the board, holding its home shape, its name and its own die in its colour, showing dots. The seat to move has a white card panel; the others are outlines on the cloth with thread text. The change is instant, never animated. A panel never covers track squares, pieces or the action region; on a short screen the board shrinks first. If large text cannot fit, the board shrinks before the action region does.
 
 ## Bottom banner
 
@@ -62,18 +71,22 @@ Use message keys such as turn.roll, turn.choosePiece and room.seatsRemaining. Us
 
 | Key | English, ICU message format |
 |---|---|
-| turn.roll | Your turn • Roll |
-| turn.choosePiece | Choose a piece |
+| turn.roll | Your turn to roll |
+| turn.choosePiece | You rolled {die}. Choose a piece |
 | turn.waiting | {name}’s turn |
+| turn.otherRolled | {name} rolled {die} |
+| turn.gameOver | Game over |
 | turn.missedRoll | {name} missed a turn |
 | turn.secondsLeft | {seconds, plural, =1{1 second left} other{{seconds} seconds left}} |
 | room.seatsRemaining | {count, plural, =0{Room full} =1{1 seat left} other{{count} seats left}} |
 | room.code | Room code {first} {second} |
 | piece.choice | {colour} {number}, {from} to {to} |
+| piece.choiceOutcome | {colour} {number}, {from} to {to}, {outcome, select, capture{captures a piece} sentBack{sent back to its yard} other{safe square}} |
+| outcome.out / .capture / .sentBack / .home / .safe / .move | Out / Capture / Sent back / Home / Safe / Move |
 | seat.computer | Computer |
-| seat.disconnected | {name} • Reconnecting… |
+| seat.disconnected | {name} is reconnecting |
 | connection.reconnecting | Reconnecting… |
-| notify.yourTurn | Your turn • Roll within 20 seconds |
+| notify.yourTurn | Your turn to roll. You have 20 seconds. |
 | notify.permissionReason | Get an alert when it is your turn. |
 | join.nicknamePrompt | Your name for this game |
 | leave.confirm | Leave this game? You can’t come back to it. |

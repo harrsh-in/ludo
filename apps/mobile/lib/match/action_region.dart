@@ -8,6 +8,7 @@ import '../board/board_view.dart';
 import '../board/homes.dart';
 import '../rules/engine.dart';
 import 'labels.dart';
+import 'move_outcome.dart';
 
 /// Token indexes [seat] can move now. Empty when it is not that seat's move.
 Set<int> moveChoices(GameState state, int seat) => {
@@ -72,6 +73,7 @@ class ActionRegion extends StatelessWidget {
                   token: token,
                   from: state.seats[seat].tokens[token],
                   to: moveTarget(state.seats[seat].tokens[token], state.die)!,
+                  outcome: moveOutcome(state, token),
                   onPressed: onMove == null ? null : () => onMove!(token),
                 ),
               ),
@@ -93,8 +95,9 @@ class _RollButton extends StatelessWidget {
       key: const ValueKey('roll'),
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: BoardColours.primary,
-        foregroundColor: BoardColours.surface,
+        // Card on the cloth, like the board and the dice.
+        backgroundColor: BoardColours.surface,
+        foregroundColor: BoardColours.ink,
         minimumSize: const Size(160, 56),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
@@ -105,12 +108,21 @@ class _RollButton extends StatelessWidget {
 }
 
 class _PieceButton extends StatelessWidget {
-  const _PieceButton({super.key, required this.seat, required this.token, required this.from, required this.to, required this.onPressed});
+  const _PieceButton({
+    super.key,
+    required this.seat,
+    required this.token,
+    required this.from,
+    required this.to,
+    required this.outcome,
+    required this.onPressed,
+  });
 
   final int seat;
   final int token;
   final int from;
   final int to;
+  final MoveOutcome outcome;
   final VoidCallback? onPressed;
 
   @override
@@ -126,7 +138,7 @@ class _PieceButton extends StatelessWidget {
         side: const BorderSide(color: BoardColours.ink, width: 1.5),
       ),
       child: Semantics(
-        label: pieceChoiceLabel(seat, token, from, to),
+        label: pieceChoiceLabel(seat, token, from, to, outcome),
         child: ExcludeSemantics(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -139,9 +151,10 @@ class _PieceButton extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '→ ${placeShort(to)}',
+                  outcomeShort(outcome),
+                  key: const ValueKey('outcome'),
                   maxLines: 1,
-                  style: const TextStyle(fontSize: 16, fontFeatures: [FontFeature.tabularFigures()]),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
             ],

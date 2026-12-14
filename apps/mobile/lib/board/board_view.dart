@@ -8,11 +8,16 @@ import 'homes.dart';
 
 /// The board as the largest square that fits its constraints. Under unbounded height it takes the full width.
 ///
+/// The board is turned so [viewSeat]'s home sits bottom-left, nearest the player's thumb and the action region. Only the drawing turns; the game state is unchanged.
+///
 /// Tokens of the seat to move listed in [choices] are ringed and drawn on top. Tapping one calls [onChoose] with its token index. Board taps are a convenience only; the action region is the accessible path, so they add no semantics.
 class LudoBoard extends StatelessWidget {
-  const LudoBoard({super.key, required this.state, this.choices = const {}, this.onChoose});
+  const LudoBoard({super.key, required this.state, this.viewSeat = 0, this.choices = const {}, this.onChoose});
 
   final GameState state;
+
+  /// Seat of the player holding this device.
+  final int viewSeat;
 
   /// Token indexes of the seat to move that can move now.
   final Set<int> choices;
@@ -27,12 +32,15 @@ class LudoBoard extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final cell = constraints.maxWidth / boardCells;
-          final placed = placeTokens(state);
+          final turns = viewTurns(viewSeat);
+          final placed = [for (final token in placeTokens(state)) (seat: token.seat, token: token.token, box: turnSpot(token.box, turns))];
           // Choices last, so they paint above any piece they share a square with.
           final ordered = [...placed.where((p) => !_isChoice(p)), ...placed.where(_isChoice)];
           return Stack(
             children: [
-              const Positioned.fill(child: CustomPaint(painter: BoardPainter())),
+              Positioned.fill(
+                child: CustomPaint(painter: BoardPainter(turns: turns)),
+              ),
               for (final token in ordered)
                 Positioned(
                   key: ValueKey('token-${token.seat}-${token.token}'),
@@ -147,13 +155,24 @@ class _PiecePainter extends CustomPainter {
 
 /// Static board: yards, track, start and star squares, home columns and the centre.
 class BoardPainter extends CustomPainter {
-  const BoardPainter();
+  const BoardPainter({this.turns = 0});
+
+  /// Quarter turns clockwise, from [viewTurns].
+  final int turns;
 
   @override
   void paint(Canvas canvas, Size size) {
     final cell = size.width / boardCells;
-    Rect cellRect(Cell value) => Rect.fromLTWH(value.col * cell, value.row * cell, cell, cell);
-    Offset point(({double x, double y}) value) => Offset(value.x * cell, value.y * cell);
+    Rect cellRect(Cell value) {
+      final turned = turnCell(value, turns);
+      return Rect.fromLTWH(turned.col * cell, turned.row * cell, cell, cell);
+    }
+
+    Offset point(({double x, double y}) value) {
+      final turned = turnPoint(value, turns);
+      return Offset(turned.x * cell, turned.y * cell);
+    }
+
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = (cell * 0.04).clamp(0.5, 1.5)
@@ -167,7 +186,8 @@ class BoardPainter extends CustomPainter {
 
     for (var seat = 0; seat < Board.seats; seat++) {
       final style = homeStyles[seat];
-      final origin = yardOrigin(seat);
+      // The board is symmetric, so a seat's yard turned lands on another seat's yard.
+      final origin = yardOrigin(seat + turns);
       final yard = Rect.fromLTWH(origin.col * cell, origin.row * cell, cell * 6, cell * 6);
       canvas.drawRect(yard, Paint()..color = style.colour);
       final inner = yard.deflate(cell);
@@ -213,5 +233,26 @@ class BoardPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(BoardPainter oldDelegate) => false;
+  bool shouldRepaint(BoardPainter oldDelegate) => oldDelegate.turns != turns;
+}
+
+/// The board's card: a white edge and the screen's only shadow, so the board reads as an object on the cloth and dark yards never meet the indigo.
+class BoardCard extends StatelessWidget {
+  const BoardCard({super.key, required this.child});
+
+  static const double edge = 6;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: BoardColours.surface,
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+        boxShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 16, offset: Offset(0, 6))],
+      ),
+      child: Padding(padding: const EdgeInsets.all(edge), child: child),
+    );
+  }
 }

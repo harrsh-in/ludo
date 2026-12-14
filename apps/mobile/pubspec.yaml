@@ -58,6 +58,14 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Anek Latin, one variable file with weight and width axes. Bundled so offline play never fetches fonts. Licence in assets/fonts/OFL.txt, registered at startup.
+  assets:
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Anek Latin
+      fonts:
+        - asset: assets/fonts/AnekLatin.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

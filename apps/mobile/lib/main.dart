@@ -4,13 +4,15 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'board/board_view.dart';
-import 'board/homes.dart';
 import 'match/action_region.dart';
 import 'match/clock.dart';
 import 'match/timed_match.dart';
+import 'match/turn_bar.dart';
 import 'rules/engine.dart';
+import 'theme.dart';
 
 void main() {
+  registerFontLicence();
   runApp(const LudoApp());
 }
 
@@ -39,11 +41,11 @@ class LudoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(title: 'Ludo', home: BoardPreview());
+    return MaterialApp(title: 'Ludo', theme: ludoTheme(), home: const BoardPreview());
   }
 }
 
-/// Temporary preview of the board and action region: whoever's turn it is can roll and move, so every seat is played from this device. Turn windows run on the device clock; no bots yet. The offline match (M3-04) replaces it.
+/// Temporary preview of the match screen: whoever's turn it is can roll and move, so every seat is played from this device. The board is drawn from red's side, the offline human's seat. Turn windows run on the device clock; no bots yet. The offline match (M3-04) replaces it.
 class BoardPreview extends StatefulWidget {
   const BoardPreview({super.key});
 
@@ -52,6 +54,7 @@ class BoardPreview extends StatefulWidget {
 }
 
 class _BoardPreviewState extends State<BoardPreview> {
+  static const _viewSeat = 0;
   final _random = Random();
   final _match = TimedMatch(startingPosition(), DeviceClock());
   late GameState _state = _match.state;
@@ -81,34 +84,23 @@ class _BoardPreviewState extends State<BoardPreview> {
     if (action() is Accepted) _refresh();
   }
 
-  String get _status {
-    if (_state.phase == Phase.ended) return 'Game over';
-    final name = homeStyles[_state.turn].name;
-    final phase = _state.phase == Phase.roll ? '$name to roll' : '$name rolled ${_state.die} • Choose a piece';
-    return '$phase • ${_secondsLeft}s';
-  }
-
   @override
   Widget build(BuildContext context) {
     final seat = _state.turn;
     return Scaffold(
-      backgroundColor: BoardColours.canvas,
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(
-              height: 48,
-              child: Center(
-                child: Text('Ludo', style: TextStyle(fontSize: 24, color: BoardColours.ink)),
-              ),
-            ),
-            Text(_status, style: const TextStyle(fontSize: 18, color: BoardColours.ink)),
+            TurnBar(state: _state, viewSeat: _viewSeat, secondsLeft: _secondsLeft),
             Expanded(
               child: Center(
-                child: LudoBoard(
-                  state: _state,
-                  choices: moveChoices(_state, seat),
-                  onChoose: (token) => _run(() => _match.move(seat, token)),
+                child: BoardCard(
+                  child: LudoBoard(
+                    state: _state,
+                    viewSeat: _viewSeat,
+                    choices: moveChoices(_state, seat),
+                    onChoose: (token) => _run(() => _match.move(seat, token)),
+                  ),
                 ),
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:ludo/board/board_view.dart';
 import 'package:ludo/board/homes.dart';
 import 'package:ludo/match/action_region.dart';
 import 'package:ludo/match/labels.dart';
+import 'package:ludo/match/move_outcome.dart';
 import 'package:ludo/rules/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,6 +60,35 @@ void main() {
     expect(pieceChoiceLabel(1, 1, 8, 14), 'Green 2, square 8 to square 14');
     expect(pieceChoiceLabel(2, 2, 50, 53), 'Yellow 3, square 50 to square 53');
     expect(pieceChoiceLabel(3, 3, 52, Board.home), 'Blue 4, square 52 to home');
+    expect(pieceChoiceLabel(0, 0, 5, 8, MoveOutcome.safe), 'Red 1, square 5 to square 8, safe square');
+    expect(pieceChoiceLabel(0, 0, 5, 9, MoveOutcome.capture), 'Red 1, square 5 to square 9, captures a piece');
+    expect(pieceChoiceLabel(0, 0, 5, 9, MoveOutcome.sentBack), 'Red 1, square 5 to square 9, sent back to its yard');
+  });
+
+  group('move outcome', () {
+    GameState withGreen(List<int> red, List<int> green, int die) {
+      final state = stateWith(red, die: die);
+      state.seats[1].tokens.setAll(0, green);
+      return state;
+    }
+
+    test('out, safe, home and plain', () {
+      final state = stateWith(const [-1, 2, 48, 52], die: 6);
+      expect(moveOutcome(state, 0), MoveOutcome.out);
+      expect(moveOutcome(state, 1), MoveOutcome.safe, reason: 'star square 8');
+      expect(moveOutcome(state, 2), MoveOutcome.safe, reason: 'home column');
+      expect(moveOutcome(stateWith(const [-1, 2, 48, 52], die: 4), 3), MoveOutcome.home);
+      expect(moveOutcome(stateWith(const [-1, 3, 48, 52], die: 6), 1), MoveOutcome.plain);
+    });
+
+    // Green's position 1 is board square 14, red's position 14.
+    test('capture of a single piece', () {
+      expect(moveOutcome(withGreen(const [10, -1, -1, -1], const [1, -1, -1, -1], 4), 0), MoveOutcome.capture);
+    });
+
+    test('landing on a block sends the piece back', () {
+      expect(moveOutcome(withGreen(const [10, -1, -1, -1], const [1, 1, -1, -1], 4), 0), MoveOutcome.sentBack);
+    });
   });
 
   testWidgets('roll phase shows only Roll, at least 48 dp, and it rolls', (tester) async {
@@ -98,9 +128,10 @@ void main() {
 
   testWidgets('home column and home destinations', (tester) async {
     await pumpRegion(tester, stateWith(const [50, 52, -1, -1], die: 4));
-    expect(find.bySemanticsLabel('Red 1, square 50 to square 54'), findsOneWidget);
+    expect(find.bySemanticsLabel('Red 1, square 50 to square 54, safe square'), findsOneWidget);
     expect(find.bySemanticsLabel('Red 2, square 52 to home'), findsOneWidget);
-    expect(find.text('→ Home'), findsOneWidget);
+    expect(find.text('Safe'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('another seat to move: region stays at its height and offers nothing', (tester) async {
@@ -119,7 +150,7 @@ void main() {
         final rect = tester.getRect(button);
         expect(rect.left, greaterThanOrEqualTo(0));
         expect(rect.right, lessThanOrEqualTo(width));
-        final label = tester.getRect(find.descendant(of: button, matching: find.textContaining('→')));
+        final label = tester.getRect(find.descendant(of: button, matching: find.byKey(const ValueKey('outcome'))));
         expect(rect.contains(label.topLeft) && rect.contains(label.bottomRight - const Offset(0.01, 0.01)), isTrue);
       }
     });
