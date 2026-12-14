@@ -1,0 +1,183 @@
+// Square Ludo board drawn from a GameState. The board paints its squares once and lays each token out as its own widget, so later tasks can highlight, label and tap individual pieces.
+
+import 'package:flutter/widgets.dart';
+
+import '../rules/engine.dart';
+import 'geometry.dart';
+import 'homes.dart';
+
+/// The board as the largest square that fits its constraints. Under unbounded height it takes the full width.
+class LudoBoard extends StatelessWidget {
+  const LudoBoard({super.key, required this.state});
+
+  final GameState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cell = constraints.maxWidth / boardCells;
+          return Stack(
+            children: [
+              const Positioned.fill(child: CustomPaint(painter: BoardPainter())),
+              for (final placed in placeTokens(state))
+                Positioned(
+                  key: ValueKey('token-${placed.seat}-${placed.token}'),
+                  left: (placed.box.x - placed.box.size / 2) * cell,
+                  top: (placed.box.y - placed.box.size / 2) * cell,
+                  width: placed.box.size * cell,
+                  height: placed.box.size * cell,
+                  child: Padding(
+                    padding: EdgeInsets.all(placed.box.size * cell * 0.08),
+                    child: TokenPiece(seat: placed.seat, token: placed.token),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One piece: its home's shape in its home's colour, numbered 1–4.
+class TokenPiece extends StatelessWidget {
+  const TokenPiece({super.key, required this.seat, required this.token});
+
+  final int seat;
+  final int token;
+
+  HomeStyle get style => homeStyles[seat];
+
+  /// Number shown on the piece.
+  String get number => '${token + 1}';
+
+  @override
+  Widget build(BuildContext context) {
+    final style = this.style;
+    return CustomPaint(
+      painter: _PiecePainter(style),
+      child: Align(
+        // A triangle's visual centre sits low.
+        alignment: style.shape == HomeShape.triangle ? const Alignment(0, 0.4) : Alignment.center,
+        child: FractionallySizedBox(
+          widthFactor: 0.5,
+          heightFactor: 0.5,
+          child: FittedBox(
+            child: Text(
+              number,
+              style: TextStyle(color: style.label, fontWeight: FontWeight.w700, height: 1),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PiecePainter extends CustomPainter {
+  const _PiecePainter(this.style);
+
+  final HomeStyle style;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final path = shapePath(style.shape, rect.deflate(size.shortestSide * 0.06));
+    final width = size.shortestSide;
+    // A white halo outside a dark outline keeps the piece visible on any square, including its own colour.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width * 0.14
+        ..strokeJoin = StrokeJoin.round
+        ..color = BoardColours.surface,
+    );
+    canvas.drawPath(path, Paint()..color = style.colour);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width * 0.05
+        ..strokeJoin = StrokeJoin.round
+        ..color = BoardColours.ink,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PiecePainter oldDelegate) => oldDelegate.style != style;
+}
+
+/// Static board: yards, track, start and star squares, home columns and the centre.
+class BoardPainter extends CustomPainter {
+  const BoardPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cell = size.width / boardCells;
+    Rect cellRect(Cell value) => Rect.fromLTWH(value.col * cell, value.row * cell, cell, cell);
+    Offset point(({double x, double y}) value) => Offset(value.x * cell, value.y * cell);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (cell * 0.04).clamp(0.5, 1.5)
+      ..color = BoardColours.line;
+    final ink = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (cell * 0.06).clamp(1, 2)
+      ..color = BoardColours.ink;
+
+    canvas.drawRect(Offset.zero & size, Paint()..color = BoardColours.surface);
+
+    for (var seat = 0; seat < Board.seats; seat++) {
+      final style = homeStyles[seat];
+      final origin = yardOrigin(seat);
+      final yard = Rect.fromLTWH(origin.col * cell, origin.row * cell, cell * 6, cell * 6);
+      canvas.drawRect(yard, Paint()..color = style.colour);
+      final inner = yard.deflate(cell);
+      canvas.drawRect(inner, Paint()..color = BoardColours.surface);
+      canvas.drawRect(inner, ink);
+      for (var token = 0; token < Board.tokensPerSeat; token++) {
+        final spot = tokenSpot(seat, token, Board.yard);
+        final rect = Rect.fromCenter(center: point((x: spot.x, y: spot.y)), width: spot.size * cell, height: spot.size * cell);
+        canvas.drawPath(shapePath(style.shape, rect.deflate(cell * 0.1)), Paint()..color = style.colour.withValues(alpha: 0.18));
+        canvas.drawPath(
+          shapePath(style.shape, rect.deflate(cell * 0.1)),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = (cell * 0.08).clamp(1, 3)
+            ..color = style.colour,
+        );
+      }
+
+      for (final value in homeColumnCells(seat)) {
+        canvas.drawRect(cellRect(value), Paint()..color = style.colour);
+        canvas.drawRect(cellRect(value), line);
+      }
+
+      final triangle = finishTriangle(seat).map(point).toList();
+      canvas.drawPath(Path()..addPolygon(triangle, true), Paint()..color = style.colour);
+    }
+
+    for (var square = 0; square < trackCells.length; square++) {
+      final rect = cellRect(trackCells[square]);
+      final start = Board.startSquares.indexOf(square);
+      if (start >= 0) {
+        final style = homeStyles[start];
+        canvas.drawRect(rect, Paint()..color = style.colour);
+        canvas.drawPath(shapePath(style.shape, rect.deflate(cell * 0.28)), Paint()..color = style.label);
+      } else if (Board.starSquares.contains(square)) {
+        canvas.drawPath(starPath(rect.deflate(cell * 0.14)), ink);
+      }
+      canvas.drawRect(rect, line);
+    }
+
+    canvas.drawRect(Rect.fromLTWH(6 * cell, 6 * cell, 3 * cell, 3 * cell), ink);
+    canvas.drawRect(Offset.zero & size, ink);
+  }
+
+  @override
+  bool shouldRepaint(BoardPainter oldDelegate) => false;
+}
