@@ -25,7 +25,7 @@ These are future tests, not executed app results.
 | GR1 | Rolls of 1–5 and then 6 with all tokens in the yard | Only the 6 brings a token out, onto its start square, and gives another roll. |
 | GR2 | Three sixes in a row | Third six cannot be moved. Turn passes. |
 | GR3 | Land on a single opponent token off a safe square | Token returns to its yard. No extra roll. |
-| GR4 | Land on an opponent on a start or star square or in a home column | No capture. Both share the square. |
+| GR4 | Land on an opponent token or block on a start square or on a star square eight past a start | No capture and nobody sent back. Both share the square. |
 | GR5 | Land on an opponent block; pass over a block | Mover returns to its yard; passing is allowed. |
 | GR6 | Token three squares from home rolls 5, then 3 | 5 is not legal for that token; 3 reaches home with no extra roll. |
 | GR7 | No legal move after a roll | Turn passes without a move window. |

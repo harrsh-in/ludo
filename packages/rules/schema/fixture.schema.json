@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fixture.schema.json",
+  "title": "Ludo rule fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rulesVersion", "id", "rules", "tests", "description", "state", "steps"],
+  "properties": {
+    "rulesVersion": { "type": "integer", "minimum": 1 },
+    "id": { "type": "string", "pattern": "^[A-Z]{1,2}[0-9]+(-[a-z0-9]+)+$" },
+    "rules": { "type": "array", "items": { "type": "string", "pattern": "^[RQ][0-9]+$" }, "minItems": 1, "uniqueItems": true },
+    "tests": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{1,2}[0-9]+$" }, "minItems": 1, "uniqueItems": true },
+    "description": { "type": "string", "minLength": 1 },
+    "state": { "$ref": "#/$defs/state" },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" }, "minItems": 1 }
+  },
+  "$defs": {
+    "seatIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "tokenIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "position": { "type": "integer", "minimum": -1, "maximum": 56 },
+    "seat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "status", "missed", "tokens"],
+      "properties": {
+        "kind": { "enum": ["human", "bot"] },
+        "status": { "enum": ["playing", "finished", "quit"] },
+        "missed": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "tokens": { "type": "array", "items": { "$ref": "#/$defs/position" } }
+      },
+      "if": { "properties": { "status": { "const": "quit" } } },
+      "then": { "properties": { "tokens": { "maxItems": 0 } } },
+      "else": { "properties": { "tokens": { "minItems": 4, "maxItems": 4 } } }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turn", "phase", "die", "sixes", "seats", "finishOrder", "quitOrder", "places"],
+      "properties": {
+        "turn": { "$ref": "#/$defs/seatIndex" },
+        "phase": { "enum": ["roll", "move", "ended"] },
+        "die": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "sixes": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "seats": { "type": "array", "items": { "$ref": "#/$defs/seat" }, "minItems": 4, "maxItems": 4 },
+        "finishOrder": { "type": "array", "items": { "$ref": "#/$defs/seatIndex" }, "uniqueItems": true },
+        "quitOrder": { "type": "array", "items": { "$ref": "#/$defs/seatIndex" }, "uniqueItems": true },
+        "places": { "type": "array", "items": { "$ref": "#/$defs/seatIndex" }, "uniqueItems": true }
+      }
+    },
+    "command": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "seat", "die"],
+          "properties": { "type": { "const": "roll" }, "seat": { "$ref": "#/$defs/seatIndex" }, "die": { "type": "integer", "minimum": 1, "maximum": 6 } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "seat", "token"],
+          "properties": { "type": { "const": "move" }, "seat": { "$ref": "#/$defs/seatIndex" }, "token": { "$ref": "#/$defs/tokenIndex" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "seat"],
+          "properties": { "type": { "enum": ["expire", "leave"] }, "seat": { "$ref": "#/$defs/seatIndex" } }
+        }
+      ]
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "seat"],
+          "properties": { "type": { "const": "roll" }, "seat": { "$ref": "#/$defs/seatIndex" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "seat", "token"],
+          "properties": { "type": { "const": "move" }, "seat": { "$ref": "#/$defs/seatIndex" }, "token": { "$ref": "#/$defs/tokenIndex" } }
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "expect"],
+      "properties": {
+        "command": { "$ref": "#/$defs/command" },
+        "expect": {
+          "oneOf": [
+            {
+              "type": "object", "additionalProperties": false, "required": ["state", "legal"],
+              "properties": { "state": { "$ref": "#/$defs/state" }, "legal": { "type": "array", "items": { "$ref": "#/$defs/action" } } }
+            },
+            {
+              "type": "object", "additionalProperties": false, "required": ["reject"],
+              "properties": { "reject": { "enum": ["not_your_turn", "wrong_phase", "illegal_move", "not_playing", "game_over"] } }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

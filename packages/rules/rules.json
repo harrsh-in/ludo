@@ -1,0 +1,14 @@
+{
+  "rulesVersion": 1,
+  "board": {
+    "colours": ["red", "green", "yellow", "blue"],
+    "tokensPerSeat": 4,
+    "trackLength": 52,
+    "startSquares": [0, 13, 26, 39],
+    "starSquares": [8, 21, 34, 47],
+    "lastTrackStep": 50,
+    "homeColumnLength": 5,
+    "yard": -1,
+    "home": 56
+  }
+}

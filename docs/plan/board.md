@@ -9,7 +9,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M1-01 | Root pnpm workspace, turbo.json, root build, test and lint scripts | – | – | done |
 | M1-02 | apps/server: Fastify TypeScript skeleton with health route and test runner | M1-01 | – | done |
 | M1-03 | apps/mobile: Flutter Android skeleton with a package.json wrapper for Turborepo tasks | M1-01 | – | done |
-| M1-04 | packages/rules: fixture JSON format and rules version | M1-01 | – | todo |
+| M1-04 | packages/rules: fixture JSON format and rules version | M1-01 | – | done |
 | M1-05 | Local PostgreSQL in Docker Compose, configured by environment | M1-02 | – | todo |
 | M1-06 | GitHub Actions running Turborepo test and lint | M1-02, M1-03 | – | todo |
 | M1-07 | Add real build, test and lint commands to CLAUDE.md | M1-02, M1-03, M1-04 | – | todo |

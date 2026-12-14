@@ -1,0 +1,14 @@
+{
+  "name": "@ludo/rules",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
+  }
+}
