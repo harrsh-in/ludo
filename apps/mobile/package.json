@@ -1,0 +1,9 @@
+{
+  "name": "@ludo/mobile",
+  "private": true,
+  "scripts": {
+    "build": "flutter build apk --debug",
+    "test": "flutter test",
+    "lint": "flutter analyze"
+  }
+}

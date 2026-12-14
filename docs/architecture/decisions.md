@@ -23,6 +23,7 @@
 | D20 | Adopted under owner delegation | Acceptance strictly before the deadline. After an outage each pending phase gets a fresh full window, with no timeout or missed chance. Offline play never pauses. | Owner delegated remaining choices on 14 December 2026. |
 | D21 | Owner confirmed | One repository with Turborepo and pnpm: `apps/mobile` (Flutter), `apps/server` (Fastify, TypeScript), `packages/rules` (shared JSON rule fixtures). | Folder names follow Turborepo convention. The Flutter app needs a small package.json wrapper so Turborepo can run its tasks. |
 | D22 | Owner confirmed | The server runs locally until every feature milestone is done. VPS deployment, backups and the invitation domain come just before release. | Invitation links (J2) cannot be verified before deployment; joining uses codes and QR until then. |
+| D23 | Owner confirmed | App name "Ludo". Android application ID `com.harrsh.ludo`. | The ID is permanent after the first Play release; Firebase and Play Games register against it. |
 | D14 | Owner confirmed · tooling | Serena memories under decisions/ hold current business decisions per domain. Claude auto memory is off for this project. | One memory source. Docs keep specifications and evidence. |
 
 ## Entries · 14 December 2026
