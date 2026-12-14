@@ -47,6 +47,7 @@ These are future tests, not executed app results.
 | U3 | Repeated match, reconnect and exit cycles | Measure retained memory and idle work. Investigate sustained growth. |
 | U4 | Compact phone: tap beside a ringed piece, and on a square holding two ringed pieces | A tap near a ringed piece moves it, including a piece still in its yard. A tap that could mean two pieces moves neither and the player can still pick either. A tap never moves a piece that is not ringed. |
 | U5 | Move a piece six squares, into the home column and home, with and without reduced motion | The piece hops square by square along its own path, briefly. With reduced motion it appears on its new square at once. The hop never shortens a turn window or blocks the next action. |
+| U6 | Any seat rolls, offline and online: the player, a bot, another phone, and the same number twice in a row | Every phone shows that seat's die beside its home rolling briefly, then the number in dots. Online the die lands only on the number the server accepted. With reduced motion the number appears at once. The roll never delays the move window or the next action. |
 | A1 | Banner loads late, rotates or fails | No overlapping or moving active controls. |
 | A2 | Short screen, offline or consent unavailable | Suppress unsuitable ads without blocking play. |
 | A3 | Inspect every ad-enabled screen | Safe separation from repeated gestures, no misleading controls. |

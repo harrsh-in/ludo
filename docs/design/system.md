@@ -12,7 +12,7 @@ Keep the traditional Indian cross-shaped track, four coloured homes, safe-star m
 | Type | System sans, 16 sp body, 18 sp actions, 24 sp headings, tabular timer digits |
 | Spacing | 4, 8, 12, 16, 24, 32 dp |
 | Controls | At least 48 × 48 dp interactive area, 12 dp corner radius |
-| Motion | A moved piece hops square by square, briefly. Reduced motion uses immediate state changes. |
+| Motion | A rolled die tumbles briefly, then shows its number. A moved piece hops square by square, briefly. Reduced motion uses immediate state changes. |
 
 Use dark ink on yellow and light labels on dark homes after contrast checks. Pair every colour with shape, pattern or a text label. Check actual rendered contrast, including focus, disabled and highlight states. Aim for 4.5:1 for body text and 3:1 for meaningful non-text controls.
 
@@ -37,7 +37,7 @@ Reference screen 360 × 640 dp, portrait. Heights in dp are provisional. The ari
 | Action region | 72 | Roll button, or up to four numbered piece buttons of at least 48 × 48 dp |
 | Navigation inset | system | None |
 
-The action region holds either Roll or the piece choices, never both. Each piece button reads like “Red 2, start to square 14”. Places count along the player’s own path: yard, start, square 1–55 (51–55 are the home column), then home. The button shows the piece and its destination; the label gives the full choice. Grouped pieces on one cell appear as separate buttons. If large text cannot fit, the board shrinks before the action region does.
+The action region holds either Roll or the piece choices, never both. Each piece button reads like “Red 2, start to square 14”. Places count along the player’s own path: yard, start, square 1–55 (51–55 are the home column), then home. The button shows the piece and its destination; the label gives the full choice. Grouped pieces on one cell appear as separate buttons. Each seat has its own die at its home’s corner of the board, in its colour and shape, showing dots. It never covers track squares, pieces or the action region; on a short screen the board shrinks first. If large text cannot fit, the board shrinks before the action region does.
 
 ## Bottom banner
 

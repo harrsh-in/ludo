@@ -35,6 +35,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M3-05 | Localization setup with the English string table | M3-01 | U2 | todo |
 | M3-06 | TalkBack labels, large text and reduced motion | M3-02 | U1, U2 | todo |
 | M3-07 | Piece hop animation square by square, off with reduced motion, and larger board tap areas | M3-02 | U4, U5 | todo |
+| M3-08 | Die beside each home: brief rolling animation, then the accepted number in dots, off with reduced motion | M3-02 | U6 | todo |
 
 ## M4 · Server core
 
@@ -64,7 +65,7 @@ Work top to bottom. Start a task only when everything in its Depends column is d
 | M6-02 | Client reconnect, gap detection and foreground refresh | M6-01 | N1, N2 | todo |
 | M6-03 | Missed-chance count, Leave confirmation and quitter handling | M4-03 | QT1–QT4, N5 | todo |
 | M6-04 | Game continues without its creator. Ends when every human finished or quit. | M6-03 | N4, N5 | todo |
-| M6-05 | Online match with three humans and one bot, start to finish | M6-02, M6-04, M4-06, M5-03 | G1 | todo |
+| M6-05 | Online match with three humans and one bot, start to finish | M6-02, M6-04, M4-06, M5-03, M3-08 | G1, U6 | todo |
 
 ## M7 · Data lifecycle
 

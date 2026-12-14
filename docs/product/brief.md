@@ -11,7 +11,7 @@ A familiar game of Ludo for Indian families and friends aged 13–80. Someone op
 | P3 | Guest account first. Nickname entered on every join. Optional Google Play Games link later on Android. | I1–I3 |
 | P4 | Six-digit code, WhatsApp-shareable invitation link and QR code. | J1–J4 |
 | P5 | A player has 20 seconds to roll and a separate 40 seconds to move after rolling. A missed deadline forfeits that opportunity. | T1–T7 |
-| P6 | Simple controls, low memory, tolerance of spikes and mid-game departures. | N1–N7, U1–U5 |
+| P6 | Simple controls, low memory, tolerance of spikes and mid-game departures. | N1–N7, U1–U6 |
 | P7 | Free with bottom advertisements on lobby and results screens only. No banner during a live match. Keep the interface uncluttered. | A1–A4 |
 | P8 | English initially. Allow future translations. | U2 |
 | P9 | No leaderboard throughout v1.x. | S1 |

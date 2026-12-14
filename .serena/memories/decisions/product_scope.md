@@ -8,3 +8,4 @@
 - English first, localization-ready.
 - Free. No leaderboard or rankings in v1.x.
 - Board: tapping a ringed legal piece moves it by the die, or out of its yard on a six. Tap areas larger than the drawn piece. Moved piece hops square by square, off with reduced motion. Piece buttons under the board stay as the accessible path.
+- Dice: each seat has its own die beside its home. Every roll (player, bot, other phones) tumbles briefly and lands on the accepted number in dots, seen by everyone. Off with reduced motion.
