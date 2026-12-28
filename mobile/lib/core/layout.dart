@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart' show BorderRadius, Curves, Radius;
 // Sizes and timings used in more than one place. Change a value here, not at each use.
 const sidePadding = 16.0;
 const hairlineWidth = 0.5;
-// The outline of a field, and of the one that takes the typing.
+// The outline of a field and the line above the banner, and the outline of the field that takes the typing.
 const outlineWidth = 1.0;
 const activeOutlineWidth = 2.0;
 // Touch targets are at least this big.

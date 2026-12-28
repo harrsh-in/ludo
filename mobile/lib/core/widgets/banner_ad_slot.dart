@@ -18,7 +18,7 @@ class BannerAdSlot extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.subtle,
         border: Border(
-          top: BorderSide(color: colors.border, width: hairlineWidth),
+          top: BorderSide(color: colors.border, width: outlineWidth),
         ),
       ),
       child: showAdPlaceholder
