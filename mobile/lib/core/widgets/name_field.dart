@@ -1,6 +1,18 @@
+import 'package:flutter/services.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+
+// Keeps what is typed or pasted to what the server takes.
+final _fitted = TextInputFormatter.withFunction((_, typed) {
+  final name = fitName(typed.text);
+  return name == typed.text
+      ? typed
+      : TextEditingValue(
+          text: name,
+          selection: TextSelection.collapsed(offset: name.length),
+        );
+});
 
 // Where the name of a person is typed. It has no box of its own, and a tap selects the name, so typing replaces it.
 class NameField extends StatelessWidget {
@@ -25,6 +37,7 @@ class NameField extends StatelessWidget {
     autofocus: autofocus,
     selectAllOnFocus: true,
     maxLength: playerNameMaxLength,
+    inputFormatters: [_fitted],
     textCapitalization: TextCapitalization.words,
     textInputAction: TextInputAction.done,
     style: headingStyle,

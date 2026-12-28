@@ -1,9 +1,26 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// The longest name of a seat (docs/LUDO_UI_SPEC.md).
+// What the server takes as a name (docs/ONLINE.md): 14 letters as a person sees them, in at most 100 characters, none of them a control character.
 const playerNameMaxLength = 14;
+const _maxNameUnits = 100;
+final _controlCharacters = RegExp(r'\p{Cc}', unicode: true);
 const _key = 'player_name';
+
+// [name] cut down to that. No letter is cut in half.
+String fitName(String name) {
+  var fitted = '';
+  for (final letter
+      in name
+          .replaceAll(_controlCharacters, '')
+          .characters
+          .take(playerNameMaxLength)) {
+    if (fitted.length + letter.length > _maxNameUnits) break;
+    fitted += letter;
+  }
+  return fitted;
+}
 
 Future<String?> readPlayerName() async {
   try {

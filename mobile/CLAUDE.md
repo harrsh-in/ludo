@@ -46,7 +46,7 @@ Before new UI or logic, check this table, then `lib/`.
 | Saving that can fail                 | `saveOrTell`                            |
 | A message in a snackbar              | `tell`                                  |
 | A card or a row of a setting         | `features/settings/setting_card.dart`, `setting_row.dart` |
-| The player's name                    | `playerNameProvider`, `NameForm`        |
+| The player's name, its limits        | `playerNameProvider`, `NameForm`, `fitName` |
 | A field for a person's name          | `NameField`                             |
 | The bar with back and a title        | `BackBar`                               |
 | A seat's token outside the board     | `SeatToken`                             |

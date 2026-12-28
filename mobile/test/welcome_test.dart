@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/home/home_screen.dart';
@@ -66,6 +67,17 @@ void main() {
 
     expect(find.text('Kabir'), findsOneWidget);
     expect(find.text('Rohan'), findsNothing);
+  });
+
+  testWidgets('a name is kept to what the server takes', (tester) async {
+    // One letter to a person, and 11 characters to the server.
+    const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}';
+    useStorage();
+    await startApp(tester);
+
+    await submit(tester, 'Ka\tbir${family * 14}');
+
+    expect(await readPlayerName(), 'Kabir${family * 8}');
   });
 
   testWidgets('storage that fails keeps the app open and says so', (

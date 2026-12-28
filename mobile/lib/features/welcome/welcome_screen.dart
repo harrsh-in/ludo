@@ -32,11 +32,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Future<void> _askPlayGames() async {
     final name = await askPlayGamesName();
     if (name == null || !mounted) return;
-    // As long as a name can be.
-    setState(
-      () =>
-          _playGamesName = name.characters.take(playerNameMaxLength).toString(),
-    );
+    setState(() => _playGamesName = fitName(name));
   }
 
   Future<void> _save(String name) async {
