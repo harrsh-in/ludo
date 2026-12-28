@@ -279,7 +279,7 @@ void main() {
     await wait(tester, 50);
     await wait(tester, 310);
     await wait(tester, 100);
-    expect(find.text('Bot is rolling...'), findsOneWidget);
+    expect(find.text('Green is rolling...'), findsOneWidget);
     expect(arrows(), findsNothing);
     final before = shown(tester);
     await tester.tap(panel(green));

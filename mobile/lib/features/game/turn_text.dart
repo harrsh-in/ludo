@@ -6,6 +6,7 @@ import 'package:ludo/features/game/turn_phase.dart';
 // The words of a turn (docs/LUDO_UI_SPEC.md, screen 3).
 const _noMoves = 'No move';
 const _threeSixes = 'Three 6s! Turn lost';
+String _isRolling(String name) => '$name is rolling...';
 
 // The line beside the die.
 String promptOf(Turn turn) {
@@ -13,7 +14,7 @@ String promptOf(Turn turn) {
   final active = match.activeSeat;
   return switch (phase) {
     TurnPhase.waitingForRoll ||
-    TurnPhase.rolling when active.isBot => '${active.name} rolling...',
+    TurnPhase.rolling when active.isBot => _isRolling(active.name),
     TurnPhase.waitingForRoll => '${active.name} • Tap to roll',
     TurnPhase.rolling => 'Rolling...',
     TurnPhase.checkingMoves when outcome == RollOutcome.noMoves => _noMoves,
@@ -50,7 +51,7 @@ String promptOf(Turn turn) {
   };
   if (event != null) return (text: event, isQuiet: false);
   return now.phase == TurnPhase.waitingForRoll && now.match.activeSeat.isBot
-      ? (text: 'Bot is rolling...', isQuiet: true)
+      ? (text: _isRolling(now.match.activeSeat.name), isQuiet: true)
       : null;
 }
 

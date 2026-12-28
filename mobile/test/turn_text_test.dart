@@ -15,9 +15,9 @@ void main() {
   test('the line beside the die tells every step', () {
     for (final (step, prompt) in [
       (turn(TurnPhase.waitingForRoll), 'Red • Tap to roll'),
-      (turn(TurnPhase.waitingForRoll, isBot: true), 'Red rolling...'),
+      (turn(TurnPhase.waitingForRoll, isBot: true), 'Red is rolling...'),
       (turn(TurnPhase.rolling), 'Rolling...'),
-      (turn(TurnPhase.rolling, isBot: true), 'Red rolling...'),
+      (turn(TurnPhase.rolling, isBot: true), 'Red is rolling...'),
       (turn(TurnPhase.checkingMoves, outcome: RollOutcome.noMoves), 'No move'),
       (
         turn(TurnPhase.checkingMoves, outcome: RollOutcome.threeSixes),
@@ -78,7 +78,7 @@ void main() {
       moving,
       Turn(matchOf(bots: {green}, turn: green), TurnPhase.waitingForRoll),
     );
-    expect(note, (text: 'Bot is rolling...', isQuiet: true));
+    expect(note, (text: 'Green is rolling...', isQuiet: true));
   });
 
   test('a token is placed in words', () {

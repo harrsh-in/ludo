@@ -127,7 +127,7 @@ Designed strictly for portrait phones so **every element is visible at once with
   - `"Roll again!"`
   - `"Cut!"`
   - `"Three 6s! Turn lost"`
-  - `"Bot is rolling..."` (subtle)
+  - `"<bot name> is rolling..."`, for example `"Alice is rolling..."` (subtle)
 
 #### 3D Die Box
 - Only the box of the player to play holds the **3D animated cube** (`~40dp`), tinted and framed in that color. The other boxes are empty.
