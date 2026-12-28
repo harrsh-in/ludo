@@ -40,7 +40,7 @@ class AppColors extends ThemeExtension<AppColors> {
 
   // The screen.
   final Color background;
-  // What lies on the screen: bottom bar, cards, sheets, dialogs.
+  // What lies on the screen: cards, sheets, dialogs.
   final Color surface;
   // Dividers and quiet fills: a small step away from what is under it.
   final Color subtle;

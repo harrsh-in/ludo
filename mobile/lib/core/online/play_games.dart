@@ -36,13 +36,13 @@ Future<String?> _readCode() async {
 Future<String?> _askName() async {
   Future<PlayerData?> player() => GameAuth.player.first.timeout(apiTimeLimit);
   try {
-    var signedIn = await player();
-    if (signedIn == null) {
+    var profile = await player();
+    if (profile == null) {
       // No time limit, as Google's screen waits for the player.
       await GameAuth.signIn();
-      signedIn = await player();
+      profile = await player();
     }
-    return signedIn?.displayName;
+    return profile?.displayName;
   } catch (_) {
     // Also when the player closes Google's screen.
     return null;

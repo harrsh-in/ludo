@@ -76,7 +76,6 @@ ThemeData appTheme(Brightness brightness) {
       border: InputBorder.none,
       isCollapsed: true,
       hintStyle: TextStyle(color: colors.muted),
-      counterStyle: tinyStyle.copyWith(color: colors.text),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
