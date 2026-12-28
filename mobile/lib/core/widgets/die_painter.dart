@@ -12,10 +12,10 @@ const _perspective = 0.001;
 final _light = Vector3(-0.35, -0.45, -0.82)..normalize();
 // How round the edges are, in halves of a face.
 const _round = 0.44;
-// The thin dark line around the die.
-const _outline = 0.75;
+// The thin line around the die, which shows it on a white board.
+const _outline = 0.5;
 
-// The die at one moment of a throw: a cube with round edges, lit from the top left, that grows as it rises. It is seen straight from above, so at rest only its top face shows, over a shadow that fades as it rises. An [angled] one is seen corner first and casts no shadow.
+// The die at one moment of a throw: an ivory cube with round edges and sunk pips, lit from the top left, that grows as it rises. It is seen straight from above, so at rest only its top face shows. An [angled] one is seen corner first. Its soft shadow falls to the right, and fades as the die rises.
 class DiePainter extends CustomPainter {
   const DiePainter({
     required this.die,
@@ -27,36 +27,18 @@ class DiePainter extends CustomPainter {
   final Animation<double> progress;
   final bool angled;
 
-  // Only the script of the store images turns it off (user choice).
-  static bool castsShadow = true;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final edge = size.shortestSide;
-    final half = edge / 2;
+    final half = size.shortestSide / 2;
     final (turn: thrown, :lift) = die.at(progress.value);
-    final turn = angled ? cornerView().multiplied(thrown) : thrown;
-    final spread = 1 + lift / 2;
+    final view = angled ? cornerView() : Matrix4.identity();
+    final turn = view.multiplied(thrown);
     canvas.translate(size.width / 2, size.height / 2);
-    if (castsShadow && !angled) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(lift * half * 0.25, half * (0.75 + lift * 0.3)),
-          width: edge * 0.95 * spread,
-          height: edge * 0.55 * spread,
-        ),
-        Paint()
-          ..color = boardBorder.withValues(alpha: 0.4 / spread)
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            half * (0.12 + lift * 0.2),
-          ),
-      );
-    }
+    _drawShadow(canvas, view, half, lift);
     canvas.scale(1 + lift / 6);
 
     // The faces turned to the viewer, never more than three.
-    final faces = <(int, Matrix4, double, double)>[];
+    final faces = <(int, Matrix4, Matrix4, double, double)>[];
     for (var value = 1; value <= dieSides; value++) {
       final solid = turn.multiplied(faceOf(value));
       final normal = solid.rotated3(Vector3(0, 0, -1));
@@ -67,14 +49,14 @@ class DiePainter extends CustomPainter {
         ..multiply(solid)
         ..translateByDouble(0, 0, -half, 1);
       final light = normal.dot(_light).clamp(0, 1).toDouble();
-      faces.add((value, placed, light, min(1, -normal.z)));
+      faces.add((value, solid, placed, light, min(1, -normal.z)));
     }
 
     // The body first: the faces of a smaller cube inside, drawn with a wide round line. This rounds the edges and leaves no hole where three faces meet.
     final round = half * _round;
     final inner = half - round;
     final bodies = [
-      for (final (_, placed, _, _) in faces)
+      for (final (_, _, placed, _, _) in faces)
         Path()..addPolygon([
           for (final corner in [
             Offset(-inner, -inner),
@@ -86,14 +68,22 @@ class DiePainter extends CustomPainter {
         ], true),
     ];
     final line = Paint()
-      ..color = boardBorder
+      ..color = dieShade
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2 * (round + _outline)
       ..strokeJoin = StrokeJoin.round;
     for (final body in bodies) {
       canvas.drawPath(body, line);
     }
-    final side = Paint()..color = _shade(boardSurface, 0.4);
+    // What is drawn on the body in this layer stays inside its outline.
+    final whole = Rect.fromCircle(center: Offset.zero, radius: half * 2);
+    canvas.saveLayer(whole, Paint());
+    final side = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment(_light.x, _light.y),
+        end: Alignment(-_light.x, -_light.y),
+        colors: [_shade(1), _shade(0.5)],
+      ).createShader(whole);
     for (final body in bodies) {
       canvas
         ..drawPath(body, side..style = PaintingStyle.fill)
@@ -106,7 +96,7 @@ class DiePainter extends CustomPainter {
         );
     }
 
-    for (final (value, placed, light, facing) in faces) {
+    for (final (value, solid, placed, light, facing) in faces) {
       // A face pulls in as it turns away, or it would stick out past the round edge.
       final reach = (1 - sqrt(1 - facing * facing)) / facing;
       final flatHalf = inner + round * reach;
@@ -120,13 +110,48 @@ class DiePainter extends CustomPainter {
       canvas
         ..drawPath(
           flat.transform(placed.storage),
-          Paint()..color = _shade(boardSurface, light),
+          // The soft rim melts the face into the round edge.
+          Paint()
+            ..blendMode = BlendMode.srcATop
+            ..color = _shade(light)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, round * 0.25),
         )
         ..save()
         ..transform(placed.storage);
       // The pips pull in with their face, or the outer ones are cut off.
-      _drawPips(canvas, value, flatHalf);
+      _drawPips(canvas, value, flatHalf, solid);
       canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  // The print of the die on the floor below it: a dark one close to it, and a wide faint one that falls to the right.
+  void _drawShadow(Canvas canvas, Matrix4 view, double half, double lift) {
+    final floor = Matrix4.identity()
+      ..setEntry(3, 2, _perspective)
+      ..multiply(view)
+      ..translateByDouble(0, 0, half, 1);
+    final print =
+        (Path()..addRRect(
+              RRect.fromRectAndRadius(
+                Rect.fromCircle(center: Offset.zero, radius: half * 0.95),
+                Radius.circular(half * _round),
+              ),
+            ))
+            .transform(floor.storage);
+    for (final (reach, blur, strength) in const [
+      (0.08, 0.08, 0.35),
+      (0.5, 0.2, 0.25),
+    ]) {
+      canvas.drawPath(
+        print.shift(const Offset(1, 0.3) * half * (reach + lift * 0.3)),
+        Paint()
+          ..color = boardBorder.withValues(alpha: strength / (1 + lift))
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            half * (blur + lift * 0.2),
+          ),
+      );
     }
   }
 
@@ -137,10 +162,11 @@ class DiePainter extends CustomPainter {
     return Offset(point.x, point.y);
   }
 
-  Color _shade(Color color, double light) =>
-      Color.lerp(color, boardBorder, 0.3 * (1 - light)) ?? color;
+  Color _shade(double light) =>
+      Color.lerp(dieFace, dieShade, 0.6 * (1 - light)) ?? dieFace;
 
-  void _drawPips(Canvas canvas, int value, double half) {
+  // The pips are hollows: the side away from the light catches it. [solid] is how the face is turned.
+  void _drawPips(Canvas canvas, int value, double half, Matrix4 solid) {
     // In halves of a face.
     final pips = [
       if (value.isOdd) Offset.zero,
@@ -148,11 +174,27 @@ class DiePainter extends CustomPainter {
       if (value > 3) ...const [Offset(1, -1), Offset(-1, 1)],
       if (value == 6) ...const [Offset(-1, 0), Offset(1, 0)],
     ];
-    final ink = Paint()..color = dicePip;
+    final light = solid.transposed().rotated3(_light);
+    final away = Offset(-light.x, -light.y);
     // The 1 has one big pip, like the dice of India.
-    final radius = half * (value == 1 ? 0.24 : 0.16);
+    final radius = half * (value == 1 ? 0.28 : 0.21);
     for (final pip in pips) {
-      canvas.drawCircle(pip * half * 0.5, radius, ink);
+      final center = pip * half * 0.54;
+      canvas
+        ..drawCircle(
+          center + away * radius * 0.2,
+          radius,
+          Paint()..color = boardSurface,
+        )
+        ..drawCircle(
+          center,
+          radius,
+          Paint()
+            ..shader = RadialGradient(
+              center: Alignment(away.dx, away.dy),
+              colors: [Color.lerp(dicePip, dieShade, 0.6) ?? dicePip, dicePip],
+            ).createShader(Rect.fromCircle(center: center, radius: radius)),
+        );
     }
   }
 

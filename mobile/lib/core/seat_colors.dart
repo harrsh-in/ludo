@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 const boardSurface = Color(0xFFFFFFFF);
 const boardBorder = Color(0xFF2B2B2B);
 const starGrey = Color(0xFFD1D5DB);
-const dicePip = Color(0xFF1F2937);
+const dieFace = Color(0xFFF8F3EA);
+const dieShade = Color(0xFF8C7B68);
+const dicePip = Color(0xFF1E1A1B);
 
 extension SeatPaint on SeatColor {
   Color get paint => switch (this) {

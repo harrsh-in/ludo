@@ -64,7 +64,7 @@ Next: the release on Google Play ([release.md](release.md)).
 - Settings, opened from Home, holds the name, the theme (Phone, Light or Dark, Phone at first), sound, vibration and the privacy policy (user choice).
 - The banner slot keeps the text "Ad Space" in the released app (user choice).
 - Colors around the board: the light and dark palette of `nudge` (user choice).
-- Rich game look on all screens and pop-ups: the Baloo 2 font and a framed board, with flat buttons, cards and pins: no glass shine or heavy shadows (user choice).
+- Rich game look on all screens and pop-ups: the Baloo 2 font and a framed board, with flat buttons, cards and pins: no glass shine or heavy shadows, only a soft one under the die (user choice).
 - The Game screen follows the layout of Ludo King: a full width framed board, a small die in the corner of the player to play, pin tokens. All drawn by us, with no artwork of another game (user choice).
 - The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - Text in the game uses simple words, for players of all ages (user choice).

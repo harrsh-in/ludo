@@ -12,7 +12,6 @@ import 'package:ludo/core/app_theme.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
-import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
@@ -228,8 +227,6 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
-  // No die in any picture casts a shadow, in the art or on the captured screens.
-  DiePainter.castsShadow = false;
 
   testWidgets('app icon', (tester) async {
     await tester.runAsync(() async {

@@ -3,12 +3,12 @@
 The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user hold where the spec says nothing.
 
 - Turn words over the board show one at a time, with a gap between turns so they can be read. The gap stays short, as "No move" is very frequent at the start (user choice). Words and times: the two specs.
-- The look is a rich game look, for all screens: Baloo 2 font, framed board (user choice). Keep it flat: no edge under buttons, no shading on pins or tokens, no glass-like shine, no heavy shadows. Only the board has a little depth.
+- The look is a rich game look, for all screens: Baloo 2 font, framed board (user choice). Keep it flat: no edge under buttons, no shading on pins or tokens, no glass-like shine, no heavy shadows. Only the board has a little depth, and the die a soft shadow.
 - Pop-ups (dialogs, bottom sheets) have our own design in the same look (user choice).
-- App icon: a 3D die showing six on a 3D board with the four seat color yards, on deep blue (user choice). The icon and the Play Store art have 3D dice, and the board has light and depth. The die on the board mark (Home and Name screen) is seen from an angle like the icon's (user choice), the one 3D die besides the rolling die. An angled die has shaded sides, as all white looked flat, and casts no shadow below it (user choice).
+- App icon: a 3D die showing six on a 3D board with the four seat color yards, on deep blue (user choice). The icon and the Play Store art have 3D dice, and the board has light and depth. The die on the board mark (Home and Name screen) is seen from an angle like the icon's (user choice), the one 3D die besides the rolling die. An angled die has shaded sides, as all white looked flat.
 - Colors stay the light and dark `nudge` palette with the blue accent, not one wine palette for both modes (user choice).
 - On the Game screen the die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
-- The die should look like a real one: no thick grey rim, and a plain white face with no grey lower part (user choice).
+- Every die, in the app, the icon and the store art, looks like a real ivory one: smooth round edges, sunk near black pips, no thick rim, no cold grey. Its soft shadow falls to the right (user choice).
 - A roll tumbles on all 3 axes, shows all 6 faces and never turns back on any axis: always forward, leaning left or right. The whole path is fixed from the number before the roll starts. A roll takes 0.7 to 0.9 s and must not ease to a stop or pause at the end, as both felt slow (user choice).
 - The Game screen follows the layout of Ludo King: full width board, small die in the corner of the player to play, pin tokens, names on the yards. Drawn by us, never its artwork (user choice).
 - "Turn:" on the Game screen badge and on the saved game card names the player, not the color; the seat color shows in the pin and badge (user choice).

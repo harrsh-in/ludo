@@ -7,7 +7,7 @@ This document defines the complete visual design, screen flow, responsive layout
 ## 1. Design Principles
 
 1. **Classic Indian Cardboard Board First:** The 15×15 board looks like the nostalgic white Ludo board every Indian grew up with—crisp white track squares, bold primary Red/Green/Yellow/Blue yards, thin dark borders, and classic star icons on safe cells. No neon, no clutter, no heavy gradients.
-2. **Flat and calm:** Buttons, cards and pins are flat. Only the board has a little depth: a thin solid lip below its frame and light shading on it. No glass shine, no blurred grey shadows, no confetti, no moving background. Headers stay quiet, so the board and the die are the focal points.
+2. **Flat and calm:** Buttons, cards and pins are flat. Only the board has a little depth: a thin solid lip below its frame and light shading on it. No glass shine, no blurred grey shadows except the die's, no confetti, no moving background. Headers stay quiet, so the board and the die are the focal points.
 3. **The layout of the popular Ludo games:** The board, in its raised frame, is as wide as the phone. A small **3D die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
 4. **Always-On Bottom Banner Ad Safety:** Reserve a dedicated, isolated banner slot pinned to the very bottom edge of the screen with clean spacing (`>= 12dp`) separating it from the dice tap zone to prevent accidental taps.
 5. **Simple words:** people of all ages play. Use short, everyday words.
@@ -31,8 +31,9 @@ All text is in **Baloo 2** (OFL), bundled in the app: bold (700) for titles, nam
 | `seatGreen` | `#428A24` | Green yard, start tile, home column, tokens, active border |
 | `seatYellow` | `#F8DF4B` | Yellow yard, start tile, home column, tokens, active border |
 | `seatBlue` | `#4A97E8` | Blue yard, start tile, home column, tokens, active border |
-| `diceFace` | `#FFFFFF` | Plain white 3D die face with very round corners and a thin dark edge (`boardBorder`) |
-| `dicePip` | `#1F2937` | High-contrast dark pips on every face, one bigger pip for face `1` |
+| `dieFace` | `#F8F3EA` | Ivory 3D die with very round, smooth edges, no hard line between two faces |
+| `dieShade` | `#8C7B68` | Warm shade on the sides away from the light, and a thin edge around the die |
+| `dicePip` | `#1E1A1B` | Near black, sunk pips on every face, lighter on the side away from the light, one bigger pip for face `1` |
 | `adSlotBg` | `#ECEEF2` | Neutral placeholder strip for future always-on banner ad |
 
 *Note on Yellow readability:* When rendering text on Yellow surfaces (or highlighting Yellow's active chip), use dark text (`#1A1D21`) rather than white text so contrast stays crisp.
@@ -64,7 +65,7 @@ Home Screen
 Dialogs and bottom sheets are our own cards. A sheet has a grip and a centered title. A dialog has a centered title and message over two full width buttons, the action on top and **Cancel** below.
 
 ### The board mark
-The board lying back in its frame, with the die standing on it. The die is seen from an angle, corner first, as on the app icon: three faces in sight and no shadow. It grows with the height of the phone.
+The board lying back in its frame, with the die standing on it. The die is seen from an angle, corner first, as on the app icon: three faces in sight. Its shadow is the one of section 5. It grows with the height of the phone.
 
 ### Screen 0: Name Screen (first start only)
 The player's name is the profile on this phone. It is saved on the phone and used in every later session.
@@ -186,7 +187,7 @@ A **real 6-sided 3D cube** with round edges, drawn in pure Flutter with perspect
 4. **All 3 axes, never back:** A spin of `2` turns about one tilted axis, with the way to the new face blended in. It always rolls **forward** (up the screen) with the same twist, and leans left or right. No axis ever turns back during the roll.
 5. **All 6 faces** are seen during the throw, and `targetValue` never comes on top just before the end, leaves and comes back.
 6. **Motion:** A toss and a small bounce. It slows only a little and lands flat still moving, with no slow crawl and no pause at the end. `0.7` to `0.9` seconds, random (`SecureGameRng`).
-7. **Height:** A higher die looks bigger, with a wider and softer shadow. No corner ever goes into the floor of its box.
+7. **Shadow and height:** A soft shadow, dark close to the die and faint further out, falls to the right. A higher die looks bigger, with a softer and fainter shadow further away. No corner ever goes into the floor of its box.
 
 ### Exact Final Resting Orientations
 

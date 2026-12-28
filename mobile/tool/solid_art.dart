@@ -10,7 +10,7 @@ import 'package:vector_math/vector_math_64.dart' show Vector3;
 // The die is painted this big and then scaled, as the perspective of DiePainter depends on the size.
 const _dieSize = 240.0;
 
-// A die of side [edge] around [center] with [value] on top, turned in the picture by [roll]. It casts no shadow (user choice).
+// A die of side [edge] around [center] with [value] on top, turned in the picture by [roll].
 void paintSolidDie(
   Canvas canvas, {
   required Offset center,
@@ -18,15 +18,16 @@ void paintSolidDie(
   required int value,
   double roll = 0,
 }) {
-  final turn = cornerView(roll)..multiply(DieThrow.still(value).at(0).turn);
   canvas
     ..save()
     ..translate(center.dx, center.dy)
+    ..rotate(roll)
     ..scale(edge / _dieSize)
     ..translate(-_dieSize / 2, -_dieSize / 2);
   DiePainter(
-    die: DieThrow.posed(turn),
+    die: DieThrow.still(value),
     progress: const AlwaysStoppedAnimation(1),
+    angled: true,
   ).paint(canvas, const Size.square(_dieSize));
   canvas.restore();
 }

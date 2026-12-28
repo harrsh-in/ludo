@@ -28,10 +28,8 @@ Matrix4 faceOf(int value) {
   return Matrix4.rotationY(-y)..rotateX(-x);
 }
 
-// A view from above and corner first, so both sides of the die get the same room for their pips. [roll] turns it in the picture.
-Matrix4 cornerView([double roll = 0]) => Matrix4.rotationZ(roll)
-  ..rotateX(-0.8)
-  ..rotateZ(pi / 4);
+// A view from above and corner first, so both sides of the die get the same room for their pips.
+Matrix4 cornerView() => Matrix4.rotationX(-0.8)..rotateZ(pi / 4);
 
 final List<int> _values = List.unmodifiable(
   Iterable.generate(dieSides, (index) => index + 1),
@@ -64,11 +62,10 @@ class DieThrow {
   );
 
   // A die that only rests on [value].
-  factory DieThrow.still(int value) => DieThrow.posed(_resting(value));
-
-  // A die that rests at any [turn].
-  factory DieThrow.posed(Matrix4 turn) =>
-      DieThrow._(turn, turn, Vector3(1, 0, 0), 0, Vector3(1, 0, 0), 0);
+  factory DieThrow.still(int value) {
+    final turn = _resting(value);
+    return DieThrow._(turn, turn, Vector3(1, 0, 0), 0, Vector3(1, 0, 0), 0);
+  }
 
   // A throw from the face [from] to the face [to], which is decided already. It always rolls forward and twists the same way. Whether it leans left or right, and how far, is drawn again until all six faces are seen on the way.
   factory DieThrow(int from, int to) {

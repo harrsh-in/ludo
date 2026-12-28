@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// Light and shade of the board. The light comes from above. Kept soft: no glass shine and no blurred shadows (user choice).
+// Light and shade of the board. The light comes from above. Kept soft: no glass shine and no blurred shadows, except the die's (user choice).
 extension Shade on Color {
   Color lit(double amount) =>
       Color.alphaBlend(Colors.white.withValues(alpha: amount), this);
