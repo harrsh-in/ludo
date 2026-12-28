@@ -3,6 +3,7 @@ import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/widgets/rank_badge.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/features/game/swinging.dart';
+import 'package:ludo/features/game/yard_blink_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A dark edge, so a white name reads on every yard.
@@ -30,15 +31,8 @@ class YardMarks extends StatelessWidget {
       Positioned.fromRect(
         rect: _scaled(yardRect(match.activeSeat.color)),
         child: Swinging(
-          // The frame around the white square of the yard, which is one square wide.
-          builder: (context, value) => DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: boardBorder.withValues(alpha: 0.15 + 0.35 * value),
-                width: square,
-              ),
-            ),
-          ),
+          builder: (context, value) =>
+              CustomPaint(painter: YardBlinkPainter(0.15 + 0.35 * value)),
         ),
       ),
       for (final seat in match.seats) ...[

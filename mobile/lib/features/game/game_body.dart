@@ -1,4 +1,5 @@
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/widgets/board_frame.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/game_board.dart';
 import 'package:ludo/features/game/player_panel.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 const _above = [SeatColor.red, SeatColor.green];
 const _below = [SeatColor.blue, SeatColor.yellow];
 
-// Everything under the top bar, all of it in sight at once, with the board as wide as the phone (docs/LUDO_UI_SPEC.md, screen 3 and section 7).
+// Everything under the top bar, all of it in sight at once, with the framed board as wide as the phone (docs/LUDO_UI_SPEC.md, screen 3 and section 7).
 class GameBody extends StatelessWidget {
   const GameBody(this.turn, {super.key});
 
@@ -50,7 +51,7 @@ class GameBody extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        GameBoard(turn),
+                        BoardFrame(child: GameBoard(turn)),
                         const Center(child: StatusPill()),
                       ],
                     ),

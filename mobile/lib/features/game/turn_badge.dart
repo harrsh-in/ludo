@@ -17,11 +17,7 @@ class TurnBadge extends StatelessWidget {
     final colors = context.colors;
     return Container(
       padding: const EdgeInsets.fromLTRB(space6, space4, space12, space4),
-      decoration: BoxDecoration(
-        color: color.tintOn(colors.surface),
-        borderRadius: corners,
-        border: Border.all(color: color.paint, width: activeOutlineWidth),
-      ),
+      decoration: color.litBoxOn(colors.surface),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: space8,
@@ -30,7 +26,7 @@ class TurnBadge extends StatelessWidget {
           Flexible(
             child: Text(
               'Turn: ${color.label}',
-              style: labelStyle.copyWith(color: colors.text),
+              style: headingStyle.copyWith(color: colors.text),
               overflow: TextOverflow.ellipsis,
             ),
           ),

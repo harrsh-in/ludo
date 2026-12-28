@@ -1,3 +1,4 @@
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,4 +19,11 @@ extension SeatPaint on SeatColor {
   // The soft background of what belongs to this seat's turn.
   Color tintOn(Color surface) =>
       Color.alphaBlend(paint.withValues(alpha: 0.14), surface);
+
+  // A box on [surface], lit in the color of this seat for its turn.
+  BoxDecoration litBoxOn(Color surface) => BoxDecoration(
+    color: tintOn(surface),
+    borderRadius: corners,
+    border: Border.all(color: paint, width: activeOutlineWidth),
+  );
 }

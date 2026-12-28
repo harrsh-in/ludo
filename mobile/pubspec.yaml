@@ -23,3 +23,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The license of the font ships with the app.
+  assets:
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Baloo 2
+      fonts:
+        - asset: assets/fonts/Baloo2.ttf

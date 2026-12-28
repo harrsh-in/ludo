@@ -3,12 +3,15 @@ import 'dart:math';
 import 'package:ludo/core/board_places.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/seat_colors.dart';
+import 'package:ludo/core/shade.dart';
 import 'package:ludo/engine/board.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _star = StarBorder(innerRadiusRatio: 0.45);
 const _middle = boardSquares / 2;
+// How much each side of the low pyramid in the center is lit and shaded, from the left one clockwise.
+const _sides = [(0.05, 0.0), (0.12, 0.0), (0.0, 0.04), (0.0, 0.09)];
 
 // The 15 x 15 board. Only the red quarter is described: each later seat is the same, turned a quarter clockwise. [detailed] adds what only the big board has room for.
 class BoardPainter extends CustomPainter {
@@ -27,9 +30,14 @@ class BoardPainter extends CustomPainter {
       ..drawRect(Offset.zero & size, Paint()..color = boardSurface)
       ..scale(cell);
     for (final seatColor in SeatColor.values) {
-      final fill = Paint()..color = seatColor.paint;
+      final color = seatColor.paint;
+      final fill = Paint()..color = color;
+      final turn = seatColor.index * pi / 2;
+      // Down the screen, seen from the turned quarter, as the light comes from above.
+      final down = Offset.fromDirection(pi / 2 - turn);
+      final (lit, shade) = _sides[seatColor.index];
       const yard = Rect.fromLTWH(0, 0, 6, 6);
-      const inner = Rect.fromLTWH(1, 1, 4, 4);
+      final inner = yardTile(yard);
       final triangle = Path()
         ..moveTo(6, 6)
         ..lineTo(_middle, _middle)
@@ -38,16 +46,21 @@ class BoardPainter extends CustomPainter {
       canvas
         ..save()
         ..translate(_middle, _middle)
-        ..rotate(seatColor.index * pi / 2)
+        ..rotate(turn)
         ..translate(-_middle, -_middle)
-        // Yard, start cell, home column and the triangle of the center.
+        // The yard, with its white square lying on it like a thin tile.
         ..drawRect(yard, fill)
-        ..drawRect(inner, Paint()..color = boardSurface)
+        ..drawRRect(inner.shift(down * 0.08), Paint()..color = color.lip)
+        ..drawRRect(inner, Paint()..color = boardSurface)
+        // Start cell, home column and the triangle of the center.
         ..drawRect(const Rect.fromLTWH(1, 6, 1, 1), fill)
         ..drawRect(const Rect.fromLTWH(1, 7, 5, 1), fill)
-        ..drawPath(triangle, fill);
+        ..drawPath(triangle, Paint()..color = color.lit(lit).shaded(shade));
       for (final well in yardWells) {
-        canvas.drawCircle(well, 0.47, fill);
+        // A sunk well: the dark of the hole shows along its upper edge.
+        canvas
+          ..drawCircle(well, 0.47, Paint()..color = color.lip)
+          ..drawCircle(well + down * 0.03, 0.44, fill);
         if (detailed) canvas.drawCircle(well, 0.47, line);
       }
       for (var column = 0.0; column < 6; column++) {
@@ -63,23 +76,22 @@ class BoardPainter extends CustomPainter {
           ..moveTo(0.55, 7.25)
           ..lineTo(0.8, 7.5)
           ..lineTo(0.55, 7.75);
+        final star = _star.getOuterPath(
+          Rect.fromCircle(center: sharedPlace(starSteps), radius: 0.45),
+        );
         canvas
           ..drawRect(yard, line)
-          ..drawRect(inner, line)
+          ..drawRRect(inner, line)
           ..drawPath(triangle, line)
           ..drawPath(
             arrow,
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 0.11
-              ..color = seatColor.paint,
+              ..color = color,
           )
-          ..drawPath(
-            _star.getOuterPath(
-              Rect.fromCircle(center: sharedPlace(starSteps), radius: 0.45),
-            ),
-            line,
-          );
+          ..drawPath(star, Paint()..color = diceBevel)
+          ..drawPath(star, line);
       }
       canvas.restore();
     }

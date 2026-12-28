@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/board_places.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/widgets/banner_ad_slot.dart';
 import 'package:ludo/core/widgets/rank_badge.dart';
@@ -105,7 +106,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('all of it fits every phone, with a full width board', (
+  testWidgets('all of it fits every phone, with a full width framed board', (
     tester,
   ) async {
     final full = LudoMatch(
@@ -139,7 +140,9 @@ void main() {
       final board = tester.getRect(find.byType(GameBoard));
       expect(board.width, closeTo(board.height, 0.001));
       // Only a very short phone gets a board narrower than itself.
-      if (screen.height > 480) expect(board.width, screen.width);
+      if (screen.height > 480) {
+        expect(board.width, screen.width - 2 * boardFrameWidth);
+      }
       final corner = tester.getRect(panel(blue));
       expect(board.bottom, lessThanOrEqualTo(corner.top));
       expect(

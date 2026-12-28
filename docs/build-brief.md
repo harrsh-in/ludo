@@ -60,7 +60,8 @@ Done: setup, the name on first start, Home and New Game.
 - Layout of `mobile/lib/`: `engine/` for the pure Dart rules, `core/` for what screens share, `features/<screen>/` for each screen, with the state of the match in `features/game/`.
 - The first start asks for the player's name. It is saved on the phone and can be changed from Home (user choice).
 - Colors around the board: the light and dark palette of `nudge` (user choice).
-- The Game screen follows the layout of Ludo King: a full width board, a small die in the corner of the player to play, pin tokens. All drawn by us, with no artwork of another game (user choice).
+- Rich game look on all screens and pop-ups: the Baloo 2 font and a framed board, with flat buttons, cards and pins: no glass shine or heavy shadows (user choice).
+- The Game screen follows the layout of Ludo King: a full width framed board, a small die in the corner of the player to play, pin tokens. All drawn by us, with no artwork of another game (user choice).
 - The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - Text in the game uses simple words, for players of all ages (user choice).
 - The Sound / Haptics button switches vibration now. Sound joins the same switch when there are sound files (user choice).
@@ -73,4 +74,5 @@ Done: setup, the name on first start, Home and New Game.
 
 ## Open points
 
+- Settings screen, later: light/dark theme, sound, vibration and the player's name (user choice). Until then the theme follows the phone.
 - Sound: the rules have a sound hook, but there are no sound files. Ask the user before adding sound.

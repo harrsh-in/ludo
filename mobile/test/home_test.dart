@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/engine/seat_color.dart';
+import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,17 @@ void main() {
   testWidgets('fits a phone with no scrolling', (tester) async {
     await startApp(tester);
     expectNoScroll(tester);
+  });
+
+  testWidgets('the die is thrown once, as Home opens', (tester) async {
+    await startApp(tester, isStill: false);
+    DieView die() => tester.widget(find.byType(DieView));
+    final (value, rollTime) = (die().value, die().rollTime);
+    expect(rollTime, isNotNull);
+
+    await tap(tester, find.text('Play Now'));
+    await tap(tester, find.byTooltip('Back'));
+    expect((die().value, die().rollTime), (value, rollTime));
   });
 
   testWidgets('a saved match shows who plays and whose turn it is', (

@@ -41,6 +41,10 @@ Rect yardRect(SeatColor color) => Rect.fromCenter(
   height: 6,
 );
 
+// The white square lying on a yard, one board square in from its edges.
+RRect yardTile(Rect yard) =>
+    RRect.fromRectAndRadius(yard.deflate(1), const Radius.circular(0.6));
+
 // The middle of a shared square.
 Offset sharedPlace(int cell) =>
     _turned(_quarter[cell % cellsPerColor], cell ~/ cellsPerColor);

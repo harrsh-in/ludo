@@ -26,9 +26,15 @@ const smallIconSize = 18.0;
 const mediumIconSize = 20.0;
 const largeIconSize = 24.0;
 
-const boardMarkSize = 96.0;
+// The smallest and the biggest board mark. In between it grows with the height of the phone.
+const boardMarkSizes = (96.0, 176.0);
+// The raised edge around a board.
+const boardFrameWidth = space8;
 const seatTokenSize = 32.0;
 const appBarHeight = 52.0;
+const buttonHeight = 56.0;
+// How far the solid side of a board shows below its face.
+const lipHeight = 2.0;
 // A standard banner ad with its margin (docs/LUDO_UI_SPEC.md section 6).
 const bannerHeight = 56.0;
 

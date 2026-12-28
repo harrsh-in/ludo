@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_route.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/board_mark.dart';
 import 'package:ludo/core/widgets/name_form.dart';
+import 'package:ludo/features/game/die_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The first start: asks for the name of the profile.
@@ -30,7 +32,7 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) => AppScreen(
     children: [
-      const BoardMark(),
+      const BoardMark(die: DieView(value: 5, rollTime: null, size: dieSize)),
       const Text(
         'What is your name?',
         style: titleStyle,

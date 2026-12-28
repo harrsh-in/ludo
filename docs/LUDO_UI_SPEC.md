@@ -7,8 +7,8 @@ This document defines the complete visual design, screen flow, responsive layout
 ## 1. Design Principles
 
 1. **Classic Indian Cardboard Board First:** The 15×15 board looks like the nostalgic white Ludo board every Indian grew up with—crisp white track squares, bold primary Red/Green/Yellow/Blue yards, thin dark borders, and classic star icons on safe cells. No neon, no clutter, no heavy gradients.
-2. **Minimal Surrounding Chrome:** Keep headers, chips, and buttons calm, flat, and lightweight so the board and the shared dice are the undisputed focal points.
-3. **The layout of the popular Ludo games:** The board is as wide as the phone. A small **3D die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
+2. **Flat and calm:** Buttons, cards and pins are flat. Only the board has a little depth: a thin solid lip below its frame and light shading on it. No glass shine, no blurred grey shadows, no confetti, no moving background. Headers stay quiet, so the board and the die are the focal points.
+3. **The layout of the popular Ludo games:** The board, in its raised frame, is as wide as the phone. A small **3D die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
 4. **Always-On Bottom Banner Ad Safety:** Reserve a dedicated, isolated banner slot pinned to the very bottom edge of the screen with clean spacing (`>= 12dp`) separating it from the dice tap zone to prevent accidental taps.
 5. **Simple words:** people of all ages play. Use short, everyday words.
 
@@ -17,6 +17,8 @@ This document defines the complete visual design, screen flow, responsive layout
 ## 2. Visual System & Color Tokens
 
 The screens around the board (backgrounds, cards, text, outlines, accent) use the light and dark palette of `mobile/lib/core/app_colors.dart`, the same as the user's app `nudge`. It replaces `appBackground`, `textPrimary` and `textSecondary` below, and the banner colors of section 6. The board, the tokens and the seat colors look the same in both themes.
+
+All text is in **Baloo 2** (OFL), bundled in the app: bold (700) for titles, names and buttons, medium (500) for the rest.
 
 | Token | Value | Usage |
 |---|---|---|
@@ -57,9 +59,15 @@ Home Screen
 
 ## 4. Screen-by-Screen Specification
 
+### Pop-ups
+Dialogs and bottom sheets are our own cards. A sheet has a grip and a centered title. A dialog has a centered title and message over two full width buttons, the action on top and **Cancel** below.
+
+### The board mark
+The board lying back in its frame, with the die standing on it. It grows with the height of the phone.
+
 ### Screen 0: Name Screen (first start only)
 The player's name is the profile on this phone. It is saved on the phone and used in every later session.
-- Small classic icon, the question `"What is your name?"`, one name field (max `14` characters, blank cannot be saved) and a **Save name** button.
+- The board mark, the question `"What is your name?"`, one name field (max `14` characters, blank cannot be saved) and a **Save name** button.
 - **Bottom Banner Ad Slot**.
 
 ### Screen 1: Home Screen
@@ -67,7 +75,7 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
 - **Top bar:** Clean row with small icon buttons on the right:
   - Sound / Haptics toggle
   - How to Play (opens a short bottom sheet summarizing core rules)
-- **App title & small classic icon** in the upper-middle area (no giant busy hero banner).
+- **The board mark over the app title** in the upper-middle area. Its die is thrown once in place as the screen opens.
 - **Player name** under the title. A tap opens a bottom sheet to change it.
 - **Saved game card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2 Players + 2 Bots • Turn: Green"`), a **Continue** primary button, and a subtle delete (`×`) option.
 - **Play Now** button. No mode cards: the New Game screen decides who plays.
@@ -91,7 +99,7 @@ Designed strictly for portrait phones so **every element is visible at once with
 ├──────────────────────────────────────┤
 │ [Red pin][die box]  [box][Green pin] │  Upper 2 corners (~60dp)
 │┌────────────────────────────────────┐│
-││         Classic 15 × 15            ││  Square Ludo Board (width = screenW)
+││         Classic 15 × 15            ││  Square Ludo Board in an 8dp frame (frame = screenW)
 ││           Ludo Board               ││  4 yards + 52 white cells + 4 home cols + center
 │└────────────────────────────────────┘│
 │ [Blue pin][die box] [box][Yellow pin]│  Lower 2 corners (~60dp)
@@ -106,14 +114,15 @@ Designed strictly for portrait phones so **every element is visible at once with
   - Top-Right: **Green** (seat 1)
   - Bottom-Right: **Yellow** (seat 2)
   - Bottom-Left: **Blue** (seat 3)
-  - Inside each yard: clean white inner square housing 4 circular token wells in that seat's color.
+  - Inside each yard: a white rounded square, slightly raised, with 4 circular token wells in that seat's color.
   - On each yard: the player's name in white with a dark edge (top for the upper yards, bottom for the lower ones), with a robot icon for a bot. A finished player's place (`1st`, `2nd`, `3rd`) shows in the middle.
   - The yard of the player to play blinks darker.
 - **Cross arms (`3` cells wide):** Crisp **white** cells (`#FFFFFF`) with thin dark borders (`#2B2B2B`).
 - **Colored start cells:** First cell exiting each yard filled in that seat's color.
-- **Safe star cells (`8, 21, 34, 47`):** White cell with a star outline.
+- **Safe star cells (`8, 21, 34, 47`):** White cell with an outlined light grey star.
+- **Frame:** a pale, flat edge of `8dp` around the board, the same in both themes.
 - **Private home columns:** 5 solid-colored cells leading toward the center triangle for each seat.
-- **Center Home (`3×3`):** Split cleanly into 4 diagonal colored triangles pointing inward. A thin arrow in the seat color at the entry to each home column.
+- **Center Home (`3×3`):** Split cleanly into 4 diagonal colored triangles pointing inward, lightly shaded as if lit from above. A thin arrow in the seat color at the entry to each home column.
 
 #### Player Corners (Above & Below Board)
 - Right outside their yard (Red top-left, Green top-right, Blue bottom-left, Yellow bottom-right): a pin in the seat color and a die box. The right corners mirror the left ones.
@@ -130,14 +139,14 @@ Designed strictly for portrait phones so **every element is visible at once with
   - `"<bot name> is rolling..."`, for example `"Alice is rolling..."` (subtle)
 
 #### 3D Die Box
-- Only the box of the player to play holds the **3D cube** (`~40dp`), tinted and framed in that color. The other boxes are empty. A roll throws the die inside that box (section 5).
+- Only the box of the player to play holds the **3D cube** (`~40dp`), tinted and framed in that color, like the turn badge. The other boxes are empty and quiet. A roll throws the die inside that box (section 5).
 - When a person has to roll, an arrow bounces beside the box. A tap on the corner rolls. Bot turns take no tap.
 - No prompt text on screen. A screen reader hears it, for example `"Player 1 • Tap to roll"`.
 
 ### Screen 4: Game Over / Podium Screen
 Minimal celebratory summary card:
 - **Title:** `"Game Over"` with a clean trophy icon for 1st place.
-- **Ranked list (1st → 4th):** Seat color dot, player/bot name, rank badge (`1st`, `2nd`, `3rd`, `4th`), and optional lightweight stat chip (cuts, sixes rolled).
+- **Ranked list (1st → 4th):** Seat color dot, player/bot name, rank badge (`1st`, `2nd`, `3rd`, `4th`), and optional lightweight stat chip (cuts, sixes rolled). The winner's row and badge are marked in the accent.
 - **Actions:**
   - Primary button: **`Play Again`** (restarts immediately with the same mode and names)
   - Secondary button: **`Home`** (returns to Home screen and clears saved match)

@@ -56,14 +56,16 @@ class PlayerPanel extends ConsumerWidget {
               width: box,
               height: box,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isActive ? color.tintOn(colors.surface) : colors.surface,
-                borderRadius: corners,
-                border: Border.all(
-                  color: isActive ? color.paint : colors.subtle,
-                  width: activeOutlineWidth,
-                ),
-              ),
+              decoration: isActive
+                  ? color.litBoxOn(colors.surface)
+                  : BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: corners,
+                      border: Border.all(
+                        color: colors.subtle,
+                        width: activeOutlineWidth,
+                      ),
+                    ),
               child: isActive
                   ? DieView(
                       value: die,

@@ -18,7 +18,8 @@ class PlayerNameRow extends ConsumerWidget {
     final name = widgetRef.read(playerNameProvider);
     showAppSheet(
       context,
-      (sheetContext) => NameForm(
+      title: 'Change name',
+      builder: (sheetContext) => NameForm(
         initialName: name,
         onSave: (newName) {
           Navigator.pop(sheetContext);

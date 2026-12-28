@@ -76,9 +76,12 @@ void main() {
     await tester.ensureVisible(find.text('Continue'));
     await tap(tester, find.text('Continue'));
     await tap(tester, find.byTooltip('Back'));
+    // A dialog scrolls when it does not fit.
+    await tester.ensureVisible(find.text('Save & Exit'));
     await tap(tester, find.text('Save & Exit'));
     await tester.ensureVisible(find.byTooltip('Delete game'));
     await tap(tester, find.byTooltip('Delete game'));
+    await tester.ensureVisible(find.text('Delete'));
     await tap(tester, find.text('Delete'));
     expect(find.text('Continue'), findsNothing);
   });

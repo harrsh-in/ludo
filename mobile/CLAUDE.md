@@ -33,6 +33,9 @@ Before new UI or logic, check this table, then `lib/`.
 | A screen address                     | `AppRoute`                              |
 | A screen with the banner slot        | `AppScreen`                             |
 | An outlined field or card            | `outlinedBox`                           |
+| Light, shade and the thin lip        | `core/shade.dart`                       |
+| A box lit in a seat color            | `SeatColor.litBoxOn`                    |
+| The raised edge of a board           | `BoardFrame`                            |
 | A bottom sheet                       | `showAppSheet`                          |
 | A button, an icon button, a tap area | `MainButton`, `HapticIconButton`, `Tappable` |
 | Vibration on a tap                   | `withHaptic`                            |

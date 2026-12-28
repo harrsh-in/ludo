@@ -1,13 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
-// The type scale. System font, default weight. Add a colour where used with `copyWith(color: ...)`.
-const displayStyle = TextStyle(fontSize: 48);
-const titleStyle = TextStyle(fontSize: 22);
-const headingStyle = TextStyle(fontSize: 18);
-const appBarTitleStyle = TextStyle(fontSize: 17);
-const dialogTitleStyle = TextStyle(fontSize: 16);
-const rowStyle = TextStyle(fontSize: 15);
-const labelStyle = TextStyle(fontSize: 14);
-const hintStyle = TextStyle(fontSize: 13);
-const captionStyle = TextStyle(fontSize: 12);
-const tinyStyle = TextStyle(fontSize: 11);
+// The font bundled in assets/fonts.
+const appFont = 'Baloo 2';
+
+// The type scale. Titles, names and buttons are bold, the rest is medium. Add a colour where used with `copyWith(color: ...)`.
+const displayStyle = _AppTextStyle(56, FontWeight.w700);
+const titleStyle = _AppTextStyle(26, FontWeight.w700);
+const headingStyle = _AppTextStyle(18, FontWeight.w700);
+const appBarTitleStyle = _AppTextStyle(19, FontWeight.w700);
+const rowStyle = _AppTextStyle(15);
+const labelStyle = _AppTextStyle(14);
+const hintStyle = _AppTextStyle(13);
+const captionStyle = _AppTextStyle(12);
+const tinyStyle = _AppTextStyle(11);
+
+// The font is tall, so every size has a set line height, split evenly above and below the letters.
+class _AppTextStyle extends TextStyle {
+  const _AppTextStyle(double size, [FontWeight weight = FontWeight.w500])
+    : super(
+        fontFamily: appFont,
+        fontSize: size,
+        fontWeight: weight,
+        height: 1.25,
+        leadingDistribution: TextLeadingDistribution.even,
+      );
+}

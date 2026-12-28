@@ -14,8 +14,11 @@ const _rules = [
   'Get all 4 tokens Home to win. The others play on for 2nd and 3rd.',
 ];
 
-Future<void> showHowToPlay(BuildContext context) =>
-    showAppSheet(context, (_) => const _HowToPlay());
+Future<void> showHowToPlay(BuildContext context) => showAppSheet(
+  context,
+  title: 'How to play',
+  builder: (_) => const _HowToPlay(),
+);
 
 class _HowToPlay extends StatelessWidget {
   const _HowToPlay();
@@ -24,9 +27,6 @@ class _HowToPlay extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: space12,
-    children: [
-      const Text('How to play', style: headingStyle),
-      for (final rule in _rules) Text(rule, style: rowStyle),
-    ],
+    children: [for (final rule in _rules) Text(rule, style: rowStyle)],
   );
 }

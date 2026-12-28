@@ -1,5 +1,4 @@
 import 'package:ludo/core/app_colors.dart';
-import 'package:ludo/core/dialog_shape.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,23 +7,15 @@ ThemeData appTheme(Brightness brightness) {
   final colors = AppColors.of(brightness);
   return ThemeData(
     extensions: [colors],
+    fontFamily: appFont,
     // No tap ripple anywhere in the app (user rule).
     splashFactory: NoSplash.splashFactory,
     splashColor: Colors.transparent,
     highlightColor: Colors.transparent,
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colors.surface,
-      surfaceTintColor: Colors.transparent,
+    // The sheet draws its own card (show_app_sheet.dart).
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Colors.transparent,
       elevation: 0,
-      showDragHandle: true,
-      dragHandleColor: colors.border,
-      shape: const RoundedRectangleBorder(borderRadius: topCorners),
-    ),
-    dialogTheme: DialogThemeData(
-      backgroundColor: colors.surface,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      shape: dialogShape(colors),
     ),
     // Not fromSeed: it would add its own tints. Every accent role is the highlight; containers are neutral.
     colorScheme: ColorScheme(
@@ -73,19 +64,12 @@ ThemeData appTheme(Brightness brightness) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(44),
+        minimumSize: const Size.fromHeight(buttonHeight),
         shape: const RoundedRectangleBorder(borderRadius: corners),
         elevation: 0,
-        textStyle: rowStyle,
+        textStyle: headingStyle,
         disabledBackgroundColor: colors.subtle,
         disabledForegroundColor: colors.muted,
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: colors.text,
-        disabledForegroundColor: colors.faint,
-        textStyle: labelStyle,
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
@@ -95,7 +79,10 @@ ThemeData appTheme(Brightness brightness) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: colors.surface,
       elevation: 0,
-      shape: dialogShape(colors),
+      shape: RoundedRectangleBorder(
+        borderRadius: corners,
+        side: BorderSide(color: colors.border),
+      ),
       contentTextStyle: rowStyle.copyWith(color: colors.text),
       actionTextColor: colors.text,
     ),

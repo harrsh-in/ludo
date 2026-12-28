@@ -17,7 +17,15 @@ class PlaceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Container(
-      decoration: outlinedBox(colors),
+      // The winner's row is outlined in the accent.
+      decoration: seat.rank == 1
+          ? outlinedBox(colors).copyWith(
+              border: Border.all(
+                color: colors.highlight,
+                width: activeOutlineWidth,
+              ),
+            )
+          : outlinedBox(colors),
       padding: const EdgeInsets.symmetric(
         horizontal: space12,
         vertical: space8,
@@ -31,7 +39,7 @@ class PlaceRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(seat.name, style: rowStyle),
+                Text(seat.name, style: headingStyle),
                 Text(
                   'Cuts ${seat.captures} • 6s ${seat.sixes}',
                   style: captionStyle.copyWith(color: colors.muted),
