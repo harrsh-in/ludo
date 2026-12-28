@@ -37,7 +37,7 @@ The key is the one of the Nudge app (user choice). Its file and password are in 
 
 Once, before the first release with online play. Do them in this order.
 
-- [ ] Release the server ([api-release.md](api-release.md)), with `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET` in Infisical `prod`.
+- [x] Release the server ([api-release.md](api-release.md)), with `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET` in Infisical `prod`.
 - [ ] Copy the SHA-1 and SHA-256 of the **app signing key** (not the upload key): **Test and release > Setup > App signing**, or **Protected with Play > Play Store distribution > Manage Play app signing**, as Google's pages name both.
 - [ ] Play Games Services > Configuration > Credentials: add an Android credential for `com.harrsh.ludo` with that SHA-1, anti-piracy on. The one with the upload key stays, anti-piracy off.
 - [ ] Add that SHA-256 to `web/public/.well-known/assetlinks.json`, next to the upload key's, and deploy the web pages.
