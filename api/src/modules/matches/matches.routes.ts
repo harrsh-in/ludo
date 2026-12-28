@@ -6,10 +6,13 @@ import { z } from 'zod';
 
 import { parseInput } from '../../lib/parse-input';
 import { strictLimit } from '../../lib/per-minute';
+import { codeLength } from './match-code';
 import { createMatch, joinMatch } from './matches.service';
 import { openMatchId } from './open-match';
 
-const joinBody = z.object({ code: z.string().regex(/^\d{6}$/) });
+const joinBody = z.object({
+  code: z.string().length(codeLength).regex(/^\d+$/),
+});
 
 export const matchesRoutes: FastifyPluginCallback<{
   database: Database;

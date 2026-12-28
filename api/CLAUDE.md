@@ -32,7 +32,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | Who of a match is online | `Connections` |
 | A timer that can be started again | `Countdown` |
 | Turn order of people, their seats at a start | `personAfter`, `seatsFor` |
-| A match code, a bot's name | `drawCode`, `freeCode`, `freeBotName` |
+| A match code, its length, a bot's name | `drawCode`, `freeCode`, `codeLength`, `freeBotName` |
 | The record a write gave back | `savedRecord` |
 | A time column | `moment` |
 | Tests: app, database, quiet logger | `buildTestApp`, `createTestDatabase`, `testLogger` |
