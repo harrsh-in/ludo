@@ -1,6 +1,6 @@
 # Ludo
 
-Offline Ludo game for Android. Built so far: name on first start, Home, New Game. No rule engine or game yet. Folders: `mobile/` (the game), `api/` and `web/` (kept, not used by v1; `api/` is the base for v2).
+Offline Ludo game for Android. Built so far: name on first start, Home, New Game, the pure Dart rule engine. No playable game yet. Folders: `mobile/` (the game), `api/` and `web/` (kept, not used by v1; `api/` is the base for v2).
 
 - What the game does and looks like: `docs/LUDO_RULES.md`, `docs/LUDO_UI_SPEC.md`
 - Scope, build order, open points: `docs/build-brief.md`

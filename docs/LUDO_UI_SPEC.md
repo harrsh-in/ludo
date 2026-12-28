@@ -47,7 +47,7 @@ Home Screen
   └── [Play Now] ─────────────────────────────────────────→ New Game Screen
                                                                   ↓ [Start Game]
                                                             Game Board Screen
-                                                                  ↓ [All ranked / 1st wins]
+                                                                  ↓ [All ranked]
                                                             Game Over Screen
                                                               ├── [Play Again] ──→ Game Board Screen (same names, colors & bots)
                                                               └── [Home] ────────→ Home Screen
@@ -79,11 +79,6 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
   - Left: token dot. No color is chosen in advance. A human taps the dot and picks a color in a bottom sheet. A color of another player is dimmed and shows that player's name. A tap on their own color clears it. The color name is written under the player's name.
   - Human: name field. The first is filled with the profile name (a change here is for this game only), the others with `"Player 2"`, `"Player 3"`, `"Player 4"`. Max length `14`, blank falls back to the default. A tap selects the whole name.
   - Bot: disabled row with a random English name and a robot icon. Bots take the leftover colors once every human has picked.
-- **Collapsible "House Rules" accordion** (built with the rule engine; collapsed by default to keep the screen minimal):
-  - Triple-6 forfeit (`ON`)
-  - Auto-move single legal token (`OFF`)
-  - Blockade rule (`OFF`)
-  - End game on 1st place (`OFF` — full 1st–4th rankings)
 - **Sticky Start Game button** above the reserved bottom banner ad slot, disabled until every human has a color.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height).
 
@@ -157,7 +152,7 @@ Minimal celebratory summary card:
 - **Title:** `"Game Over"` with a clean trophy icon for 1st place.
 - **Ranked list (1st → 4th):** Seat color dot, player/bot name, rank badge (`1st`, `2nd`, `3rd`, `4th`), and optional lightweight stat chip (e.g., captures, sixes rolled).
 - **Actions:**
-  - Primary button: **`Play Again`** (restarts immediately with the same mode, names, and house rules)
+  - Primary button: **`Play Again`** (restarts immediately with the same mode and names)
   - Secondary button: **`Home`** (returns to Home screen and clears saved match)
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height).
 

@@ -1,5 +1,9 @@
 # Project decisions
 
+- One fixed set of standard Ludo rules for everyone: no rule settings in the app (user choice).
+- An unclear or missing game rule follows the common Ludo rules: look it up and decide, never offer the user rule options (user choice).
+- A random player rolls first. A match ends only when one player is left, with no end-on-1st-place option (user choice).
+- Captures and sixes are counted per player for Game Over, and belong in the saved game (user choice).
 - v1 is 100% offline, with no accounts. v2, after v1 is settled, is online multiplayer (user choice). Build nothing for v2 now.
 - Android only.
 - The first start asks for the player's name: the profile, kept only on the phone, can be changed from Home (user choice).

@@ -47,7 +47,7 @@ One step at a time. A step starts when the one before it passes.
 
 Done: setup, the name on first start, Home and New Game.
 
-1. The rule engine and its tests.
+1. Done: the rule engine and its tests.
 2. State: turn state machine, bot, saved game, the Resume Match card.
 3. UI: Game, Game Over.
 4. `flutter analyze` and `flutter test` clean, then a short note on how to run the app.
@@ -63,9 +63,11 @@ Done: setup, the name on first start, Home and New Game.
 - The Sound / Haptics button switches vibration now. Sound joins the same switch when there are sound files (user choice).
 - Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).
 - No player has a color until they pick one, on New Game (user choice). Bots have random English names.
+- One fixed set of standard Ludo rules for everyone, with no settings (user choice).
+- A rule that is unclear follows the common Ludo rules, looked up and not asked (user choice).
+- A random player rolls first. A match ends only when one player is left (user choice).
+- The engine counts captures and sixes per player, and the saved game keeps them (user choice).
 
 ## Open points
 
-- The saved game schema of the rules has no match stats, so a resumed match would lose what Game Over shows.
-- The blockade check is worded in two ways in the rules. It should cover every shared cell after the start, up to and including the target.
 - Sound: the rules have a sound hook, but there are no sound files. Ask the user before adding sound.

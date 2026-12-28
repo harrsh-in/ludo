@@ -1,0 +1,136 @@
+import 'package:ludo/engine/board.dart';
+import 'package:ludo/engine/roll_outcome.dart';
+import 'package:ludo/engine/seat.dart';
+import 'package:ludo/engine/secure_rng.dart';
+
+// The rules of a match (docs/LUDO_RULES.md). It never changes: a roll and a move give a new match.
+class LudoMatch {
+  const LudoMatch({
+    required this.seats,
+    required this.activeSeatIndex,
+    this.consecutiveSixes = 0,
+    this.die,
+  });
+
+  // Anyone may be first (user choice).
+  factory LudoMatch.start(Iterable<Seat> seats) {
+    final inTurnOrder = seats.toList()
+      ..sort((first, second) => first.color.index - second.color.index);
+    return LudoMatch(
+      seats: inTurnOrder,
+      activeSeatIndex: SecureGameRng.pickOne(inTurnOrder.asMap().keys),
+    );
+  }
+
+  // One per color, in turn order.
+  final List<Seat> seats;
+  final int activeSeatIndex;
+  final int consecutiveSixes;
+  // The roll that waits for its move.
+  final int? die;
+
+  Seat get activeSeat => seats[activeSeatIndex];
+
+  bool get isOver => seats.every((seat) => seat.isFinished);
+
+  // Each token that [die] can move, with the steps it would reach.
+  Map<int, int> get legalMoves => {
+    if (die case final die?)
+      for (final (token, steps) in activeSeat.tokens.indexed)
+        token: ?_targetOf(steps, die),
+  };
+
+  // The match after [value] was rolled. The turn is already passed on when nothing can be moved.
+  (LudoMatch, RollOutcome) roll(int value) {
+    assert(die == null && !isOver, 'no roll is due');
+    final isSix = value == dieSides;
+    final sixes = isSix ? consecutiveSixes + 1 : 0;
+    final rolled = _copy(
+      seats: isSix
+          ? _seatsWith(activeSeat.copyWith(sixes: activeSeat.sixes + 1))
+          : seats,
+      consecutiveSixes: sixes,
+      die: value,
+    );
+    if (sixes == 3) {
+      return (rolled._nextTurn(), RollOutcome.threeSixes);
+    }
+    if (rolled.legalMoves.isEmpty) {
+      return (rolled._nextTurn(), RollOutcome.noMoves);
+    }
+    return (rolled, RollOutcome.canMove);
+  }
+
+  // Moves a token of [legalMoves], with all that follows: captures, places and whose roll is next.
+  LudoMatch move(int token) {
+    final target =
+        legalMoves[token] ??
+        (throw ArgumentError.value(token, 'token', 'cannot move'));
+    final color = activeSeat.color;
+    final cell = color.cellAt(target);
+    final captureCell = cell == null || isSafeCell(cell) ? null : cell;
+    final captured = captureCell == null
+        ? 0
+        : seats
+              .where((seat) => seat.color != color)
+              .fold(0, (sum, seat) => sum + seat.countAt(captureCell));
+    final tokens = [...activeSeat.tokens]..[token] = target;
+    final hasFinished = tokens.every((steps) => steps == homeSteps);
+    final mover = activeSeat.copyWith(
+      tokens: tokens,
+      captures: activeSeat.captures + captured,
+      rank: hasFinished ? _finishedIn(seats) + 1 : null,
+    );
+    var after = [
+      for (final seat in _seatsWith(mover))
+        seat.color == color || captureCell == null
+            ? seat
+            : seat.sentBackFrom(captureCell),
+    ];
+    // One player left: the last place is theirs and the match is over.
+    if (_finishedIn(after) == after.length - 1) {
+      after = [
+        for (final seat in after)
+          seat.isFinished ? seat : seat.copyWith(rank: after.length),
+      ];
+    }
+    final moved = _copy(seats: after, consecutiveSixes: consecutiveSixes);
+    final hasBonusRoll =
+        !hasFinished &&
+        (die == dieSides || captured > 0 || target == homeSteps);
+    return hasBonusRoll || moved.isOver ? moved : moved._nextTurn();
+  }
+
+  static int _finishedIn(List<Seat> seats) =>
+      seats.where((seat) => seat.isFinished).length;
+
+  static int? _targetOf(int steps, int die) {
+    if (steps == yardSteps) return die == dieSides ? 0 : null;
+    final target = steps + die;
+    return target <= homeSteps ? target : null;
+  }
+
+  List<Seat> _seatsWith(Seat changed) => [
+    for (final seat in seats) seat.color == changed.color ? changed : seat,
+  ];
+
+  LudoMatch _nextTurn() => LudoMatch(
+    seats: seats,
+    activeSeatIndex: Iterable.generate(
+      seats.length,
+      (offset) => (activeSeatIndex + offset + 1) % seats.length,
+    ).firstWhere((index) => !seats[index].isFinished),
+  );
+
+  // The same turn. [die] is dropped unless given.
+  LudoMatch _copy({
+    required List<Seat> seats,
+    required int consecutiveSixes,
+    int? die,
+  }) => LudoMatch(
+    seats: seats,
+    activeSeatIndex: activeSeatIndex,
+    consecutiveSixes: consecutiveSixes,
+    die: die,
+  );
+}

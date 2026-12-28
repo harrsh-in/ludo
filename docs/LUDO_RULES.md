@@ -27,6 +27,8 @@ Each `Seat` object stores:
 - `rank`: `null | 1 | 2 | 3 | 4`
 - `tokens`: list of 4 `Token` objects (`tokenIndex`: `0..3`)
 
+**First turn:** the seat that rolls first is picked at random through `SecureGameRng`, every seat with the same chance.
+
 **Active turn rule:** Whenever advancing to the next seat, skip every seat whose `status == FINISHED`.
 
 ---
@@ -122,10 +124,10 @@ Grant **exactly one** additional roll (do not stack multiple bonus rolls if two 
 2. **Capturing** (cutting) at least one opponent token
 3. Bringing a token to exact **Home** (`stepsFromStart == 56`)
 
-### Triple-Six Forfeit Rule (Configurable; Default: ON)
+### Triple-Six Forfeit Rule
 - Maintain `consecutiveSixes` for the active turn (starts at `0` whenever a new seat takes control).
 - On a roll of `6`: increment `consecutiveSixes`.
-- If `tripleSixForfeitEnabled && consecutiveSixes == 3`:
+- If `consecutiveSixes == 3`:
   - **Forfeit the turn immediately.**
   - Do **not** move any token.
   - Reset `consecutiveSixes = 0`.
@@ -147,18 +149,14 @@ Given the active seat and rolled `die` (`1..6`), a token is **legal** if:
 3. If `stepsFromStart == 56`:
    - Already finished; never legal.
 
-### Optional Blockade Rule Check (Configurable; Default: OFF)
-When `blockadeRuleEnabled == true`:
-- Two or more same-color tokens on the same shared main-track cell (`0..51`) form a **blockade**.
-- An opponent token **cannot land on** or **pass through** a cell containing an opponent blockade.
-- Check every intermediate cell strictly between `start + 1` and `target` (inclusive of `target`) on the shared main track. If blocked, the move is illegal.
-- When `blockadeRuleEnabled == false`, same-color tokens may still stack freely, and opponents may pass over or capture them on unsafe cells.
+### No Blockades
+Same-color tokens may stack freely and block nobody: opponents may pass over them, or land on them and capture them on unsafe cells.
 
 ### Move Count Outcomes
 - **0 legal moves:** Show brief status (`"No legal moves"`), wait ~700 ms, reset `consecutiveSixes` if appropriate (a `6` with no legal moves passes the turn so the player cannot get stuck in an infinite loop), and advance to `NEXT_TURN`.
-- **1 legal move:**
-  - For a `BOT`: select it automatically after `SecureGameRng.botDelay()`.
-  - For a `HUMAN`: if `autoMoveSingleToken == true`, move it automatically after ~350 ms; otherwise highlight it and wait for tap.
+- **1 legal move:** it moves by itself.
+  - For a `BOT`: after `SecureGameRng.botDelay()`.
+  - For a `HUMAN`: after ~350 ms.
 - **2+ legal moves:**
   - For a `BOT`: pick one uniformly at random using `SecureGameRng.pickOne(legalMoves)`.
   - For a `HUMAN`: highlight all legal tokens and wait for selection. Taps on illegal tokens are ignored.
@@ -183,8 +181,7 @@ After a token lands on `targetStepsFromStart`:
   - Set `seat.status = FINISHED`.
   - Assign the next available rank (`1`, `2`, `3`).
   - **Do not** grant a bonus roll to a newly finished seat.
-  - If `endOnFirstPlace == true`: assign remaining seats finished status and go straight to `GAME_OVER`.
-  - Else (default): when **3 seats** are `FINISHED`, automatically assign `rank = 4` to the last remaining `PLAYING` seat, mark it `FINISHED`, and transition to `GAME_OVER`.
+  - The match goes on until only one player is left. When **3 seats** are `FINISHED`, automatically assign `rank = 4` to the last remaining `PLAYING` seat, mark it `FINISHED`, and transition to `GAME_OVER`.
 
 ---
 
@@ -198,9 +195,9 @@ WAITING_FOR_ROLL
 ROLLING
    ↓ (dice animation finishes)
 CHECKING_MOVES
-   ├── 3rd consecutive 6 (if enabled) ───────────────→ NEXT_TURN
+   ├── 3rd consecutive 6 ────────────────────────────→ NEXT_TURN
    ├── 0 legal moves ────────────────────────────────→ NEXT_TURN
-   ├── 1 legal move & (bot OR auto-move enabled) ────→ MOVING
+   ├── 1 legal move ─────────────────────────────────→ MOVING
    └── else ─────────────────────────────────────────→ WAITING_FOR_TOKEN_SELECTION
                                                             ↓ (valid tap / bot picks)
                                                           MOVING
@@ -256,12 +253,6 @@ Auto-save the entire match state to local storage (e.g., `shared_preferences` or
   "lastDieValue": null,
   "consecutiveSixes": 0,
   "awardedBonusRoll": false,
-  "settings": {
-    "tripleSixForfeit": true,
-    "autoMoveSingleToken": false,
-    "blockadeRule": false,
-    "endOnFirstPlace": false
-  },
   "seats": [
     {
       "index": 0,
@@ -270,6 +261,8 @@ Auto-save the entire match state to local storage (e.g., `shared_preferences` or
       "displayName": "Player 1",
       "status": "PLAYING",
       "rank": null,
+      "captures": 0,
+      "sixes": 0,
       "tokens": [-1, -1, 0, 14]
     }
   ]
@@ -291,7 +284,7 @@ The pure Dart game engine must pass unit tests for all of the following:
 6. Safe-zone coexistence: Red landing on Green's start cell (`13`) or star cell (`8`, `21`, `34`, `47`) does **not** capture Green.
 7. Unsafe capture: Red landing on Green on an unsafe cell sends **all** Green tokens on that cell back to `-1` and awards a bonus roll.
 8. Same-color stacking: two Red tokens on the same unsafe cell do not capture each other.
-9. Blockade toggle (when ON): opponent cannot land on or jump over 2 same-color tokens on a shared track cell.
+9. No blockade: an opponent passes 2 same-color tokens on a shared track cell, and landing on them on an unsafe cell captures both.
 10. Skipping finished seats: when seat 1 finishes, turn order goes `0 → 2 → 3 → 0`.
-11. Final rank assignment: when 3 seats finish (with `endOnFirstPlace = false`), the 4th seat automatically receives `rank = 4` and state enters `GAME_OVER`.
+11. Final rank assignment: when 3 seats finish, the 4th seat automatically receives `rank = 4` and state enters `GAME_OVER`.
 12. Pure cryptographic randomness check: over 1,000+ calls to `chooseBotMove` with 4 identical legal moves, every token index (`0, 1, 2, 3`) is selected roughly equally (no index bias or deterministic ordering), and over 1,200+ calls to `rollDice()`, every face `1..6` appears within normal uniform variance.
