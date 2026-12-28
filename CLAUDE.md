@@ -21,6 +21,11 @@ Best practices and industry standards decide the architecture, packages and code
 - Run the app (release build): `bash scripts/dev.sh`. Hot reload (debug build): `bash scripts/dev.sh --hot`.
 - Full gate for the API and Flutter: `bash scripts/check.sh`.
 
+## UI work
+
+- Any UI work, in `mobile/` or `web/`, starts with the skill `frontend-design:frontend-design` (user rule): invoke it before designing or writing the UI, plans and agent briefs included.
+- What `docs/LUDO_UI_SPEC.md` fixes wins over the skill's own taste. The skill decides what the spec leaves open.
+
 ## Serena
 
 Serena MCP (TypeScript and Dart, `.serena/project.yml`, version 2 or newer) is for code symbols. Use it wherever it is better than the built-in tools.
