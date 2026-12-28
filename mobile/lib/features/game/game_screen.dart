@@ -81,7 +81,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               )
             : AppScreen.fixed(
                 appBar: BackBar(
-                  TurnBadge(turn.match.activeSeat.color),
+                  TurnBadge(turn.match.activeSeat),
                   actions: [HowToPlayButton(onPressed: _showRules)],
                 ),
                 body: GameBody(turn),

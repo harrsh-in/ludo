@@ -29,7 +29,7 @@ class ResumeCard extends ConsumerWidget {
       1 => '$people + 1 Bot',
       _ => '$people + $bots Bots',
     };
-    final turn = match.activeSeat.color;
+    final turn = match.activeSeat;
     return Container(
       decoration: outlinedBox(context.colors),
       padding: const EdgeInsets.all(space12),
@@ -40,9 +40,9 @@ class ResumeCard extends ConsumerWidget {
             spacing: space12,
             children: [
               // Whose turn it is, seen before it is read.
-              SeatToken(turn),
+              SeatToken(turn.color),
               Expanded(
-                child: Text('$mode • Turn: ${turn.label}', style: rowStyle),
+                child: Text('$mode • Turn: ${turn.name}', style: rowStyle),
               ),
               HapticIconButton(
                 icon: Icons.close,

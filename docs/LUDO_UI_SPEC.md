@@ -78,7 +78,7 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
   - How to Play (opens a short bottom sheet summarizing core rules)
 - **The board mark over the app title** in the upper-middle area. Its die is thrown once in place as the screen opens.
 - **Player name** under the title. It is changed only in Settings.
-- **Saved game card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2 Players + 2 Bots • Turn: Green"`), a **Continue** primary button, and a subtle delete (`×`) option.
+- **Saved game card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2 Players + 2 Bots • Turn: Rohan"`), a **Continue** primary button, and a subtle delete (`×`) option.
 - **Play Now** button. No mode cards: the New Game screen decides who plays.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height inside bottom `SafeArea`).
 
@@ -124,6 +124,9 @@ Designed strictly for portrait phones so **every element is visible at once with
 - **Frame:** a pale, flat edge of `8dp` around the board, the same in both themes.
 - **Private home columns:** 5 solid-colored cells leading toward the center triangle for each seat.
 - **Center Home (`3×3`):** Split cleanly into 4 diagonal colored triangles pointing inward, lightly shaded as if lit from above. A thin arrow in the seat color at the entry to each home column.
+
+#### Turn Badge
+- A pin in the seat color and `"Turn: <player name>"`, tinted and framed in that color. A name too long for the bar ends in `…`.
 
 #### Player Corners (Above & Below Board)
 - Right outside their yard (Red top-left, Green top-right, Blue bottom-left, Yellow bottom-right): a pin in the seat color and a die box. The right corners mirror the left ones.

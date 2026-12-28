@@ -32,12 +32,14 @@ void main() {
     tester,
   ) async {
     for (final (bots, text) in [
-      ({green, yellow, blue}, '1 Player + 3 Bots • Turn: Green'),
-      ({green, yellow}, '2 Players + 2 Bots • Turn: Green'),
-      ({yellow}, '3 Players + 1 Bot • Turn: Green'),
-      (<SeatColor>{}, '4 Players • Turn: Green'),
+      ({green, yellow, blue}, '1 Player + 3 Bots • Turn: Rohan'),
+      ({green, yellow}, '2 Players + 2 Bots • Turn: Rohan'),
+      ({yellow}, '3 Players + 1 Bot • Turn: Rohan'),
+      (<SeatColor>{}, '4 Players • Turn: Rohan'),
     ]) {
-      useStorage(savedGame(matchOf(bots: bots, turn: green)));
+      useStorage(
+        savedGame(matchOf(bots: bots, names: {green: 'Rohan'}, turn: green)),
+      );
       await startApp(tester);
       expect(find.text(text), findsOneWidget);
       expectNoScroll(tester);

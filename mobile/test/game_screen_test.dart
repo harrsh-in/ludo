@@ -147,6 +147,7 @@ void main() {
         greaterThanOrEqualTo(12),
       );
       expect(find.text('Wwwwwwwwwwwwww'), findsNWidgets(4));
+      expect(find.text('Turn: Wwwwwwwwwwwwww'), findsOneWidget);
       expect(find.byType(RankBadge), findsOneWidget);
       expect(find.byIcon(Icons.smart_toy), findsOneWidget);
       await tester.pumpWidget(const SizedBox());

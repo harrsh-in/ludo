@@ -12,6 +12,7 @@ LudoMatch matchOf({
   Map<SeatColor, List<int>> tokens = const {},
   Map<SeatColor, int> ranks = const {},
   Set<SeatColor> bots = const {},
+  Map<SeatColor, String> names = const {},
   SeatColor turn = red,
   int consecutiveSixes = 0,
   int? die,
@@ -20,7 +21,7 @@ LudoMatch matchOf({
     for (final color in SeatColor.values)
       Seat(
         color: color,
-        name: color.label,
+        name: names[color] ?? color.label,
         isBot: bots.contains(color),
         tokens: tokens[color] ?? Seat.inYard,
         rank: ranks[color],
