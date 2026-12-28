@@ -20,28 +20,16 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 ### Upload key
 
-- [ ] Make the key and answer its questions:
+The key is the one of the Nudge app (user choice). Its file and password are in a password manager, never in git.
 
-```bash
-keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -storetype JKS -keysize 2048 -validity 10000 -alias upload
-```
-
-- [ ] Save the file and its password in a password manager. Never put them in git.
-- [ ] Create `android/key.properties`. Git already ignores it. Use the full path of the key, not `~`:
-
-```properties
-storePassword=<password>
-keyPassword=<password>
-keyAlias=upload
-storeFile=/Users/<name>/upload-keystore.jks
-```
+- [x] Copy `android/key.properties` from `../nudge/mobile/`. Git already ignores it. A new computer also needs the key file that `storeFile` in it names.
 
 `android/app/build.gradle.kts` reads it. A computer without the file builds with the debug key. Google signs the final app with its own key (Play App Signing). If the upload key is lost, ask for a reset in Play Console.
 
 ### Privacy policy and Play Console
 
 - [x] Write the privacy policy: `web/public/privacy.html`.
-- [ ] Deploy it ([api-release.md](api-release.md)) and open <https://ludo.harrsh.com/privacy>.
+- [x] Deploy it ([api-release.md](api-release.md)) and open <https://ludo.harrsh.com/privacy>.
 - [ ] Create the app, then fill every form on the App content page and the store listing, from [store/listing.md](store/listing.md).
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
 

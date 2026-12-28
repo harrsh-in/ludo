@@ -21,8 +21,8 @@ In the dashboard of `harrsh.com`. The settings below, except DNS and the certifi
 
 - [ ] DNS: `A` records for `ludo` and `api-ludo` with the address of the server, "Proxied" on.
 - [ ] SSL/TLS mode: "Full (strict)".
-- [ ] SSL/TLS > Origin Server > Create Certificate, for `ludo.harrsh.com` and `api-ludo.harrsh.com`.
-- [ ] SSL/TLS > Origin Server > Authenticated Origin Pulls: on.
+- [x] SSL/TLS > Origin Server > Create Certificate, for `ludo.harrsh.com` and `api-ludo.harrsh.com`.
+- [x] SSL/TLS > Origin Server > Authenticated Origin Pulls: on.
 - [ ] "Always Use HTTPS": on.
 - [ ] Bot Fight Mode: off. It can block the app.
 
@@ -50,7 +50,7 @@ Local work reads the Infisical environment `dev`, the server only `prod`.
 
 Run these from the root of this repository. `<server>` is the SSH name of the server.
 
-- [ ] Copy the certificate and the key from Infisical to the server:
+- [x] Copy the certificate and the key from Infisical to the server:
 
 ```bash
 infisical run --env=prod --silent --log-level=warn -- sh -c 'printf "%s\n" "$ORIGIN_CERTIFICATE"' | ssh <server> 'cat > /etc/ssl/cloudflare/ludo.harrsh.com.pem'
