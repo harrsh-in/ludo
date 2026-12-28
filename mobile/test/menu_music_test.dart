@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/features/game/die_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,7 @@ void main() {
     await tap(tester, find.text('Start Game'));
     expect(isMusicOn, isTrue);
     // Who starts is random: a person taps the die, a bot rolls by itself.
+    await tester.pump(personRollWait);
     await tap(tester, find.byType(DieView));
     await tester.pump(const Duration(seconds: 2));
     expect(isMusicOn, isFalse);
@@ -75,6 +77,7 @@ void main() {
     await startApp(tester);
     await tap(tester, find.text('Continue'));
     expect(isMusicOn, isTrue);
+    await tester.pump(personRollWait);
     await tap(tester, find.byType(DieView));
     expect(isMusicOn, isFalse);
     await leaveGame(tester);

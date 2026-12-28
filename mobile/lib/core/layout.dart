@@ -58,11 +58,14 @@ const motionCurve = Curves.easeOutCubic;
 const musicFade = Duration(milliseconds: 300);
 
 // The steps of a turn (docs/LUDO_RULES.md sections 5 and 8). A range is in milliseconds, and each time is drawn from it anew.
-const botRollWait = (400, 1100);
+// Long enough to read whose turn it is (user choice).
+const botRollWait = (800, 1200);
 const botMoveWait = (350, 900);
+// A person's die opens this long after the turn starts, so the word on screen can be read (user choice).
+const personRollWait = Duration(milliseconds: 500);
 const rollTime = (700, 900);
-const noMovesPause = Duration(milliseconds: 700);
-const threeSixesPause = Duration(milliseconds: 1100);
+const noMovesPause = Duration(milliseconds: 1200);
+const threeSixesPause = Duration(milliseconds: 1500);
 const autoMovePause = Duration(milliseconds: 350);
 // For each square a token moves.
 const stepDuration = Duration(milliseconds: 150);
@@ -70,4 +73,5 @@ const stepDuration = Duration(milliseconds: 150);
 // What the Game screen only shows. It holds no step up.
 const captureDuration = Duration(milliseconds: 450);
 const swingDuration = Duration(milliseconds: 600);
-const pillDuration = Duration(milliseconds: 1100);
+// A message lasts through the longest pause.
+const pillDuration = threeSixesPause;

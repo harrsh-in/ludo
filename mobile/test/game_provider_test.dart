@@ -39,39 +39,48 @@ void main() {
     tester,
   ) async {
     open(matchOf(), [3]);
+    // A tap before the word on screen has had its time does nothing.
+    game().roll();
     expect(turn().phase, TurnPhase.waitingForRoll);
-    expect(turn().wait, isNull);
+    expect(turn().canRoll, isFalse);
+    expect(turn().wait, ms(500));
 
+    await finishStep(tester);
+    expect(turn().canRoll, isTrue);
+    expect(turn().wait, isNull);
     game().roll();
     expect(turn().phase, TurnPhase.rolling);
     expect(turn().die, 3);
     expect(turn().wait, between(700, 900));
     // The result is decided, but not shown yet.
     expect(turn().match.activeSeat.color, red);
-    expect(turn().latest.activeSeat.color, green);
+    expect(turn().latest.die, 3);
 
     await finishStep(tester);
     expect(turn().phase, TurnPhase.checkingMoves);
     expect(turn().outcome, RollOutcome.noMoves);
-    expect(turn().wait, ms(700));
+    expect(turn().wait, ms(1200));
 
     await finishStep(tester);
     expect(turn().phase, TurnPhase.waitingForRoll);
     expect(turn().match.activeSeat.color, green);
     expect(turn().die, 3);
+    container.dispose();
   });
 
   testWidgets('the third 6 in a row is shown and passes the turn', (
     tester,
   ) async {
     open(matchOf(consecutiveSixes: 2), [6]);
+    await finishStep(tester);
     game().roll();
     await finishStep(tester);
     expect(turn().outcome, RollOutcome.threeSixes);
-    expect(turn().wait, ms(1100));
+    expect(turn().wait, ms(1500));
 
     await finishStep(tester);
     expect(turn().match.activeSeat.color, green);
+    container.dispose();
   });
 
   testWidgets('a single move of a person is made for them', (tester) async {
@@ -83,6 +92,7 @@ void main() {
       ),
       [2],
     );
+    await finishStep(tester);
     game().roll();
     await finishStep(tester);
     expect(turn().phase, TurnPhase.checkingMoves);
@@ -100,6 +110,7 @@ void main() {
     expect(turn().phase, TurnPhase.waitingForRoll);
     expect(tokensOf(turn().match, red).first, 12);
     expect(turn().match.activeSeat.color, green);
+    container.dispose();
   });
 
   testWidgets('only a tap that fits the turn counts', (tester) async {
@@ -111,6 +122,7 @@ void main() {
       ),
       [2],
     );
+    await finishStep(tester);
     game().chooseToken(0);
     expect(turn().phase, TurnPhase.waitingForRoll);
 
@@ -136,13 +148,14 @@ void main() {
     expect(turn().token, 1);
     await finishStep(tester);
     expect(tokensOf(turn().match, red), [10, 22, -1, -1]);
+    container.dispose();
   });
 
   testWidgets('a bot plays by itself, with a new wait each time', (
     tester,
   ) async {
     open(matchOf(bots: {red}), [6]);
-    expect(turn().wait, between(400, 1100));
+    expect(turn().wait, between(800, 1200));
     game()
       ..roll()
       ..chooseToken(0);
@@ -221,6 +234,25 @@ void main() {
     await finishStep(tester);
     await finishStep(tester);
     expect(tokensOf(turn().match, red).first, 12);
+    container.dispose();
+  });
+
+  testWidgets('a saved roll that moves nothing is shown, then passes', (
+    tester,
+  ) async {
+    for (final (match, outcome, pause) in [
+      (matchOf(die: 5), RollOutcome.noMoves, 1200),
+      (matchOf(die: 6, consecutiveSixes: 3), RollOutcome.threeSixes, 1500),
+    ]) {
+      open(match);
+      expect(turn().phase, TurnPhase.checkingMoves);
+      expect(turn().outcome, outcome);
+      expect(turn().wait, ms(pause));
+
+      await finishStep(tester);
+      expect(turn().match.activeSeat.color, green);
+      container.dispose();
+    }
   });
 
   testWidgets('the last token Home ends the match', (tester) async {
@@ -236,6 +268,7 @@ void main() {
       ),
       [1],
     );
+    await finishStep(tester);
     game().roll();
     await finishStep(tester);
     await finishStep(tester);

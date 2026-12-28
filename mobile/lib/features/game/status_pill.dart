@@ -18,8 +18,17 @@ class StatusPill extends ConsumerStatefulWidget {
 }
 
 class _StatusPillState extends ConsumerState<StatusPill> {
-  ({String text, bool isQuiet})? _message;
+  String? _message;
   Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Fires at once too, so the first turn on screen is told.
+    ref.listenManual(gameProvider, fireImmediately: true, (before, now) {
+      if (pillOf(before, now) case final message?) _show(message);
+    });
+  }
 
   @override
   void dispose() {
@@ -27,7 +36,7 @@ class _StatusPillState extends ConsumerState<StatusPill> {
     super.dispose();
   }
 
-  void _show(({String text, bool isQuiet}) message) {
+  void _show(String message) {
     _timer?.cancel();
     setState(() => _message = message);
     _timer = Timer(pillDuration, () => setState(() => _message = null));
@@ -35,19 +44,12 @@ class _StatusPillState extends ConsumerState<StatusPill> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(gameProvider, (before, now) {
-      if (before == null) return;
-      if (pillOf(before, now) case final message?
-          when !message.isQuiet || _message == null) {
-        _show(message);
-      }
-    });
     final colors = context.colors;
     return IgnorePointer(
       child: AnimatedSwitcher(
         duration: fadeDuration,
         child: switch (_message) {
-          (:final text, :final isQuiet) => Container(
+          final text? => Container(
             key: ValueKey(text),
             margin: const EdgeInsets.symmetric(horizontal: space8),
             padding: const EdgeInsets.symmetric(
@@ -60,9 +62,7 @@ class _StatusPillState extends ConsumerState<StatusPill> {
               child: Text(
                 text,
                 textAlign: TextAlign.center,
-                style: isQuiet
-                    ? hintStyle.copyWith(color: colors.muted)
-                    : headingStyle.copyWith(color: colors.text),
+                style: headingStyle.copyWith(color: colors.text),
               ),
             ),
           ),

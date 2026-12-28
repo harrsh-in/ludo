@@ -159,6 +159,9 @@ void main() {
     await resume(tester, matchOf(turn: yellow));
     expect(find.byType(DieView), findsOneWidget);
     expect(dieIn(yellow), findsOneWidget);
+    // The arrow waits for the word on screen to be read.
+    expect(arrows(), findsNothing);
+    await tester.pump(personRollWait);
     expect(arrows(), findsOneWidget);
     expect(find.bySemanticsLabel('Yellow • Tap to roll'), findsOneWidget);
     final before = shown(tester);
@@ -169,6 +172,7 @@ void main() {
 
   testWidgets('a tap on the die rolls once', (tester) async {
     await resume(tester, matchOf(), isStill: false);
+    await tester.pump(personRollWait);
     await tester.tap(panel(red));
     await tester.pump();
     final rolling = shown(tester);
@@ -177,10 +181,10 @@ void main() {
     await tester.tap(panel(red));
     await wait(tester, 500);
     expect(shown(tester), same(rolling));
-    // With every token in the yard, only a 6 keeps the turn.
+    // The roll is saved as it starts, and the turn is still Red's.
     final saved = await readSavedMatch();
-    expect(saved?.die, anyOf(isNull, 6));
-    expect(saved?.activeSeat.color, saved?.die == null ? green : red);
+    expect(saved?.die, isNotNull);
+    expect(saved?.activeSeat.color, red);
     await wait(tester, 1300);
     expect(shown(tester).phase, isNot(TurnPhase.rolling));
     await tester.pumpWidget(const SizedBox());
@@ -260,7 +264,7 @@ void main() {
     expect(find.text('Cut!'), findsOneWidget);
     expect(tester.getCenter(token(green, 0)), isNot(victim));
     // The message goes by itself.
-    await wait(tester, 1100);
+    await tester.pump(pillDuration);
     await wait(tester, 200);
     expect(find.text('Cut!'), findsNothing);
   });
@@ -276,6 +280,7 @@ void main() {
     tester,
   ) async {
     await resume(tester, matchOf(), isStill: false);
+    await tester.pump(personRollWait);
     await tester.tap(panel(red));
     await tester.pump();
     expect(playedSounds, [Sound.roll]);
@@ -324,7 +329,7 @@ void main() {
     await wait(tester, 50);
     await wait(tester, 310);
     await wait(tester, 100);
-    expect(find.text('Green is rolling...'), findsOneWidget);
+    expect(find.text("Green's turn"), findsOneWidget);
     expect(arrows(), findsNothing);
     final before = shown(tester);
     await tester.tap(panel(green));

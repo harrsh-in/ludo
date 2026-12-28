@@ -2,6 +2,7 @@
 
 The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user hold where the spec says nothing.
 
+- Turn words over the board show one at a time, with a gap between turns so they can be read. The gap stays short, as "No move" is very frequent at the start (user choice). Words and times: the two specs.
 - The look is a rich game look, for all screens: Baloo 2 font, framed board (user choice). Keep it flat: no edge under buttons, no shading on pins or tokens, no glass-like shine, no heavy shadows. Only the board has a little depth.
 - Pop-ups (dialogs, bottom sheets) have our own design in the same look (user choice).
 - App icon: the four seat color yards, the white track cross and the die showing six (user choice).

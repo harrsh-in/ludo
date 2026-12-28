@@ -10,25 +10,33 @@ import 'package:ludo/engine/secure_rng.dart';
 
 import 'matches.dart';
 
-// Rolls [die] and, when a token can move, moves [token].
+// Rolls [die] and moves [token], or passes the turn when nothing can move.
 LudoMatch play(LudoMatch match, int die, [int token = 0]) {
-  final (rolled, outcome) = match.roll(die);
-  return outcome == RollOutcome.canMove ? rolled.move(token) : rolled;
+  final rolled = match.roll(die);
+  return rolled.outcome == RollOutcome.canMove
+      ? rolled.move(token)
+      : rolled.passTurn();
 }
 
 void main() {
-  test('1: 1 to 5 with every token in the yard passes the turn', () {
+  test('1: 1 to 5 with every token in the yard moves nothing', () {
     for (var die = 1; die < dieSides; die++) {
-      final (match, outcome) = matchOf().roll(die);
-      expect(outcome, RollOutcome.noMoves);
-      expect(match.activeSeat.color, green);
-      expect(match.die, isNull);
+      final rolled = matchOf().roll(die);
+      expect(rolled.outcome, RollOutcome.noMoves);
+      // The turn stays until the roll was shown.
+      expect(rolled.activeSeat.color, red);
+      expect(rolled.die, die);
+
+      final passed = rolled.passTurn();
+      expect(passed.activeSeat.color, green);
+      expect(passed.die, isNull);
+      expect(passed.outcome, isNull);
     }
   });
 
   test('2: a 6 brings a token onto the start square and rolls again', () {
-    final (rolled, outcome) = matchOf().roll(6);
-    expect(outcome, RollOutcome.canMove);
+    final rolled = matchOf().roll(6);
+    expect(rolled.outcome, RollOutcome.canMove);
     expect(rolled.legalMoves, {0: 0, 1: 0, 2: 0, 3: 0});
 
     final moved = rolled.move(0);
@@ -43,16 +51,19 @@ void main() {
         red: [54, 56, 56, 56],
       },
     );
-    expect(match.roll(2).$1.legalMoves, {0: 56});
+    expect(match.roll(2).legalMoves, {0: 56});
     for (var die = 3; die <= dieSides; die++) {
-      expect(match.roll(die).$2, RollOutcome.noMoves);
+      expect(match.roll(die).outcome, RollOutcome.noMoves);
     }
   });
 
   test('4: the third 6 in a row moves nothing and passes the turn', () {
     final two = play(play(matchOf(), 6), 6);
-    final (match, outcome) = two.roll(6);
-    expect(outcome, RollOutcome.threeSixes);
+    final rolled = two.roll(6);
+    expect(rolled.outcome, RollOutcome.threeSixes);
+    expect(rolled.legalMoves, isEmpty);
+
+    final match = rolled.passTurn();
     expect(tokensOf(match, red), tokensOf(two, red));
     expect(match.consecutiveSixes, 0);
     expect(match.activeSeat.color, green);
@@ -60,7 +71,7 @@ void main() {
   });
 
   test('a roll other than 6 ends the run of sixes', () {
-    final match = play(matchOf(), 6).roll(2).$1;
+    final match = play(matchOf(), 6).roll(2);
     expect(match.consecutiveSixes, 0);
   });
 
@@ -125,7 +136,7 @@ void main() {
         green: [3, 3, -1, -1],
       },
     );
-    expect(match.roll(4).$1.legalMoves, {0: 18});
+    expect(match.roll(4).legalMoves, {0: 18});
 
     final moved = play(match, 2);
     expect(tokensOf(moved, green), Seat.inYard);
@@ -147,12 +158,14 @@ void main() {
   });
 
   test('a 6 with nothing to move passes the turn', () {
-    final (match, outcome) = matchOf(
+    final rolled = matchOf(
       tokens: {
         red: [54, 56, 56, 56],
       },
     ).roll(6);
-    expect(outcome, RollOutcome.noMoves);
+    expect(rolled.outcome, RollOutcome.noMoves);
+
+    final match = rolled.passTurn();
     expect(match.consecutiveSixes, 0);
     expect(match.activeSeat.color, green);
   });
@@ -203,7 +216,7 @@ void main() {
   });
 
   test('a token that cannot move is refused', () {
-    expect(() => matchOf().roll(6).$1.move(4), throwsArgumentError);
+    expect(() => matchOf().roll(6).move(4), throwsArgumentError);
   });
 
   test('a saved match loads as it was', () {
@@ -220,6 +233,16 @@ void main() {
     );
     final saved = jsonEncode(match);
     expect(jsonEncode(LudoMatch.fromJson(jsonDecode(saved))), saved);
+  });
+
+  test('a roll that moves nothing loads as it was saved', () {
+    for (final match in [
+      matchOf().roll(5),
+      matchOf(consecutiveSixes: 2).roll(6),
+    ]) {
+      final loaded = LudoMatch.fromJson(jsonDecode(jsonEncode(match)));
+      expect(loaded.outcome, match.outcome);
+    }
   });
 
   test('a save that play could not have made is refused', () {
@@ -246,8 +269,9 @@ void main() {
       broken({'consecutiveSixes': -1}),
       broken({'lastDieValue': 7}),
       broken({'lastDieValue': 0}),
-      // Nothing can move on a 5 with every token in the yard.
-      broken({'lastDieValue': 5}),
+      // Only a third 6 leaves three of them.
+      broken({'consecutiveSixes': 3, 'lastDieValue': 5}),
+      broken({'consecutiveSixes': 4, 'lastDieValue': 6}),
       broken({}, {'color': 'GREEN'}),
       broken({}, {
         'tokens': [0, 0, 0],
@@ -316,10 +340,10 @@ void main() {
     for (var attempt = 0; attempt < 100; attempt++) {
       var match = matchOf();
       for (var turn = 0; turn < 20000 && !match.isOver; turn++) {
-        final (rolled, outcome) = match.roll(SecureGameRng.rollDice());
-        match = outcome == RollOutcome.canMove
+        final rolled = match.roll(SecureGameRng.rollDice());
+        match = rolled.outcome == RollOutcome.canMove
             ? rolled.move(SecureGameRng.pickOne(rolled.legalMoves.keys))
-            : rolled;
+            : rolled.passTurn();
       }
       expect(
         match.seats.map((seat) => seat.rank),

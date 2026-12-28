@@ -9,7 +9,6 @@ import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/game/game_provider.dart';
 import 'package:ludo/features/game/swinging.dart';
 import 'package:ludo/features/game/turn.dart';
-import 'package:ludo/features/game/turn_phase.dart';
 import 'package:ludo/features/game/turn_text.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,13 +27,10 @@ class PlayerPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    final Turn(:match, :phase, :die, :rollTime) = turn;
+    final Turn(:match, :die, :rollTime) = turn;
     final colors = context.colors;
     final isActive = color == match.activeSeat.color;
-    final canRoll =
-        isActive &&
-        phase == TurnPhase.waitingForRoll &&
-        !match.activeSeat.isBot;
+    final canRoll = isActive && turn.canRoll;
     // The right corners mirror the left ones.
     final isRight = color == SeatColor.green || color == SeatColor.yellow;
     final box = isCompact ? compactDieBoxSize : dieBoxSize;

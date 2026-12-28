@@ -25,21 +25,20 @@ class GameNotifier extends Notifier<Turn> {
     final match =
         ref.read(savedMatchProvider) ?? (throw StateError('no match to play'));
     // A match saved after a roll goes on with that roll, so closing the app never gives a new one.
-    final turn = match.die == null
-        ? _awaitRoll(match)
-        : _choose(match, match.die);
+    final turn = match.die == null ? _awaitRoll(match) : _choose(match);
     _startTimer(turn);
     return turn;
   }
 
   // A tap on the die. It counts only when a person is due to roll.
   void roll() {
-    if (_isTapFor(TurnPhase.waitingForRoll)) _enter(_roll());
+    if (state.canRoll) _enter(_roll());
   }
 
   // A tap on a token. It counts only when a person is choosing and the token can move.
   void chooseToken(int token) {
-    if (_isTapFor(TurnPhase.waitingForToken) &&
+    if (state.phase == TurnPhase.waitingForToken &&
+        !state.match.activeSeat.isBot &&
         state.match.legalMoves.containsKey(token)) {
       _enter(_move(token));
     }
@@ -56,9 +55,6 @@ class GameNotifier extends Notifier<Turn> {
     _startTimer(state);
   }
 
-  bool _isTapFor(TurnPhase phase) =>
-      state.phase == phase && !state.match.activeSeat.isBot;
-
   void _enter(Turn turn) {
     state = turn;
     _startTimer(turn);
@@ -74,30 +70,20 @@ class GameNotifier extends Notifier<Turn> {
   // What follows the current step once its time is up.
   Turn _next() {
     final Turn(:match, :phase, :outcome, :die, :latest) = state;
-    final canMove = outcome == RollOutcome.canMove;
     return switch (phase) {
-      // Only a bot waits with a timer here, and below at the choice of a token.
-      TurnPhase.waitingForRoll => _roll(),
-      TurnPhase.rolling when canMove => _choose(latest, die),
-      TurnPhase.rolling => Turn(
-        match,
-        TurnPhase.checkingMoves,
-        after: latest,
-        outcome: outcome,
-        die: die,
-        wait: outcome == RollOutcome.threeSixes
-            ? threeSixesPause
-            : noMovesPause,
-      ),
-      TurnPhase.checkingMoves when canMove => _move(
+      TurnPhase.waitingForRoll when match.activeSeat.isBot => _roll(),
+      // The word on screen has had its time, so the die takes a tap.
+      TurnPhase.waitingForRoll => Turn(match, phase, die: die),
+      TurnPhase.rolling => _choose(latest),
+      TurnPhase.checkingMoves when outcome == RollOutcome.canMove => _move(
         match.legalMoves.keys.single,
       ),
+      TurnPhase.checkingMoves => _awaitRoll(match.passTurn(), die),
+      // Only a bot waits with a timer at the choice of a token.
       TurnPhase.waitingForToken => _move(
         SecureGameRng.pickOne(match.legalMoves.keys),
       ),
-      TurnPhase.checkingMoves ||
-      TurnPhase.moving ||
-      TurnPhase.gameOver => _awaitRoll(latest, die),
+      TurnPhase.moving || TurnPhase.gameOver => _awaitRoll(latest, die),
     };
   }
 
@@ -109,36 +95,35 @@ class GameNotifier extends Notifier<Turn> {
           die: die,
           wait: match.activeSeat.isBot
               ? SecureGameRng.delay(botRollWait)
-              : null,
+              : personRollWait,
         );
 
   Turn _roll() {
     final die = ref.read(diceProvider)();
-    final (after, outcome) = state.match.roll(die);
     return Turn(
       state.match,
       TurnPhase.rolling,
-      after: after,
-      outcome: outcome,
+      after: state.match.roll(die),
       die: die,
       wait: SecureGameRng.delay(rollTime),
     );
   }
 
-  // [match] holds a roll that can be moved. A single move needs no tap.
-  Turn _choose(LudoMatch match, int? die) {
-    final isForced = match.legalMoves.length == 1;
-    return Turn(
-      match,
-      isForced ? TurnPhase.checkingMoves : TurnPhase.waitingForToken,
-      outcome: RollOutcome.canMove,
-      die: die,
-      wait: match.activeSeat.isBot
-          ? SecureGameRng.delay(botMoveWait)
-          : isForced
-          ? autoMovePause
-          : null,
-    );
+  // [match] holds a roll. A roll that moves nothing is only shown, and a single move needs no tap.
+  Turn _choose(LudoMatch match) {
+    final botWait = match.activeSeat.isBot
+        ? SecureGameRng.delay(botMoveWait)
+        : null;
+    final (phase, wait) = switch (match.outcome) {
+      RollOutcome.threeSixes => (TurnPhase.checkingMoves, threeSixesPause),
+      RollOutcome.noMoves => (TurnPhase.checkingMoves, noMovesPause),
+      _ when match.legalMoves.length == 1 => (
+        TurnPhase.checkingMoves,
+        botWait ?? autoMovePause,
+      ),
+      _ => (TurnPhase.waitingForToken, botWait),
+    };
+    return Turn(match, phase, die: match.die, wait: wait);
   }
 
   Turn _move(int token) {

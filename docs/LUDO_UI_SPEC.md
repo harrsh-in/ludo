@@ -132,16 +132,16 @@ Designed strictly for portrait phones so **every element is visible at once with
 - Map-pin tokens: a white drop with a head in the seat color, standing on a ring. The pin rises above its square.
 - **Legal-to-move highlight:** Animated pulsing outer ring (and slight scale bump) on every legal token while in `WAITING_FOR_TOKEN_SELECTION`. A tap on or near the pin picks it.
 - **Overlapping tokens:** When 2+ tokens occupy the same square, automatically scale them down (`~60–70%`) and arrange them in a tight non-overlapping offset grid inside the cell so every color remains visible and tappable.
-- **Floating Status Pill:** Small non-blocking pill centered lightly over the middle of the board for ~1.1 seconds for key events:
+- **Floating Status Pill:** Small non-blocking pill centered lightly over the middle of the board for key events. One message at a time, for up to ~1.5 seconds or until the next one:
   - `"No move"`
   - `"Roll again!"`
   - `"Cut!"`
   - `"Three 6s! Turn lost"`
-  - `"<bot name> is rolling..."`, for example `"Alice is rolling..."` (subtle)
+  - `"<player name>'s turn"`, for a person or a bot, when the turn passes and for the first turn on screen, for example `"Alice's turn"`, in the same look as the others
 
 #### 3D Die Box
 - Only the box of the player to play holds the **3D cube** (`~40dp`), tinted and framed in that color, like the turn badge. The other boxes are empty and quiet. A roll throws the die inside that box (section 5).
-- When a person has to roll, an arrow bounces beside the box. A tap on the corner rolls. Bot turns take no tap.
+- When a person has to roll, an arrow bounces beside the box, from ~0.5 s after the turn starts. A tap on the corner then rolls. Bot turns take no tap.
 - No prompt text on screen. A screen reader hears it, for example `"Player 1 • Tap to roll"`.
 
 ### Screen 4: Game Over / Podium Screen

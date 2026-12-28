@@ -49,6 +49,8 @@ class LudoMatch {
   }
 
   static const _schemaVersion = 1;
+  // This many 6s in a row lose the turn.
+  static const _sixesToForfeit = 3;
 
   // The same players from the start: names, colors and bots.
   LudoMatch rematch() => LudoMatch.start([
@@ -60,7 +62,7 @@ class LudoMatch {
   final List<Seat> seats;
   final int activeSeatIndex;
   final int consecutiveSixes;
-  // The roll that waits for its move.
+  // The roll that waits to be moved, or to pass the turn.
   final int? die;
 
   Seat get activeSeat => seats[activeSeatIndex];
@@ -69,7 +71,7 @@ class LudoMatch {
 
   // Each token that [die] can move, with the steps it would reach.
   Map<int, int> get legalMoves => {
-    if (die case final die?)
+    if (die case final die? when consecutiveSixes < _sixesToForfeit)
       for (final (token, steps) in activeSeat.tokens.indexed)
         token: ?_targetOf(steps, die),
   };
@@ -82,25 +84,25 @@ class LudoMatch {
     'seats': seats,
   };
 
-  // The match after [value] was rolled. The turn is already passed on when nothing can be moved.
-  (LudoMatch, RollOutcome) roll(int value) {
+  // What [die] leads to. Null before a roll.
+  RollOutcome? get outcome => switch (die) {
+    null => null,
+    _ when consecutiveSixes == _sixesToForfeit => RollOutcome.threeSixes,
+    _ when legalMoves.isEmpty => RollOutcome.noMoves,
+    _ => RollOutcome.canMove,
+  };
+
+  // The match with [value] rolled. The turn stays even when nothing can move, so that roll is saved until it was shown.
+  LudoMatch roll(int value) {
     assert(die == null && !isOver, 'no roll is due');
     final isSix = value == dieSides;
-    final sixes = isSix ? consecutiveSixes + 1 : 0;
-    final rolled = _copy(
+    return _copy(
       seats: isSix
           ? _seatsWith(activeSeat.copyWith(sixes: activeSeat.sixes + 1))
           : seats,
-      consecutiveSixes: sixes,
+      consecutiveSixes: isSix ? consecutiveSixes + 1 : 0,
       die: value,
     );
-    if (sixes == 3) {
-      return (rolled._nextTurn(), RollOutcome.threeSixes);
-    }
-    if (rolled.legalMoves.isEmpty) {
-      return (rolled._nextTurn(), RollOutcome.noMoves);
-    }
-    return (rolled, RollOutcome.canMove);
   }
 
   // Moves a token of [legalMoves], with all that follows: captures, places and whose roll is next.
@@ -140,7 +142,7 @@ class LudoMatch {
     final hasBonusRoll =
         !hasFinished &&
         (die == dieSides || captured > 0 || target == homeSteps);
-    return hasBonusRoll || moved.isOver ? moved : moved._nextTurn();
+    return hasBonusRoll || moved.isOver ? moved : moved.passTurn();
   }
 
   // What a saved match must hold to be played on. The active seat is checked before anything reads it.
@@ -151,10 +153,13 @@ class LudoMatch {
         activeSeatIndex < seats.length &&
         !activeSeat.isFinished &&
         consecutiveSixes >= 0 &&
-        consecutiveSixes < 3 &&
+        consecutiveSixes <= _sixesToForfeit &&
         switch (die) {
-          null => true,
-          final die => die >= 1 && die <= dieSides && legalMoves.isNotEmpty,
+          null => consecutiveSixes < _sixesToForfeit,
+          final die =>
+            die >= 1 &&
+                die <= dieSides &&
+                (consecutiveSixes < _sixesToForfeit || die == dieSides),
         };
   }
 
@@ -171,7 +176,8 @@ class LudoMatch {
     for (final seat in seats) seat.color == changed.color ? changed : seat,
   ];
 
-  LudoMatch _nextTurn() => LudoMatch(
+  // The next seat still playing, with no roll yet.
+  LudoMatch passTurn() => LudoMatch(
     seats: seats,
     activeSeatIndex: Iterable.generate(
       seats.length,

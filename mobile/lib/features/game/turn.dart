@@ -8,7 +8,6 @@ class Turn {
     this.match,
     this.phase, {
     this.after,
-    this.outcome,
     this.token,
     this.die,
     this.wait,
@@ -19,8 +18,6 @@ class Turn {
   final TurnPhase phase;
   // The result of that roll or move, decided and saved before it is shown.
   final LudoMatch? after;
-  // What the last roll led to.
-  final RollOutcome? outcome;
   // The token that is moving.
   final int? token;
   // The face of the die.
@@ -29,6 +26,15 @@ class Turn {
   final Duration? wait;
 
   LudoMatch get latest => after ?? match;
+
+  // What the roll under way leads to.
+  RollOutcome? get outcome => latest.outcome;
+
+  // Whether a tap on the die counts.
+  bool get canRoll =>
+      phase == TurnPhase.waitingForRoll &&
+      !match.activeSeat.isBot &&
+      wait == null;
 
   // How long the die rolls, while it does.
   Duration? get rollTime => phase == TurnPhase.rolling ? wait : null;

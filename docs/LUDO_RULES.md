@@ -131,7 +131,7 @@ Grant **exactly one** additional roll (do not stack multiple bonus rolls if two 
   - **Forfeit the turn immediately.**
   - Do **not** move any token.
   - Reset `consecutiveSixes = 0`.
-  - Show a brief on-screen notice (e.g., `"Three 6s — turn forfeited!"`).
+  - Show a brief on-screen notice (e.g., `"Three 6s — turn forfeited!"`) for ~1.5 s.
   - Advance to the next `PLAYING` seat.
 - On any roll `1..5`: reset `consecutiveSixes = 0`.
 
@@ -153,7 +153,7 @@ Given the active seat and rolled `die` (`1..6`), a token is **legal** if:
 Same-color tokens may stack freely and block nobody: opponents may pass over them, or land on them and capture them on unsafe cells.
 
 ### Move Count Outcomes
-- **0 legal moves:** Show brief status (`"No legal moves"`), wait ~700 ms, reset `consecutiveSixes` if appropriate (a `6` with no legal moves passes the turn so the player cannot get stuck in an infinite loop), and advance to `NEXT_TURN`.
+- **0 legal moves:** Show brief status (`"No legal moves"`), wait ~1.2 s, reset `consecutiveSixes` if appropriate (a `6` with no legal moves passes the turn so the player cannot get stuck in an infinite loop), and advance to `NEXT_TURN`.
 - **1 legal move:** it moves by itself.
   - For a `BOT`: after `SecureGameRng.botDelay()`.
   - For a `HUMAN`: after ~350 ms.
@@ -211,7 +211,7 @@ NEXT_TURN
 WAITING_FOR_ROLL
 ```
 
-**Input guard:** Reject **all** dice taps and token taps unless the state matches `WAITING_FOR_ROLL` (for the active `HUMAN`) or `WAITING_FOR_TOKEN_SELECTION` (for the active `HUMAN`).
+**Input guard:** Reject **all** dice taps and token taps unless the state matches `WAITING_FOR_ROLL` (for the active `HUMAN`) or `WAITING_FOR_TOKEN_SELECTION` (for the active `HUMAN`). A dice tap counts from ~0.5 s after the turn starts, so the message on screen can be read.
 
 ---
 
@@ -236,7 +236,7 @@ Move chooseBotMove(List<Move> legalMoves) {
 ### Strict Anti-Symmetry Rules
 1. **No scoring weights or rule preferences:** Do **not** hardcode priorities like "always capture first", "always exit Base on 6", or "always advance token 0".
 2. **No deterministic ordering:** Shuffle the legal moves list with `Random.secure()` before indexing with `Random.secure()`, so list position (`0, 1, 2, 3`) never influences selection.
-3. **No fixed timing rhythm:** Use `SecureGameRng.botDelay(minMs: 400, maxMs: 1100)` before every bot roll and `SecureGameRng.botDelay(minMs: 350, maxMs: 900)` before every bot move so bots never move on a robotic fixed interval.
+3. **No fixed timing rhythm:** Use `SecureGameRng.botDelay(minMs: 800, maxMs: 1200)` before every bot roll and `SecureGameRng.botDelay(minMs: 350, maxMs: 900)` before every bot move so bots never move on a robotic fixed interval.
 4. **Independent random rolls:** Every die roll comes directly from `SecureGameRng.rollDice()`.
 
 ---
@@ -268,6 +268,8 @@ Auto-save the entire match state to local storage (e.g., `shared_preferences` or
   ]
 }
 ```
+
+A roll that moves nothing (no legal moves, or a third `6`) is saved with its die until its message was shown, and the turn passes only then.
 
 Include a **"Resume Game"** button on the home screen when a valid saved match exists, and clear the saved match when `GAME_OVER` is dismissed or a new game starts.
 

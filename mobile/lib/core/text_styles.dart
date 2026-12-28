@@ -10,7 +10,6 @@ const headingStyle = _AppTextStyle(18, FontWeight.w700);
 const appBarTitleStyle = _AppTextStyle(19, FontWeight.w700);
 const rowStyle = _AppTextStyle(15);
 const labelStyle = _AppTextStyle(14);
-const hintStyle = _AppTextStyle(13);
 const captionStyle = _AppTextStyle(12);
 const tinyStyle = _AppTextStyle(11);
 
