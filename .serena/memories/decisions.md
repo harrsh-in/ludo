@@ -14,6 +14,7 @@
 - A Pixabay tune loops before a game, from the name screen until the die is rolled. After Continue it plays until the next roll. No music in Settings, and no switch of its own: the Sound switch covers it (user choice).
 - The banner slot keeps the text "Ad Space" in the released app, but Play Store screenshots leave the banner out (user choice).
 - Play Store images have custom board-themed art and headlines, not bare screen captures (user choice).
+- The Play Store page has phone screenshots only, none for tablets (user choice).
 - Home has one Play Now button, no mode cards. New Game decides the mode with a Bot switch per player; the profile player is always human (user choice).
 - No color is preset for anyone. Each person picks on New Game, bots take the rest and have random English names (user choice).
 - Architecture, packages and code follow best practices and industry standards, after research (user choice). The co-developer's prompt only explains the scope.

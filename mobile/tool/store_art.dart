@@ -2,19 +2,19 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:ludo/core/die_throw.dart';
 import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/board_painter.dart';
-import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:ludo/core/widgets/pin_painter.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'solid_art.dart';
+
 // The poster is drawn at this size and scaled up to the file.
 const posterSize = Size(360, 640);
 // Where the screenshot sits on it, 9:16 like the screens.
-const _screenPlace = Rect.fromLTWH(41.5, 138, 277, 492);
+const _screenPlace = Rect.fromLTWH(47.25, 146, 265.5, 472);
 const _cell = 40.0;
 
 // What reads on [color]: yellow takes dark ink (docs/LUDO_UI_SPEC.md section 2).
@@ -99,7 +99,7 @@ void _paintAt(
   canvas.restore();
 }
 
-// [screen] framed on the backdrop of [color] under its [headline], with a die showing [face] and two pins, at [ratio] times the poster's size.
+// [screen] framed on the backdrop of [color] under its [headline], with two dice, one showing [face], and two pins, at [ratio] times the poster's size.
 Future<ui.Image> drawPoster({
   required ui.Image screen,
   required String headline,
@@ -115,32 +115,37 @@ Future<ui.Image> drawPoster({
     angle: -pi / 9,
   ).paint(canvas, posterSize);
 
+  final frame = RRect.fromRectAndRadius(
+    _screenPlace.inflate(6),
+    const Radius.circular(26),
+  );
   final text = TextPainter(
     text: TextSpan(
       text: headline,
-      style: titleStyle.copyWith(fontSize: 34, color: inkOn(color)),
+      style: titleStyle.copyWith(
+        fontSize: 34,
+        height: 1.15,
+        color: inkOn(color),
+      ),
     ),
     textAlign: TextAlign.center,
     textDirection: TextDirection.ltr,
   )..layout(maxWidth: posterSize.width - 24);
   text.paint(
     canvas,
-    Offset((posterSize.width - text.width) / 2, (128 - text.height) / 2),
+    Offset((posterSize.width - text.width) / 2, (frame.top - text.height) / 2),
   );
   text.dispose();
 
-  final frame = RRect.fromRectAndRadius(
-    _screenPlace.inflate(6),
-    const Radius.circular(26),
-  );
   canvas
-    ..drawRRect(frame, Paint()..color = boardSurface)
+    // The shadow lifts the screen off the backdrop.
     ..drawRRect(
-      frame,
+      frame.shift(const Offset(0, 8)),
       Paint()
-        ..style = PaintingStyle.stroke
-        ..color = boardBorder,
+        ..color = Colors.black.withValues(alpha: 0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     )
+    ..drawRRect(frame, Paint()..color = boardSurface)
     ..save()
     ..clipRRect(
       RRect.fromRectAndRadius(_screenPlace, const Radius.circular(20)),
@@ -153,19 +158,16 @@ Future<ui.Image> drawPoster({
     )
     ..restore();
 
-  _paintAt(
-    canvas,
-    DiePainter(
-      die: DieThrow.still(face),
-      progress: const AlwaysStoppedAnimation(1),
-    ),
-    const Rect.fromLTWH(308, 110, 44, 44),
-    pi / 10,
-  );
+  for (final (center, edge, value, roll) in [
+    (const Offset(320, 138), 50.0, face, pi / 9),
+    (const Offset(34, 486), 34.0, 7 - face, -pi / 7),
+  ]) {
+    paintSolidDie(canvas, center: center, edge: edge, value: value, roll: roll);
+  }
   // Two pins of the seats that are not behind them.
   for (final (turn, place, angle) in const [
-    (2, Rect.fromLTWH(3, 560, 32, 56), -pi / 16),
-    (3, Rect.fromLTWH(325, 572, 32, 56), pi / 16),
+    (2, Rect.fromLTWH(8, 562, 28, 49), -pi / 16),
+    (3, Rect.fromLTWH(324, 572, 28, 49), pi / 16),
   ]) {
     final pin =
         SeatColor.values[(color.index + turn) % SeatColor.values.length];

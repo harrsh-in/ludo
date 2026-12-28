@@ -15,7 +15,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 ### App icon and store images
 
-- [x] Our own icon: the vector layers `android/app/src/main/res/drawable/ic_launcher_*.xml`.
+- [x] Our own icon: the `ic_launcher_*.png` layers in `android/app/src/main/res/mipmap-*/`, written by `tool/store_images_test.dart`, and the themed icon `drawable/ic_launcher_monochrome.xml`.
 - [x] Play Store text and images: [store/listing.md](store/listing.md). After a change of the look, write the images again.
 
 ### Upload key

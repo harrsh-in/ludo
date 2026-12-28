@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- The die of the app icon, centered on 0,0. Used by the colored and the one color layer. -->
-    <string name="icon_die" translatable="false">M-12,-23 H12 A11,11 0 0 1 23,-12 V12 A11,11 0 0 1 12,23 H-12 A11,11 0 0 1 -23,12 V-12 A11,11 0 0 1 -12,-23 Z</string>
-    <string name="icon_die_six" translatable="false">M-15.1,-11.5 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 Z M-15.1,0 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 Z M-15.1,11.5 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 Z M5.9,-11.5 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 Z M5.9,0 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 Z M5.9,11.5 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 Z</string>
-</resources>

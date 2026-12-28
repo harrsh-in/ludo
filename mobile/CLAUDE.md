@@ -2,7 +2,7 @@
 
 Ludo for Android, 100% offline. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings and the sounds. `tool/` writes the sounds and the Play Store images.
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings and the sounds. `tool/` writes the sounds, the app icon and the Play Store images.
 
 ## Always enforced
 

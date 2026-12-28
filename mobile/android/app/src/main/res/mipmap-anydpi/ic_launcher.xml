@@ -3,13 +3,13 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:bottom="-18dp"
-        android:drawable="@drawable/ic_launcher_background"
+        android:drawable="@mipmap/ic_launcher_background"
         android:left="-18dp"
         android:right="-18dp"
         android:top="-18dp" />
     <item
         android:bottom="-18dp"
-        android:drawable="@drawable/ic_launcher_foreground"
+        android:drawable="@mipmap/ic_launcher_foreground"
         android:left="-18dp"
         android:right="-18dp"
         android:top="-18dp" />

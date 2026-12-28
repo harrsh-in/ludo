@@ -59,10 +59,11 @@ class DieThrow {
   );
 
   // A die that only rests on [value].
-  factory DieThrow.still(int value) {
-    final rest = _resting(value);
-    return DieThrow._(rest, rest, Vector3(1, 0, 0), 0, Vector3(1, 0, 0), 0);
-  }
+  factory DieThrow.still(int value) => DieThrow.posed(_resting(value));
+
+  // A die that rests at any [turn].
+  factory DieThrow.posed(Matrix4 turn) =>
+      DieThrow._(turn, turn, Vector3(1, 0, 0), 0, Vector3(1, 0, 0), 0);
 
   // A throw from the face [from] to the face [to], which is decided already. It always rolls forward and twists the same way. Whether it leans left or right, and how far, is drawn again until all six faces are seen on the way.
   factory DieThrow(int from, int to) {

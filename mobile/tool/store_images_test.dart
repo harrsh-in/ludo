@@ -1,4 +1,4 @@
-// Writes the screenshots and the feature graphic of the Play Store page into docs/store/images, drawn by the real screens of the app. Run from mobile/ on a Mac: flutter test tool/store_images_test.dart
+// Writes the app icon, and the screenshots and the feature graphic of the Play Store page, drawn by the real screens of the app. Run from mobile/ on a Mac: flutter test tool/store_images_test.dart
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -10,29 +10,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_theme.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
-import 'package:ludo/core/widgets/board_mark.dart';
+import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/app_harness.dart';
+import 'solid_art.dart';
 import 'store_art.dart';
 
-const _folder = '../docs/store/images';
+const _store = '../docs/store';
+const _folder = '$_store/images';
+const _resources = 'android/app/src/main/res';
+// The icon sizes of Android, as pixels for each dp.
+const _densities = {
+  'mdpi': 1.0,
+  'hdpi': 1.5,
+  'xhdpi': 2.0,
+  'xxhdpi': 3.0,
+  'xxxhdpi': 4.0,
+};
+// An adaptive icon layer is 108dp, of which the middle 72 is seen. The Play Store icon shows the same.
+const _layer = 108.0;
+const _seen = 72.0;
 // A made-up player: the page is public.
 const _player = {'player_name': 'Asha'};
 const _names = ['Asha', 'Ravi', 'Meena', 'Kabir'];
 
-// The devices of the Play Console, in logical pixels, with how many screenshots each gets. All are 9:16.
-const _devices = [
-  (folder: 'phone', size: Size(360, 640), ratio: 3.0, count: 6),
-  (folder: 'tablet-7', size: Size(540, 960), ratio: 2.0, count: 4),
-  (folder: 'tablet-10', size: Size(720, 1280), ratio: 2.0, count: 4),
-];
+// The screen of the phone the screenshots are taken on, 9:16.
+const _phone = Size(360, 640);
+const _phoneRatio = 3.0;
 
 LudoMatch _match({
   required List<List<int>> tokens,
@@ -152,12 +163,17 @@ Future<ui.Image> _capture(WidgetTester tester, Size size, double ratio) {
   return (layer as OffsetLayer).toImage(Offset.zero & size, pixelRatio: ratio);
 }
 
-// [image] as a JPEG: Play takes no transparency.
-Future<void> _write(ui.Image image, String path) async {
+Future<File> _writePng(ui.Image image, String path) async {
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
   image.dispose();
-  final picture = File('build/store_image.png')
+  return File(path)
+    ..parent.createSync(recursive: true)
     ..writeAsBytesSync(bytes?.buffer.asUint8List() ?? const []);
+}
+
+// [image] as a JPEG: Play takes no transparency in these.
+Future<void> _write(ui.Image image, String path) async {
+  final picture = await _writePng(image, 'build/store_image.png');
   final target = File('$_folder/$path.jpg')..parent.createSync(recursive: true);
   final result = await Process.run('sips', [
     ...['-s', 'format', 'jpeg', '-s', 'formatOptions', 'best'],
@@ -166,6 +182,38 @@ Future<void> _write(ui.Image image, String path) async {
   ]);
   expect(result.exitCode, 0, reason: '${result.stderr}');
   picture.deleteSync();
+}
+
+// The two layers of the adaptive icon, as they are drawn on its 108dp.
+void _iconBackground(Canvas canvas) => paintIconBackground(
+  canvas,
+  const Rect.fromLTWH(0, 0, _layer, _layer),
+  SeatColor.blue.paint,
+);
+
+void _iconForeground(Canvas canvas) {
+  const inset = (_layer - _seen) / 2;
+  canvas
+    ..save()
+    ..translate(inset, inset);
+  const BoardScene().paint(canvas, const Size.square(_seen));
+  canvas.restore();
+}
+
+// [layers] on a square picture of [pixels] that shows the middle [dp] of the icon.
+Future<ui.Image> _icon(
+  List<void Function(Canvas canvas)> layers, {
+  required int pixels,
+  double dp = _layer,
+}) {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)
+    ..scale(pixels / dp)
+    ..translate((dp - _layer) / 2, (dp - _layer) / 2);
+  for (final layer in layers) {
+    layer(canvas);
+  }
+  return recorder.endRecording().toImage(pixels, pixels);
 }
 
 // Tests draw no real text or icons until the fonts are loaded.
@@ -180,37 +228,60 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
+  // No die in any picture casts a shadow, in the art or on the captured screens.
+  DiePainter.castsShadow = false;
+
+  testWidgets('app icon', (tester) async {
+    await tester.runAsync(() async {
+      for (final MapEntry(key: density, value: scale) in _densities.entries) {
+        for (final (name, layer) in const [
+          ('background', _iconBackground),
+          ('foreground', _iconForeground),
+        ]) {
+          await _writePng(
+            await _icon([layer], pixels: (_layer * scale).round()),
+            '$_resources/mipmap-$density/ic_launcher_$name.png',
+          );
+        }
+      }
+      await _writePng(
+        await _icon(
+          const [_iconBackground, _iconForeground],
+          pixels: 512,
+          dp: _seen,
+        ),
+        '$_store/icon-512.png',
+      );
+    });
+  });
 
   testWidgets('screenshots', (tester) async {
     debugDisableShadows = false;
     // As in a release build.
     WidgetsApp.debugAllowBannerOverride = false;
-    for (final device in _devices) {
-      for (final (index, shot) in _shots.take(device.count).indexed) {
-        useStorage(shot.storage);
-        // Taller by the banner strip, which the picture then leaves out.
-        await startApp(
-          tester,
-          screen: Size(device.size.width, device.size.height + bannerHeight),
+    for (final (index, shot) in _shots.indexed) {
+      useStorage(shot.storage);
+      // Taller by the banner strip, which the picture then leaves out.
+      await startApp(
+        tester,
+        screen: Size(_phone.width, _phone.height + bannerHeight),
+      );
+      await shot.open(tester);
+      await tester.runAsync(() async {
+        final screen = await _capture(tester, _phone, _phoneRatio);
+        await _write(
+          await drawPoster(
+            screen: screen,
+            headline: shot.headline,
+            color: SeatColor.values[index % SeatColor.values.length],
+            face: 6 - index,
+            ratio: _phone.width * _phoneRatio / posterSize.width,
+          ),
+          'phone/${index + 1}-${shot.name}',
         );
-        await shot.open(tester);
-        await tester.runAsync(() async {
-          final screen = await _capture(tester, device.size, device.ratio);
-          final color = SeatColor.values[index % SeatColor.values.length];
-          await _write(
-            await drawPoster(
-              screen: screen,
-              headline: shot.headline,
-              color: color,
-              face: 6 - index,
-              ratio: device.size.width * device.ratio / posterSize.width,
-            ),
-            '${device.folder}/${index + 1}-${shot.name}',
-          );
-          screen.dispose();
-        });
-        await tester.pumpWidget(const SizedBox());
-      }
+        screen.dispose();
+      });
+      await tester.pumpWidget(const SizedBox());
     }
     debugDisableShadows = true;
   });
@@ -255,15 +326,11 @@ void main() {
                     ],
                   ),
                 ),
-                const SizedBox(
-                  width: 196,
-                  child: FittedBox(
-                    child: BoardMark(
-                      die: DieView(value: 6, rollTime: null, size: dieSize),
-                    ),
-                  ),
+                const CustomPaint(
+                  size: Size.square(236),
+                  painter: BoardScene(),
                 ),
-                const SizedBox(width: space24 * 1.5),
+                const SizedBox(width: space16),
               ],
             ),
           ),

@@ -23,15 +23,18 @@ class DiePainter extends CustomPainter {
   final DieThrow die;
   final Animation<double> progress;
 
+  // Only the script of the store images turns it off (user choice).
+  static bool castsShadow = true;
+
   @override
   void paint(Canvas canvas, Size size) {
     final edge = size.shortestSide;
     final half = edge / 2;
     final (:turn, :lift) = die.at(progress.value);
     final spread = 1 + lift / 2;
-    canvas
-      ..translate(size.width / 2, size.height / 2)
-      ..drawOval(
+    canvas.translate(size.width / 2, size.height / 2);
+    if (castsShadow) {
+      canvas.drawOval(
         Rect.fromCenter(
           center: Offset(lift * half * 0.25, half * (0.75 + lift * 0.3)),
           width: edge * 0.95 * spread,
@@ -43,8 +46,9 @@ class DiePainter extends CustomPainter {
             BlurStyle.normal,
             half * (0.12 + lift * 0.2),
           ),
-      )
-      ..scale(1 + lift / 6);
+      );
+    }
+    canvas.scale(1 + lift / 6);
 
     // The faces turned to the viewer, never more than three.
     final faces = <(int, Matrix4, double, double)>[];
@@ -100,13 +104,11 @@ class DiePainter extends CustomPainter {
     for (final (value, placed, light, facing) in faces) {
       // A face pulls in as it turns away, or it would stick out past the round edge.
       final reach = (1 - sqrt(1 - facing * facing)) / facing;
+      final flatHalf = inner + round * reach;
       final flat = Path()
         ..addRRect(
           RRect.fromRectAndRadius(
-            Rect.fromCircle(
-              center: Offset.zero,
-              radius: (inner + round * reach) * 0.98,
-            ),
+            Rect.fromCircle(center: Offset.zero, radius: flatHalf * 0.98),
             Radius.circular(round),
           ),
         );
@@ -117,7 +119,8 @@ class DiePainter extends CustomPainter {
         )
         ..save()
         ..transform(placed.storage);
-      _drawPips(canvas, value, half);
+      // The pips pull in with their face, or the outer ones are cut off.
+      _drawPips(canvas, value, flatHalf);
       canvas.restore();
     }
   }

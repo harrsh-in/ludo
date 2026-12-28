@@ -8,5 +8,5 @@ Offline Ludo game for Android. Built, with Settings, sounds, our own icon and th
 - Technical decisions of the app: `mem:mobile`
 - Server, web and secrets: `mem:server`
 - Look rules that hold besides the UI spec: `mem:ui`
-- Play Store page: `docs/store/listing.md`; its images are written by `mobile/tool/store_images_test.dart`
+- Play Store page: `docs/store/listing.md`; its images and the app icon are written by `mobile/tool/store_images_test.dart`
 - Release steps: `docs/release.md` for the app, `docs/api-release.md` for the server. Daily work on the server: `docs/server.md`

@@ -73,14 +73,12 @@ Suggested answers, true for this version. Change them before an update adds ads 
 
 ## Images
 
-In `images/`, written by `flutter test tool/store_images_test.dart` in `mobile/`. The icon is `icon-512.png`.
+The icon and the images are written by `flutter test tool/store_images_test.dart` in `mobile/`.
 
 | Play Console field   | Files                        |
 | -------------------- | ---------------------------- |
 | App icon             | `icon-512.png`               |
 | Feature graphic      | `images/feature-graphic.jpg` |
 | Phone screenshots    | `images/phone/`              |
-| 7-inch screenshots   | `images/tablet-7/`           |
-| 10-inch screenshots  | `images/tablet-10/`          |
 
 A preview video is optional and not made.

@@ -5,7 +5,7 @@ The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user h
 - Turn words over the board show one at a time, with a gap between turns so they can be read. The gap stays short, as "No move" is very frequent at the start (user choice). Words and times: the two specs.
 - The look is a rich game look, for all screens: Baloo 2 font, framed board (user choice). Keep it flat: no edge under buttons, no shading on pins or tokens, no glass-like shine, no heavy shadows. Only the board has a little depth.
 - Pop-ups (dialogs, bottom sheets) have our own design in the same look (user choice).
-- App icon: the four seat color yards, the white track cross and the die showing six (user choice).
+- App icon: a 3D die showing six on a 3D board with the four seat color yards, on deep blue (user choice). The flat rule above is for the app screens: the icon and the Play Store art have 3D dice, and the board has light and depth. A die in those pictures has shaded sides, as all white looked flat, and casts no shadow below it (user choice).
 - Colors stay the light and dark `nudge` palette with the blue accent, not one wine palette for both modes (user choice).
 - The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - The die should look like a real one: no thick grey rim, and a plain white face with no grey lower part (user choice).
