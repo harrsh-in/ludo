@@ -132,30 +132,33 @@ class DieThrow {
   }
 
   // The face that is most on top at [progress].
-  int frontAt(double progress) {
-    final depth = at(progress).turn.getRow(2).xyz;
-    return _values.reduce(
-      (first, second) =>
-          depth.dot(_normals[first] ?? depth) <=
-              depth.dot(_normals[second] ?? depth)
-          ? first
-          : second,
-    );
-  }
+  int frontAt(double progress) => _front(_depthAt(progress));
 
   // Whether the face with [value] pips is clearly in sight at [progress].
-  bool shows(int value, double progress) =>
-      at(progress).turn.getRow(2).xyz.dot(_normals[value] ?? Vector3.zero()) <
-      -0.3;
+  bool shows(int value, double progress) => _shows(value, _depthAt(progress));
+
+  // How the die at [progress] turns its faces to the viewer.
+  Vector3 _depthAt(double progress) => at(progress).turn.getRow(2).xyz;
+
+  static int _front(Vector3 depth) => _values.reduce(
+    (first, second) =>
+        depth.dot(_normals[first] ?? depth) <=
+            depth.dot(_normals[second] ?? depth)
+        ? first
+        : second,
+  );
+
+  static bool _shows(int value, Vector3 depth) =>
+      depth.dot(_normals[value] ?? Vector3.zero()) < -0.3;
 
   // All six faces are seen, and [to] does not come on top just before the end, leave and come back.
   bool _isFair(int to) {
     final unseen = _values.toSet();
     final faces = <int>[];
     for (var step = _samples; step >= 0; step--) {
-      final progress = step / _samples;
-      unseen.removeWhere((value) => shows(value, progress));
-      final face = frontAt(progress);
+      final depth = _depthAt(step / _samples);
+      unseen.removeWhere((value) => _shows(value, depth));
+      final face = _front(depth);
       if (faces.lastOrNull != face) faces.add(face);
     }
     return unseen.isEmpty && (faces.length < 3 || faces[2] != to);
