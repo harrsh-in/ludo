@@ -1,5 +1,6 @@
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
+import 'package:ludo/features/new_game/bot_names.dart';
 
 // One player of the game being set up.
 class Player {
@@ -52,8 +53,25 @@ class NewGame {
 
   String nameOf(int index) {
     final Player(:isBot, :botName, :name, :defaultName) = players[index];
-    if (isBot) return botName;
-    return name.trim().isEmpty ? defaultName : name.trim();
+    if (!isBot) return name.trim().isEmpty ? defaultName : name.trim();
+    // A bot gives up its name only while a person has it, and then takes one that no other bot holds (user choice).
+    final taken = {
+      for (final (other, player) in players.indexed)
+        if (!player.isBot) nameOf(other).toLowerCase(),
+    };
+    bool isFree(String candidate) => !taken.contains(candidate.toLowerCase());
+    if (isFree(botName)) return botName;
+    final held = {
+      for (final player in players)
+        if (player.isBot) player.botName,
+    };
+    final lostBefore = players
+        .take(index)
+        .where((other) => other.isBot && !isFree(other.botName))
+        .length;
+    return botNames
+        .where((spare) => isFree(spare) && !held.contains(spare))
+        .elementAt(lostBefore);
   }
 
   // The person who picked [color].

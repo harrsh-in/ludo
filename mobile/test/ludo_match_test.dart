@@ -222,10 +222,15 @@ void main() {
   test('a saved match loads as it was', () {
     final match = LudoMatch(
       seats: [
-        const Seat(color: red, name: 'Asha', tokens: [56, 56, 56, 56], rank: 1),
-        const Seat(color: green, name: 'Grace', isBot: true, captures: 2),
-        const Seat(color: yellow, name: 'Ravi', tokens: [0, 51, -1, 14]),
-        const Seat(color: blue, name: 'Henry', sixes: 3),
+        const Seat(
+          color: red,
+          name: 'Kabir',
+          tokens: [56, 56, 56, 56],
+          rank: 1,
+        ),
+        const Seat(color: green, name: 'Rohan', isBot: true, captures: 2),
+        const Seat(color: yellow, name: 'Kiara', tokens: [0, 51, -1, 14]),
+        const Seat(color: blue, name: 'Navya', sixes: 3),
       ],
       activeSeatIndex: yellow.index,
       consecutiveSixes: 1,

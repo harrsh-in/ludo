@@ -8,7 +8,7 @@ class NewGameNotifier extends Notifier<NewGame> {
   @override
   NewGame build() {
     final playerName = ref.read(playerNameProvider) ?? '';
-    return NewGame.start(playerName, pickBotNames(playerName));
+    return NewGame.start(playerName, pickBotNames());
   }
 
   void change(NewGame Function(NewGame game) update) => state = update(state);

@@ -54,19 +54,19 @@ void main() {
 
   testWidgets('the name is changed here, not on Home', (tester) async {
     await startApp(tester);
-    await tap(tester, find.text('Harsh'));
+    await tap(tester, find.text('Kabir'));
     expect(find.byType(TextField), findsNothing);
 
     await tap(tester, find.byTooltip('Settings'));
-    await tap(tester, find.text('Harsh'));
-    await tester.enterText(find.byType(TextField), 'Asha');
+    await tap(tester, find.text('Kabir'));
+    await tester.enterText(find.byType(TextField), 'Navya');
     await tester.pump();
     await tap(tester, find.text('Save name'));
-    expect(find.text('Asha'), findsOneWidget);
+    expect(find.text('Navya'), findsOneWidget);
 
     await tap(tester, find.byTooltip('Back'));
-    expect(find.text('Asha'), findsOneWidget);
-    expect(await SharedPreferencesAsync().getString('player_name'), 'Asha');
+    expect(find.text('Navya'), findsOneWidget);
+    expect(await SharedPreferencesAsync().getString('player_name'), 'Navya');
   });
 
   testWidgets('the theme chosen wins over the phone and stays', (tester) async {

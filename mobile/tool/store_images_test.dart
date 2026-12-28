@@ -16,6 +16,7 @@ import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
+import 'package:ludo/features/new_game/bot_names.dart';
 import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,8 +39,7 @@ const _densities = {
 const _layer = 108.0;
 const _seen = 72.0;
 // A made-up player: the page is public.
-const _player = {'player_name': 'Asha'};
-const _names = ['Asha', 'Ravi', 'Meena', 'Kabir'];
+final _player = {'player_name': botNames.first};
 
 // The screen of the phone the screenshots are taken on, 9:16.
 const _phone = Size(360, 640);
@@ -54,7 +54,7 @@ LudoMatch _match({
     for (final color in SeatColor.values)
       Seat(
         color: color,
-        name: _names[color.index],
+        name: botNames[color.index],
         isBot: color != SeatColor.red,
         tokens: tokens[color.index],
         rank: ranks[color.index],

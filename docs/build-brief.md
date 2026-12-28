@@ -74,7 +74,7 @@ Next: the release on Google Play ([release.md](release.md)).
 - A tune loops before a game and stops at the first die roll; no music in Settings (user choice). The rule is in `LUDO_UI_SPEC.md`, under Sounds.
 - The tune (`mobile/assets/sounds/music.wav`) is `ncone-gentle-melody-loop-643935.mp3` from Pixabay, same license. It is a 16 bit 44.1 kHz stereo WAV with the silence cut off both ends, as an MP3 leaves a gap in every loop.
 - Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).
-- No player has a color until they pick one, on New Game (user choice). Bots have random English names.
+- No player has a color until they pick one, on New Game (user choice). Bot names are Kabir, Rohan, Kiara and Navya, in a random order (user choice).
 - One fixed set of standard Ludo rules for everyone, with no settings (user choice).
 - A rule that is unclear follows the common Ludo rules, looked up and not asked (user choice).
 - A random player rolls first. A match ends only when one player is left (user choice).

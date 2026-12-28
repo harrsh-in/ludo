@@ -40,9 +40,10 @@ class _PlayerRowState extends ConsumerState<PlayerRow> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final index = widget.index;
-    final (player, seatColor) = ref.watch(
+    final (player, name, seatColor) = ref.watch(
       newGameProvider.select(
-        (game) => (game.players[index], game.colorOf(index)),
+        (game) =>
+            (game.players[index], game.nameOf(index), game.colorOf(index)),
       ),
     );
     final notifier = ref.read(newGameProvider.notifier);
@@ -74,10 +75,7 @@ class _PlayerRowState extends ConsumerState<PlayerRow> {
               spacing: space2,
               children: [
                 if (player.isBot)
-                  Text(
-                    player.botName,
-                    style: headingStyle.copyWith(color: colors.muted),
-                  )
+                  Text(name, style: headingStyle.copyWith(color: colors.muted))
                 else
                   NameField(
                     controller: _controller,

@@ -28,16 +28,16 @@ void main() {
     expect(canSave(tester), isFalse);
     expect(find.byType(WelcomeScreen), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), ' Asha ');
+    await tester.enterText(find.byType(TextField), ' Kabir ');
     await tester.pump();
     await tap(tester, find.text('Save name'));
-    expect(find.text('Asha'), findsOneWidget);
+    expect(find.text('Kabir'), findsOneWidget);
 
     // A later start goes straight to Home.
     await tester.pumpWidget(const SizedBox());
     await startApp(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Asha'), findsOneWidget);
+    expect(find.text('Kabir'), findsOneWidget);
   });
 
   testWidgets('storage that fails keeps the app open and says so', (
@@ -46,7 +46,7 @@ void main() {
     useFailingStorage();
     await startApp(tester);
 
-    await submit(tester, 'Asha');
+    await submit(tester, 'Kabir');
     expect(find.text(saveFailedMessage), findsOneWidget);
     expect(find.byType(WelcomeScreen), findsOneWidget);
   });

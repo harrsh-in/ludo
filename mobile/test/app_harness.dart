@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-const savedName = {'player_name': 'Harsh'};
+const savedName = {'player_name': 'Kabir'};
 
 // What the app asked the speaker to play, since it started.
 final playedSounds = <Sound>[];

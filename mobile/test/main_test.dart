@@ -42,7 +42,7 @@ void main() {
     // The first start.
     useStorage();
     await startApp(tester, screen: const Size(320, 480));
-    await tester.enterText(find.byType(TextField), 'Harshvardhanaa');
+    await tester.enterText(find.byType(TextField), 'Kabir Kiara Ro');
     await tester.pump();
     await tester.ensureVisible(find.byType(FilledButton));
     await tap(tester, find.byType(FilledButton));
@@ -52,7 +52,7 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     await tap(tester, find.byTooltip('Settings'));
-    await tap(tester, find.text('Harshvardhanaa'));
+    await tap(tester, find.text('Kabir Kiara Ro'));
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Privacy policy'));

@@ -4,7 +4,7 @@ import 'package:ludo/features/new_game/bot_names.dart';
 import 'package:ludo/features/new_game/new_game.dart';
 
 void main() {
-  final start = NewGame.start('Harsh', ['Oliver', 'Grace', 'Henry']);
+  final start = NewGame.start('Kabir', ['Rohan', 'Kiara', 'Navya']);
   List<SeatColor?> colorsOf(NewGame game) => [
     for (var index = 0; index < game.players.length; index++)
       game.colorOf(index),
@@ -55,10 +55,10 @@ void main() {
     expect(
       [for (final seat in seats) (seat.color, seat.name, seat.isBot)],
       [
-        (SeatColor.yellow, 'Harsh', false),
-        (SeatColor.red, 'Oliver', true),
-        (SeatColor.green, 'Grace', true),
-        (SeatColor.blue, 'Henry', true),
+        (SeatColor.yellow, 'Kabir', false),
+        (SeatColor.red, 'Rohan', true),
+        (SeatColor.green, 'Kiara', true),
+        (SeatColor.blue, 'Navya', true),
       ],
     );
   });
@@ -66,17 +66,23 @@ void main() {
   test('a blank name falls back to the default', () {
     final game = start.setBot(1, isBot: false);
     expect(game.nameOf(1), 'Player 2');
-    expect(game.rename(1, ' Asha ').nameOf(1), 'Asha');
-    expect(game.rename(0, '  ').nameOf(0), 'Harsh');
-    expect(game.nameOf(2), 'Grace');
+    expect(game.rename(1, ' Navya ').nameOf(1), 'Navya');
+    expect(game.rename(0, '  ').nameOf(0), 'Kabir');
+    expect(game.nameOf(2), 'Kiara');
   });
 
-  test('bot names differ from each other and from the player', () {
-    for (var attempt = 0; attempt < 50; attempt++) {
-      final names = pickBotNames('emma');
-      expect(names.toSet(), hasLength(3));
-      expect(botNames, containsAll(names));
-      expect(names, isNot(contains('Emma')));
-    }
+  test('a bot whose name a person has takes a spare one', () {
+    final two = start.setBot(1, isBot: false).rename(1, 'kiara');
+    expect([two.nameOf(2), two.nameOf(3)], ['Rohan', 'Navya']);
+
+    // Two names are taken, so both bots change.
+    final both = two.rename(0, 'Navya');
+    expect([both.nameOf(2), both.nameOf(3)], ['Kabir', 'Rohan']);
+  });
+
+  test('bot names differ from each other', () {
+    final names = pickBotNames();
+    expect(names.toSet(), hasLength(3));
+    expect(botNames, containsAll(names));
   });
 }

@@ -17,7 +17,9 @@
 - The Play Store page has phone screenshots only, none for tablets (user choice).
 - The Google Play upload key is the one of the Nudge app (user choice).
 - Home has one Play Now button, no mode cards. New Game decides the mode with a Bot switch per player; the profile player is always human (user choice).
-- No color is preset for anyone. Each person picks on New Game, bots take the rest and have random English names (user choice).
+- No color is preset for anyone. Each person picks on New Game, bots take the rest and have random names (user choice).
+- Every made-up name (bots, store images, examples, tests) is one of Kabir, Rohan, Kiara and Navya (user choice).
+- No bot shares a name with a person: it takes the unused one of the four (user choice).
 - Architecture, packages and code follow best practices and industry standards, after research (user choice). The co-developer's prompt only explains the scope.
 - The skeleton was copied from `../nudge`, a habit app of the user. Server or app features that are needed again can be copied from there.
 - `api/` and `web/` stay, though v1 does not use them (user choice).

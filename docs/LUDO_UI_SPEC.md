@@ -87,7 +87,7 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
 - **4 player rows.** The first is the profile player: always human, no switch. The other three start as bots and have a **Bot** switch, so any of the 4 modes can be set.
   - Left: token dot. No color is chosen in advance. A human taps the dot and picks a color in a bottom sheet. A color of another player is dimmed and shows that player's name. A tap on their own color clears it. The color name is written under the player's name.
   - Human: name field. The first is filled with the profile name (a change here is for this game only), the others with `"Player 2"`, `"Player 3"`, `"Player 4"`. Max length `14`, blank falls back to the default. A tap selects the whole name.
-  - Bot: disabled row with a random English name and a robot icon. Bots take the leftover colors once every human has picked.
+  - Bot: disabled row with a random name out of Kabir, Rohan, Kiara and Navya, and a robot icon. A bot whose name a person has takes the unused one. Bots take the leftover colors once every human has picked.
 - **Sticky Start Game button** above the reserved bottom banner ad slot, disabled until every human has a color.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height).
 
@@ -137,7 +137,7 @@ Designed strictly for portrait phones so **every element is visible at once with
   - `"Roll again!"`
   - `"Cut!"`
   - `"Three 6s! Turn lost"`
-  - `"<player name>'s turn"`, for a person or a bot, when the turn passes and for the first turn on screen, for example `"Alice's turn"`, in the same look as the others
+  - `"<player name>'s turn"`, for a person or a bot, when the turn passes and for the first turn on screen, for example `"Kabir's turn"`, in the same look as the others
 
 #### 3D Die Box
 - Only the box of the player to play holds the **3D cube** (`~40dp`), tinted and framed in that color, like the turn badge. The other boxes are empty and quiet. A roll throws the die inside that box (section 5).

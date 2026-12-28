@@ -32,7 +32,7 @@ void main() {
   testWidgets('a game starts once the player has a color', (tester) async {
     await openNewGame(tester);
     expectNoScroll(tester);
-    expect(typed(tester, 0), 'Harsh');
+    expect(typed(tester, 0), 'Kabir');
     expect(find.text('Pick a color'), findsOneWidget);
     // The three bot rows cannot be edited.
     expect(find.byType(TextField), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
         .match
         .seats;
     expect(seats.map((seat) => seat.color), SeatColor.values);
-    expect((seats[2].name, seats[2].isBot), ('Harsh', false));
+    expect((seats[2].name, seats[2].isBot), ('Kabir', false));
     expect(seats.where((seat) => seat.isBot), hasLength(3));
 
     await tap(tester, find.byTooltip('Back'));
@@ -67,21 +67,30 @@ void main() {
     expect(canStart(tester), isFalse);
   });
 
+  testWidgets('a bot gives up the name a person types', (tester) async {
+    await openNewGame(tester);
+    await tap(tester, inRow(1, find.byType(Switch)));
+    final botName = tester.widget<Text>(inRow(2, find.byType(Text)).first).data;
+    await tester.enterText(inRow(1, find.byType(TextField)), '$botName');
+    await tester.pump();
+    expect(inRow(2, find.text('$botName')), findsNothing);
+  });
+
   testWidgets('every person gives a name and takes a free color', (
     tester,
   ) async {
     await openNewGame(tester);
     await tap(tester, inRow(1, find.byType(Switch)));
     expect(typed(tester, 1), 'Player 2');
-    await tester.enterText(inRow(1, find.byType(TextField)), 'Asha');
+    await tester.enterText(inRow(1, find.byType(TextField)), 'Rohan');
     await openSheet(tester, 1);
     await tap(tester, choice('Red'));
     expect(canStart(tester), isFalse);
 
-    // Red belongs to Asha, so it cannot be taken.
+    // Red belongs to Rohan, so it cannot be taken.
     await openSheet(tester, 0);
     expect(
-      find.descendant(of: choice('Red'), matching: find.text('Asha')),
+      find.descendant(of: choice('Red'), matching: find.text('Rohan')),
       findsOneWidget,
     );
     expect(
@@ -99,6 +108,6 @@ void main() {
     // Back to a bot and again to a person: the typed name is still there.
     await tap(tester, inRow(1, find.byType(Switch)));
     await tap(tester, inRow(1, find.byType(Switch)));
-    expect(typed(tester, 1), 'Asha');
+    expect(typed(tester, 1), 'Rohan');
   });
 }
