@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/engine/board.dart';
 import 'package:ludo/engine/ludo_match.dart';
@@ -6,37 +8,13 @@ import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/engine/secure_rng.dart';
 
-const red = SeatColor.red;
-const green = SeatColor.green;
-const yellow = SeatColor.yellow;
-const blue = SeatColor.blue;
-
-// Every token not named is in its yard.
-LudoMatch matchOf({
-  Map<SeatColor, List<int>> tokens = const {},
-  Map<SeatColor, int> ranks = const {},
-  SeatColor turn = red,
-}) => LudoMatch(
-  seats: [
-    for (final color in SeatColor.values)
-      Seat(
-        color: color,
-        name: color.label,
-        tokens: tokens[color] ?? Seat.inYard,
-        rank: ranks[color],
-      ),
-  ],
-  activeSeatIndex: turn.index,
-);
+import 'matches.dart';
 
 // Rolls [die] and, when a token can move, moves [token].
 LudoMatch play(LudoMatch match, int die, [int token = 0]) {
   final (rolled, outcome) = match.roll(die);
   return outcome == RollOutcome.canMove ? rolled.move(token) : rolled;
 }
-
-List<int> tokensOf(LudoMatch match, SeatColor color) =>
-    match.seats[color.index].tokens;
 
 void main() {
   test('1: 1 to 5 with every token in the yard passes the turn', () {
@@ -226,6 +204,77 @@ void main() {
 
   test('a token that cannot move is refused', () {
     expect(() => matchOf().roll(6).$1.move(4), throwsArgumentError);
+  });
+
+  test('a saved match loads as it was', () {
+    final match = LudoMatch(
+      seats: [
+        const Seat(color: red, name: 'Asha', tokens: [56, 56, 56, 56], rank: 1),
+        const Seat(color: green, name: 'Grace', isBot: true, captures: 2),
+        const Seat(color: yellow, name: 'Ravi', tokens: [0, 51, -1, 14]),
+        const Seat(color: blue, name: 'Henry', sixes: 3),
+      ],
+      activeSeatIndex: yellow.index,
+      consecutiveSixes: 1,
+      die: 6,
+    );
+    final saved = jsonEncode(match);
+    expect(jsonEncode(LudoMatch.fromJson(jsonDecode(saved))), saved);
+  });
+
+  test('a save that play could not have made is refused', () {
+    // A change to the save of a new match, with one seat changed where given.
+    Object? broken(
+      Map<String, Object?> change, [
+      Map<String, Object?> redSeat = const {},
+    ]) {
+      final saved = jsonDecode(jsonEncode(matchOf())) as Map<String, dynamic>;
+      final seats = saved['seats'] as List<dynamic>;
+      (seats.first as Map<String, dynamic>).addAll(redSeat);
+      return {...saved, ...change};
+    }
+
+    for (final json in [
+      null,
+      'text',
+      <String, Object?>{},
+      broken({'schemaVersion': 2}),
+      broken({'seats': <Object?>[]}),
+      broken({'activeSeatIndex': 4}),
+      broken({'activeSeatIndex': -1}),
+      broken({'consecutiveSixes': 3}),
+      broken({'consecutiveSixes': -1}),
+      broken({'lastDieValue': 7}),
+      broken({'lastDieValue': 0}),
+      // Nothing can move on a 5 with every token in the yard.
+      broken({'lastDieValue': 5}),
+      broken({}, {'color': 'GREEN'}),
+      broken({}, {
+        'tokens': [0, 0, 0],
+      }),
+      broken({}, {
+        'tokens': [57, 0, 0, 0],
+      }),
+      broken({}, {
+        'tokens': [-2, 0, 0, 0],
+      }),
+      broken({}, {'rank': 1}),
+      // A place that skips the first one.
+      broken(
+        {'activeSeatIndex': 1},
+        {
+          'tokens': [56, 56, 56, 56],
+          'rank': 2,
+        },
+      ),
+      // A finished seat cannot be the one to play.
+      broken({}, {
+        'tokens': [56, 56, 56, 56],
+        'rank': 1,
+      }),
+    ]) {
+      expect(() => LudoMatch.fromJson(json), throwsFormatException);
+    }
   });
 
   test('a match starts with a random player and seats in turn order', () {

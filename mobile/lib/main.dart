@@ -4,15 +4,23 @@ import 'package:ludo/core/app_theme.dart';
 import 'package:ludo/core/haptics.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/router.dart';
+import 'package:ludo/features/game/saved_match.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Read before the first frame, so Home never flashes before the name screen.
-  final (name, _) = await (readPlayerName(), loadHaptics()).wait;
+  final (name, match, _) = await (
+    readPlayerName(),
+    readSavedMatch(),
+    loadHaptics(),
+  ).wait;
   runApp(
     ProviderScope(
-      overrides: [playerNameProvider.overrideWith(() => PlayerName(name))],
+      overrides: [
+        playerNameProvider.overrideWith(() => PlayerName(name)),
+        savedMatchProvider.overrideWith(() => SavedMatch(match)),
+      ],
       child: const LudoApp(),
     ),
   );

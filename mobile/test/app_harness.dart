@@ -1,11 +1,20 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 const savedName = {'player_name': 'Harsh'};
+
+// A phone with a match to resume.
+Map<String, Object> savedGame(LudoMatch match) => {
+  ...savedName,
+  'saved_match': jsonEncode(match),
+};
 
 // What the phone holds before the app starts.
 void useStorage([Map<String, Object> saved = const {}]) =>

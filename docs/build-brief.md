@@ -48,8 +48,8 @@ One step at a time. A step starts when the one before it passes.
 Done: setup, the name on first start, Home and New Game.
 
 1. Done: the rule engine and its tests.
-2. State: turn state machine, bot, saved game, the Resume Match card.
-3. UI: Game, Game Over.
+2. Done: turn state machine, bot, saved game, the Resume Match card.
+3. UI: Game, Game Over. It replaces the text stand-in of the Game screen (`match_stand_in.dart`, `stand_in_seat.dart`) and draws the die and token animations over the step lengths of the match state.
 4. `flutter analyze` and `flutter test` clean, then a short note on how to run the app.
 
 ## Decisions so far

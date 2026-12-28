@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/haptic_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +16,8 @@ class BackBar extends StatelessWidget implements PreferredSizeWidget {
     leading: HapticIconButton(
       icon: Icons.arrow_back,
       tooltip: 'Back',
-      onPressed: () => context.pop(),
+      // Not context.pop, which would skip a screen that asks before it closes.
+      onPressed: () => Navigator.maybePop(context),
     ),
     title: Text(title),
   );

@@ -1,6 +1,7 @@
 import 'package:ludo/engine/board.dart';
 import 'package:ludo/engine/roll_outcome.dart';
 import 'package:ludo/engine/seat.dart';
+import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/engine/secure_rng.dart';
 
 // The rules of a match (docs/LUDO_RULES.md). It never changes: a roll and a move give a new match.
@@ -22,6 +23,33 @@ class LudoMatch {
     );
   }
 
+  // The saved form of docs/LUDO_RULES.md section 9. A match that is over or could not come from play is refused.
+  factory LudoMatch.fromJson(Object? json) {
+    if (json
+        case {
+          'schemaVersion': _schemaVersion,
+          'activeSeatIndex': final int activeSeatIndex,
+          'consecutiveSixes': final int consecutiveSixes,
+          'lastDieValue': final int? die,
+          'seats': final List<Object?> saved,
+        }
+        when saved.length == SeatColor.values.length) {
+      final match = LudoMatch(
+        seats: [
+          for (final color in SeatColor.values)
+            Seat.fromJson(saved[color.index], color),
+        ],
+        activeSeatIndex: activeSeatIndex,
+        consecutiveSixes: consecutiveSixes,
+        die: die,
+      );
+      if (match._isResumable) return match;
+    }
+    throw const FormatException('not a match');
+  }
+
+  static const _schemaVersion = 1;
+
   // One per color, in turn order.
   final List<Seat> seats;
   final int activeSeatIndex;
@@ -38,6 +66,14 @@ class LudoMatch {
     if (die case final die?)
       for (final (token, steps) in activeSeat.tokens.indexed)
         token: ?_targetOf(steps, die),
+  };
+
+  Map<String, Object?> toJson() => {
+    'schemaVersion': _schemaVersion,
+    'activeSeatIndex': activeSeatIndex,
+    'consecutiveSixes': consecutiveSixes,
+    'lastDieValue': die,
+    'seats': seats,
   };
 
   // The match after [value] was rolled. The turn is already passed on when nothing can be moved.
@@ -99,6 +135,21 @@ class LudoMatch {
         !hasFinished &&
         (die == dieSides || captured > 0 || target == homeSteps);
     return hasBonusRoll || moved.isOver ? moved : moved._nextTurn();
+  }
+
+  // What a saved match must hold to be played on. The active seat is checked before anything reads it.
+  bool get _isResumable {
+    final places = [for (final seat in seats) ?seat.rank]..sort();
+    return places.indexed.every((place) => place.$2 == place.$1 + 1) &&
+        activeSeatIndex >= 0 &&
+        activeSeatIndex < seats.length &&
+        !activeSeat.isFinished &&
+        consecutiveSixes >= 0 &&
+        consecutiveSixes < 3 &&
+        switch (die) {
+          null => true,
+          final die => die >= 1 && die <= dieSides && legalMoves.isNotEmpty,
+        };
   }
 
   static int _finishedIn(List<Seat> seats) =>

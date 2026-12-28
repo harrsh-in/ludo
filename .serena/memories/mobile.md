@@ -4,3 +4,5 @@
 - 100% line coverage of `mobile/lib`, checked by `scripts/check.sh`. Code that never runs in a test is marked with `coverage:ignore`.
 - Tests on a device run on a connected phone only, never on a simulator or emulator on this computer (user rule).
 - Android backup and device transfer are off.
+- A roll or move is decided and saved when it starts, and shown when its step time ends, so closing the app never gives a new roll.
+- Step lengths live in the match state, not in widgets: animations fill them, and a missed animation callback cannot freeze a match.

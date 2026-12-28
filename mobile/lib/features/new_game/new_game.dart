@@ -1,3 +1,4 @@
+import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
 
 // One player of the game being set up.
@@ -71,6 +72,13 @@ class NewGame {
         .where((color) => ownerOf(color) == null)
         .elementAt(botsBefore);
   }
+
+  // The seats of the match. Only a game that can start has a color for everyone.
+  List<Seat> get seats => [
+    for (final (index, player) in players.indexed)
+      if (colorOf(index) case final color?)
+        Seat(color: color, name: nameOf(index), isBot: player.isBot),
+  ];
 
   NewGame rename(int index, String name) => _replace(
     index,

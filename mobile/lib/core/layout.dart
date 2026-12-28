@@ -42,3 +42,13 @@ const topCorners = BorderRadius.vertical(top: _corner);
 const fadeDuration = Duration(milliseconds: 150);
 const slideDuration = Duration(milliseconds: 250);
 const motionCurve = Curves.easeOutCubic;
+
+// The steps of a turn (docs/LUDO_RULES.md sections 5 and 8). A range is in milliseconds, and each time is drawn from it anew.
+const botRollWait = (400, 1100);
+const botMoveWait = (350, 900);
+const rollTime = (1000, 1600);
+const noMovesPause = Duration(milliseconds: 700);
+const threeSixesPause = Duration(milliseconds: 1100);
+const autoMovePause = Duration(milliseconds: 350);
+// For each square a token moves.
+const stepDuration = Duration(milliseconds: 150);

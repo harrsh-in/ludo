@@ -7,6 +7,7 @@ import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';
+import 'matches.dart';
 
 void main() {
   testWidgets('opens on Home and follows the theme of the phone', (
@@ -60,5 +61,24 @@ void main() {
     await tester.ensureVisible(find.bySemanticsLabel('Choose color').first);
     await tap(tester, find.bySemanticsLabel('Choose color').first);
     expect(find.byType(ColorChoice), findsNWidgets(4));
+  });
+
+  testWidgets('a saved match fits a small phone with large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // Four tokens to choose from is the longest the game screen gets.
+    useStorage(savedGame(matchOf(die: 6)));
+    await startApp(tester, screen: const Size(320, 480));
+
+    await tester.ensureVisible(find.text('Resume'));
+    await tap(tester, find.text('Resume'));
+    await tap(tester, find.byTooltip('Back'));
+    await tap(tester, find.text('Save & Exit'));
+    await tester.ensureVisible(find.byTooltip('Discard match'));
+    await tap(tester, find.byTooltip('Discard match'));
+    await tap(tester, find.text('Discard'));
+    expect(find.text('Resume'), findsNothing);
   });
 }

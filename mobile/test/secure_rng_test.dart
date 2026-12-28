@@ -18,6 +18,12 @@ void main() {
     expect(counts.values, everyElement(inInclusiveRange(800, 1200)));
   });
 
+  test('a range takes in both ends', () {
+    final counts = countsOf(1000, () => SecureGameRng.range(400, 403));
+    expect(counts.keys, unorderedEquals([400, 401, 402, 403]));
+    expect(SecureGameRng.delay((5, 5)), const Duration(milliseconds: 5));
+  });
+
   test('a pick has no bias for a place in the list', () {
     const items = [0, 1, 2, 3];
     final counts = countsOf(4000, () => SecureGameRng.pickOne(items));

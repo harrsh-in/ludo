@@ -13,6 +13,45 @@ class Seat {
     this.sixes = 0,
   });
 
+  // The saved form, with the names of docs/LUDO_RULES.md section 9. [color] is the one expected at this place.
+  factory Seat.fromJson(Object? json, SeatColor color) {
+    if (json
+        case {
+          'color': final String colorName,
+          'type': final String type,
+          'displayName': final String name,
+          'rank': final int? rank,
+          'captures': final int captures,
+          'sixes': final int sixes,
+          'tokens': [
+            final int first,
+            final int second,
+            final int third,
+            final int fourth,
+          ],
+        }
+        when colorName == color.name.toUpperCase()) {
+      final tokens = [first, second, third, fourth];
+      final isOnBoard = tokens.every(
+        (steps) => steps >= yardSteps && steps <= homeSteps,
+      );
+      // A place is taken with all tokens Home, and only then. The last place is never saved, as its match is over.
+      final isHome = tokens.every((steps) => steps == homeSteps);
+      if (isOnBoard && isHome == (rank != null)) {
+        return Seat(
+          color: color,
+          name: name,
+          isBot: type == 'BOT',
+          tokens: tokens,
+          rank: rank,
+          captures: captures,
+          sixes: sixes,
+        );
+      }
+    }
+    throw const FormatException('not a seat');
+  }
+
   static const inYard = [yardSteps, yardSteps, yardSteps, yardSteps];
 
   final SeatColor color;
@@ -26,6 +65,16 @@ class Seat {
   final int sixes;
 
   bool get isFinished => rank != null;
+
+  Map<String, Object?> toJson() => {
+    'color': color.name.toUpperCase(),
+    'type': isBot ? 'BOT' : 'HUMAN',
+    'displayName': name,
+    'rank': rank,
+    'captures': captures,
+    'sixes': sixes,
+    'tokens': tokens,
+  };
 
   int countAt(int cell) =>
       tokens.where((steps) => color.cellAt(steps) == cell).length;

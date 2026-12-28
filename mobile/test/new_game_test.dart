@@ -50,6 +50,19 @@ void main() {
     expect(game.setBot(1, isBot: true).ownerOf(SeatColor.blue), isNull);
   });
 
+  test('the choices become the seats of the match', () {
+    final seats = start.pick(0, SeatColor.yellow).seats;
+    expect(
+      [for (final seat in seats) (seat.color, seat.name, seat.isBot)],
+      [
+        (SeatColor.yellow, 'Harsh', false),
+        (SeatColor.red, 'Oliver', true),
+        (SeatColor.green, 'Grace', true),
+        (SeatColor.blue, 'Henry', true),
+      ],
+    );
+  });
+
   test('a blank name falls back to the default', () {
     final game = start.setBot(1, isBot: false);
     expect(game.nameOf(1), 'Player 2');

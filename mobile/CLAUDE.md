@@ -2,7 +2,7 @@
 
 Ludo for Android, 100% offline. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built so far: the name on first start, Home, New Game and the rule engine.
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built so far: the name on first start, Home, New Game, the rule engine, and the match state with bots, the saved game and the Resume Match card. The Game screen shows the match in words until the board is built.
 
 ## Always enforced
 
@@ -42,6 +42,9 @@ Before new UI or logic, check this table, then `lib/`.
 | The bar with back and a title        | `BackBar`                               |
 | A seat's token, the small board icon | `SeatToken`, `BoardMark`                |
 | Randomness                           | `SecureGameRng`                         |
+| A question before leaving or losing  | `askToConfirm`                          |
+| The saved match, saving it           | `savedMatchProvider`, `saveMatchOrTell` |
+| The turn, bots and step timing       | `gameProvider`, `core/layout.dart`      |
 | Moves, captures, places, turns       | `LudoMatch`                             |
 | Board numbers and safe squares       | `engine/board.dart`, `SeatColor.cellAt` |
 

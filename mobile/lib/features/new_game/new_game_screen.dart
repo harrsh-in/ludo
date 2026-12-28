@@ -7,7 +7,9 @@ import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat_color.dart';
+import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/new_game/new_game_provider.dart';
 import 'package:ludo/features/new_game/player_row.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,9 +36,7 @@ class NewGameScreen extends ConsumerWidget {
             ),
           MainButton(
             'Start Game',
-            onPressed: canStart
-                ? () => context.pushNamed(AppRoute.game.name)
-                : null,
+            onPressed: canStart ? () => _start(context, widgetRef) : null,
           ),
         ],
       ),
@@ -45,5 +45,12 @@ class NewGameScreen extends ConsumerWidget {
           PlayerRow(index),
       ],
     );
+  }
+
+  // The saved match is what the Game screen opens. It takes the place of an earlier one (rules section 9).
+  void _start(BuildContext context, WidgetRef widgetRef) {
+    final match = LudoMatch.start(widgetRef.read(newGameProvider).seats);
+    saveMatchOrTell(context, widgetRef, match);
+    context.pushNamed(AppRoute.game.name);
   }
 }

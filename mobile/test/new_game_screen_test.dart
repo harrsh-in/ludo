@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/widgets/tappable.dart';
+import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/game_screen.dart';
+import 'package:ludo/features/game/stand_in_seat.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:ludo/features/new_game/player_row.dart';
@@ -46,8 +48,17 @@ void main() {
 
     await tap(tester, find.text('Start Game'));
     expect(find.byType(GameScreen), findsOneWidget);
+    // The choices are the players of the match, in turn order.
+    final seats = tester
+        .widgetList<StandInSeat>(find.byType(StandInSeat))
+        .map((row) => row.seat)
+        .toList();
+    expect(seats.map((seat) => seat.color), SeatColor.values);
+    expect((seats[2].name, seats[2].isBot), ('Harsh', false));
+    expect(seats.where((seat) => seat.isBot), hasLength(3));
+
     await tap(tester, find.byTooltip('Back'));
-    await tap(tester, find.byTooltip('Back'));
+    await tap(tester, find.text('Save & Exit'));
     expect(find.byType(HomeScreen), findsOneWidget);
 
     // The next game starts with no colors.
