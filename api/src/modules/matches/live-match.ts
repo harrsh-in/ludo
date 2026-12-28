@@ -279,14 +279,17 @@ export class LiveMatch {
   async playAgain(playerId: string): Promise<void> {
     return this.#inTurn(async () => {
       const { hostId, people, status } = this.#state;
-      if (status !== 'finished' || playerId !== hostId) {
+      // Read before the save waits for anything, as a socket can close meanwhile. A host who is gone starts nothing.
+      const online = people
+        .map((person) => person.playerId)
+        .filter((other) => this.#connections.has(other));
+      const isAllowed =
+        status === 'finished' && playerId === hostId && online.includes(hostId);
+      if (!isAllowed) {
         return;
       }
       await this.#save(
         async (transaction) => {
-          const online = people
-            .map((person) => person.playerId)
-            .filter((other) => this.#connections.has(other));
           const busy = await lockedBusyPlayers(transaction, online);
           if (busy.includes(hostId)) {
             throw inAMatch();

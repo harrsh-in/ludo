@@ -10,6 +10,7 @@ import { botNames } from '../../engine/bot-names';
 import { legalMoves } from '../../engine/ludo-match';
 import { matchOf } from '../../test/matches';
 import { createTestApi } from '../../test/test-api';
+import { testLink } from '../../test/test-link';
 import { testLogger } from '../../test/test-logger';
 import { openSocket, until } from '../../test/test-socket';
 import { cleanUp } from './cleanup';
@@ -384,6 +385,17 @@ describe('people', () => {
     const back = await openSocket(api.app, host, matchId);
     await until(() => back.messages.length > 0);
     expect(back.turn()).toMatchObject({ match, timeLeftMs: 20_000, version });
+  });
+
+  it('who are host but gone start no next game', async () => {
+    const matchId = await running();
+    await api.database.update(matches).set({ status: 'finished' });
+    const match = await liveMatch(matchId);
+    match.connect(guest.player.id, testLink());
+    await match.playAgain(host.player.id);
+
+    expect(match.state).toMatchObject({ status: 'finished' });
+    expect(match.state.people).toHaveLength(2);
   });
 
   it('who open the match on another phone close the first one', async () => {

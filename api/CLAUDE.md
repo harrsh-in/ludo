@@ -12,6 +12,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 - If a planned change breaks a rule, stop and tell the user. Do not continue silently.
 - Never log values that a user typed. A Postgres error has them in `detail` (`src/lib/logger.ts`).
 - Every call to an outside service needs a time limit.
+- A socket can close while a save waits: read who is online (`Connections`) before the first `await` of an action that depends on it.
 - After a change, run `pnpm run check-types` and `pnpm run lint` in `api`.
 
 ## Never build these by hand
