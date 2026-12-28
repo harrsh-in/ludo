@@ -22,7 +22,7 @@ This scope is v1.
 
 ## v2
 
-Online multiplayer next to the offline game, being built (user choice). See [ONLINE.md](ONLINE.md).
+Online multiplayer next to the offline game (user choice). See [ONLINE.md](ONLINE.md).
 
 ## Must hold
 

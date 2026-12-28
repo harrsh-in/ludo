@@ -2,7 +2,7 @@
 
 ## The game
 
-Ludo, an Android game in Flutter. v1 is offline. v2, being built, adds online multiplayer next to the offline game. Before any plan or code of the game, read:
+Ludo, an Android game in Flutter. v1 is offline. v2 adds online multiplayer next to the offline game. Before any plan or code of the game, read:
 
 - `docs/LUDO_RULES.md`: what the game does.
 - `docs/LUDO_UI_SPEC.md`: how it looks.

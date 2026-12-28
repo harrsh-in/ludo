@@ -2,7 +2,7 @@
 
 How to put the API (`api/`) and the web pages (`web/`) on the server. Do part 1 once, in order. Do part 2 for every release.
 
-Other work: [running the server](server.md) and [the Android app](release.md). v1 of the game does not use the API.
+Other work: [running the server](server.md) and [the Android app](release.md). Online play needs the API, so release the server before the app that has online play. The offline game does not use it.
 
 The API listens on `127.0.0.1:8011` of the server. Before the first deploy, check that nothing else uses this port.
 
@@ -19,21 +19,22 @@ The API listens on `127.0.0.1:8011` of the server. Before the first deploy, chec
 
 In the dashboard of `harrsh.com`. The settings below, except DNS and the certificate, count for every site of the domain.
 
-- [ ] DNS: `A` records for `ludo` and `api-ludo` with the address of the server, "Proxied" on.
+- [x] DNS: `A` records for `ludo` and `api-ludo` with the address of the server, "Proxied" on.
 - [ ] SSL/TLS mode: "Full (strict)".
 - [x] SSL/TLS > Origin Server > Create Certificate, for `ludo.harrsh.com` and `api-ludo.harrsh.com`.
 - [x] SSL/TLS > Origin Server > Authenticated Origin Pulls: on.
 - [ ] "Always Use HTTPS": on.
 - [ ] Bot Fight Mode: off. It can block the app.
+- [ ] Network > WebSockets: on. Live games use it.
 
 ### Step 2: secrets
 
 Local work reads the Infisical environment `dev`, the server only `prod`.
 
-- [ ] Make a new Infisical project for this app and link it with `infisical init` in the root of this repository.
-- [ ] Make the environment `dev` as a copy of `prod`. Local commands fail without it. Keep the database and Redis passwords the same as long as the local Docker volume exists, as Postgres keeps the one it was made with.
-- [ ] Make a private R2 bucket for the backups, and a token that can read and write only that bucket.
-- [ ] Fill these in `prod`:
+- [x] Make a new Infisical project for this app and link it with `infisical init` in the root of this repository.
+- [x] Make the environment `dev` as a copy of `prod`. Local commands fail without it. Keep the database and Redis passwords the same as long as the local Docker volume exists, as Postgres keeps the one it was made with.
+- [x] Make a private R2 bucket for the backups, and a token that can read and write only that bucket.
+- [x] Fill these in `prod`:
 
 | Name                                               | Value                                                                                            |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -44,7 +45,7 @@ Local work reads the Infisical environment `dev`, the server only `prod`.
 | `RESTIC_PASSWORD`                                  | From `openssl rand -hex 32`. Keep a copy in a password manager: without it no backup can be read |
 | `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` | The R2 token                                                                                     |
 
-For Play Games sign in also `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential in Play Console. Without them people play as guests.
+- [ ] For Play Games sign in also `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential in Play Console. Without them people play as guests.
 
 `POSTGRES_USER` and `POSTGRES_DB` are needed too. The optional ones are in the [README](../README.md#setup), and their defaults are fine.
 
@@ -65,7 +66,7 @@ A new server also needs `authenticated_origin_pull_ca.pem` in `/etc/ssl/cloudfla
 
 ### Step 4: firewall
 
-- [ ] Allow only SSH and the web ports. Allow SSH before you turn the firewall on, or you lock yourself out.
+- [x] Allow only SSH and the web ports. Allow SSH before you turn the firewall on, or you lock yourself out.
 
 ### Step 5: deploy and test
 
@@ -78,7 +79,7 @@ A new server also needs `authenticated_origin_pull_ca.pem` in `/etc/ssl/cloudfla
 - [ ] Decide who gets the messages.
 - [ ] An uptime service calls `https://api-ludo.harrsh.com/health` every minute.
 - [ ] A message for log lines with `"level":"error"` or `"level":"fatal"`.
-- [ ] Decide where logs are kept and for how long, as they hold IP addresses.
+- [ ] Decide where logs are kept and for how long, as they hold IP addresses. The privacy page says the oldest are deleted to make room for new ones: Docker keeps 30 MB of the API's, and nginx needs log rotation on the server. A change of this goes into `web/public/privacy.html` and `delete-profile.html`.
 
 ## 2. Every release
 
@@ -103,7 +104,7 @@ A new server also needs `authenticated_origin_pull_ca.pem` in `/etc/ssl/cloudfla
 
 ## Full test
 
-Do it after the first deploy, and after a change to sign-in, nginx or the network.
+Do it after the first deploy, and after a change to sign-in, nginx or the network. `<code>` is the code of a lobby, or any 6 digits for the page alone.
 
 | Step                                                 | Expected                             |
 | ---------------------------------------------------- | ------------------------------------ |
@@ -111,6 +112,26 @@ Do it after the first deploy, and after a change to sign-in, nginx or the networ
 | Connect to the Postgres and Redis ports from outside | Refused                              |
 | Open the address with `http://`                      | It moves to `https://` or is refused |
 | Call `/health` 31 times within a minute              | The last one is 429                  |
+
+The socket, with the app on two phones (a release build talks to the live server):
+
+| Step                                                       | Expected                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------- |
+| Create a game on one, share it, join on the other, play    | Both show the same board at the same time             |
+| Airplane mode on one for 10 seconds                        | "Reconnecting...", then the game goes on              |
+| Close the app on one for a minute, then open it and return | The game is as the other one sees it                  |
+| Run `docker restart ludo-api` on the server during a game  | Both connect again, and a die already rolled stays    |
+
+The link:
+
+| Step                                                                | Expected                                           |
+| ------------------------------------------------------------------- | -------------------------------------------------- |
+| `curl -i https://ludo.harrsh.com/.well-known/assetlinks.json`       | 200, `content-type: application/json`, no redirect |
+| `curl https://ludo.harrsh.com/join/<code>`                          | The page with that code                            |
+| Tap a link on a phone without the app                               | The page with the code and the Google Play button  |
+| Tap a link on a phone with the app from Google Play                 | Ludo opens Play Online with the code filled in     |
+| `adb shell pm get-app-links com.harrsh.ludo` with that phone on USB | `ludo.harrsh.com: verified`                        |
+| Open <https://ludo.harrsh.com/delete-profile>                       | The page                                           |
 
 ## Sources
 

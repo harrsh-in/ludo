@@ -33,6 +33,19 @@ The key is the one of the Nudge app (user choice). Its file and password are in 
 - [ ] Create the app, then fill every form on the App content page and the store listing, from [store/listing.md](store/listing.md).
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
 
+### Online play and Play Games
+
+Once, before the first release with online play. Do them in this order.
+
+- [ ] Release the server ([api-release.md](api-release.md)), with `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET` in Infisical `prod`.
+- [ ] Copy the SHA-1 and SHA-256 of the **app signing key** (not the upload key): **Test and release > Setup > App signing**, or **Protected with Play > Play Store distribution > Manage Play app signing**, as Google's pages name both.
+- [ ] Play Games Services > Configuration > Credentials: add an Android credential for `com.harrsh.ludo` with that SHA-1, anti-piracy on. The one with the upload key stays, anti-piracy off.
+- [ ] Add that SHA-256 to `web/public/.well-known/assetlinks.json`, next to the upload key's, and deploy the web pages.
+- [ ] Google Cloud project `harrsh-ludo`: publish the OAuth consent screen. Its scopes include `games` and `games_lite`, which need no verification. If it shows a verification warning, check which other scope asks for it.
+- [ ] **Grow users > Play Games Services > Setup and management > Publishing**: publish. It needs the name, description, category and graphics filled. Do it at least 2 hours before the app release goes live.
+- [ ] **Manage account > Account details > About you**: declare the trader status.
+- [ ] Deploy the privacy and delete-profile pages, then fill the forms of [store/listing.md](store/listing.md).
+
 ## 2. Every release
 
 - [ ] All work is committed, and `git status` is clean.
