@@ -1,6 +1,4 @@
 // The 3D art of the app icon and the Play Store images: a die seen from an angle, and the board as a thick slab with that die on it.
-import 'dart:math';
-
 import 'package:ludo/core/die_throw.dart';
 import 'package:ludo/core/shade.dart';
 import 'package:ludo/core/widgets/board_frame.dart';
@@ -12,7 +10,7 @@ import 'package:vector_math/vector_math_64.dart' show Vector3;
 // The die is painted this big and then scaled, as the perspective of DiePainter depends on the size.
 const _dieSize = 240.0;
 
-// A die of side [edge] around [center] with [value] on top, turned in the picture by [roll]. Seen corner first and from above, so both sides get the same room for their pips. It casts no shadow (user choice).
+// A die of side [edge] around [center] with [value] on top, turned in the picture by [roll]. It casts no shadow (user choice).
 void paintSolidDie(
   Canvas canvas, {
   required Offset center,
@@ -20,10 +18,7 @@ void paintSolidDie(
   required int value,
   double roll = 0,
 }) {
-  final turn = Matrix4.rotationZ(roll)
-    ..rotateX(-0.8)
-    ..rotateZ(pi / 4)
-    ..multiply(DieThrow.still(value).at(0).turn);
+  final turn = cornerView(roll)..multiply(DieThrow.still(value).at(0).turn);
   canvas
     ..save()
     ..translate(center.dx, center.dy)

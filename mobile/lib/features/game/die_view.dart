@@ -8,6 +8,7 @@ class DieView extends StatefulWidget {
     required this.value,
     required this.rollTime,
     required this.size,
+    this.angled = false,
     super.key,
   });
 
@@ -15,6 +16,7 @@ class DieView extends StatefulWidget {
   // Set while the die rolls.
   final Duration? rollTime;
   final double size;
+  final bool angled;
 
   @override
   State<DieView> createState() => _DieViewState();
@@ -45,6 +47,6 @@ class _DieViewState extends State<DieView> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(widget.size),
-    painter: DiePainter(die: _die, progress: _roll),
+    painter: DiePainter(die: _die, progress: _roll, angled: widget.angled),
   );
 }

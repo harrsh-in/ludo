@@ -28,6 +28,11 @@ Matrix4 faceOf(int value) {
   return Matrix4.rotationY(-y)..rotateX(-x);
 }
 
+// A view from above and corner first, so both sides of the die get the same room for their pips. [roll] turns it in the picture.
+Matrix4 cornerView([double roll = 0]) => Matrix4.rotationZ(roll)
+  ..rotateX(-0.8)
+  ..rotateZ(pi / 4);
+
 final List<int> _values = List.unmodifiable(
   Iterable.generate(dieSides, (index) => index + 1),
 );

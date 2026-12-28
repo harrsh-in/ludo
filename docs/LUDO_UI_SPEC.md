@@ -64,7 +64,7 @@ Home Screen
 Dialogs and bottom sheets are our own cards. A sheet has a grip and a centered title. A dialog has a centered title and message over two full width buttons, the action on top and **Cancel** below.
 
 ### The board mark
-The board lying back in its frame, with the die standing on it. It grows with the height of the phone.
+The board lying back in its frame, with the die standing on it. The die is seen from an angle, corner first, as on the app icon: three faces in sight and no shadow. It grows with the height of the phone.
 
 ### Screen 0: Name Screen (first start only)
 The player's name is the profile on this phone. It is saved on the phone and used in every later session.
@@ -174,7 +174,7 @@ The sounds and the tune are off with the Sound switch.
 
 ## 5. 3D Dice Throw Specification
 
-A **real 6-sided 3D cube** with round edges, drawn in pure Flutter with perspective (`setEntry(3, 2, 0.001)`), seen straight from above and lit from the top left. **No animation package.**
+A **real 6-sided 3D cube** with round edges, drawn in pure Flutter with perspective (`setEntry(3, 2, 0.001)`), lit from the top left. **No animation package.** The rules below are for the die of the Game screen, seen straight from above. The die of the board mark differs (section 4).
 
 ### Animation Behavior
 1. **Truth first:** Before the throw starts, `SecureGameRng.rollDice()` gives the exact `targetValue` (`1..6`).

@@ -34,6 +34,22 @@ void main() {
     }
   });
 
+  test(
+    'seen corner first, a resting die shows three faces, its value most',
+    () {
+      for (final value in faces) {
+        final turn = cornerView().multiplied(DieThrow.still(value).at(0).turn);
+        // How far each face is turned to the viewer: more than 0 is in sight.
+        final facing = {
+          for (final face in faces)
+            face: -turn.multiplied(faceOf(face)).rotated3(Vector3(0, 0, -1)).z,
+        };
+        expect(facing.values.where((part) => part > 0.1), hasLength(3));
+        expect(facing[value], facing.values.reduce(max));
+      }
+    },
+  );
+
   test('a throw goes from the old face, flat onto the new one', () {
     for (final (from, to, die) in rolls) {
       final start = DieThrow.still(from).at(0).turn;

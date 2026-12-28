@@ -21,6 +21,7 @@ void main() {
     DieView die() => tester.widget(find.byType(DieView));
     final (value, rollTime) = (die().value, die().rollTime);
     expect(rollTime, isNotNull);
+    expect(die().angled, isTrue);
 
     await tap(tester, find.text('Play Now'));
     await tap(tester, find.byTooltip('Back'));

@@ -32,7 +32,9 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) => AppScreen(
     children: [
-      const BoardMark(die: DieView(value: 5, rollTime: null, size: dieSize)),
+      const BoardMark(
+        die: DieView(value: 5, rollTime: null, size: dieSize, angled: true),
+      ),
       const Text(
         'What is your name?',
         style: titleStyle,

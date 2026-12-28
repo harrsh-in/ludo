@@ -159,6 +159,7 @@ void main() {
     await resume(tester, matchOf(turn: yellow));
     expect(find.byType(DieView), findsOneWidget);
     expect(dieIn(yellow), findsOneWidget);
+    expect(tester.widget<DieView>(find.byType(DieView)).angled, isFalse);
     // The arrow waits for the word on screen to be read.
     expect(arrows(), findsNothing);
     await tester.pump(personRollWait);

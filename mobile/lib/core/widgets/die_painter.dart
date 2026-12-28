@@ -15,13 +15,17 @@ const _round = 0.44;
 // The thin dark line around the die.
 const _outline = 0.75;
 
-// The die at one moment of a throw, seen straight from above, so at rest only its top face shows: a cube with round edges, lit from the top left, over its shadow. It grows and its shadow fades as it rises.
+// The die at one moment of a throw: a cube with round edges, lit from the top left, that grows as it rises. It is seen straight from above, so at rest only its top face shows, over a shadow that fades as it rises. An [angled] one is seen corner first and casts no shadow.
 class DiePainter extends CustomPainter {
-  const DiePainter({required this.die, required this.progress})
-    : super(repaint: progress);
+  const DiePainter({
+    required this.die,
+    required this.progress,
+    this.angled = false,
+  }) : super(repaint: progress);
 
   final DieThrow die;
   final Animation<double> progress;
+  final bool angled;
 
   // Only the script of the store images turns it off (user choice).
   static bool castsShadow = true;
@@ -30,10 +34,11 @@ class DiePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final edge = size.shortestSide;
     final half = edge / 2;
-    final (:turn, :lift) = die.at(progress.value);
+    final (turn: thrown, :lift) = die.at(progress.value);
+    final turn = angled ? cornerView().multiplied(thrown) : thrown;
     final spread = 1 + lift / 2;
     canvas.translate(size.width / 2, size.height / 2);
-    if (castsShadow) {
+    if (castsShadow && !angled) {
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset(lift * half * 0.25, half * (0.75 + lift * 0.3)),

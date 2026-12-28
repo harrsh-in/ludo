@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/board_frame.dart';
 import 'package:ludo/core/widgets/board_painter.dart';
@@ -19,6 +21,7 @@ class BoardMark extends StatelessWidget {
       smallest,
       biggest,
     );
+    final dieEdge = size * 0.3;
     return SizedBox(
       width: size,
       // A board that leans back is less high than it is wide.
@@ -43,9 +46,13 @@ class BoardMark extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox.square(
-            dimension: size * 0.3,
-            child: FittedBox(child: die),
+          Transform.translate(
+            // The die stands on the middle of the board, so its own middle is half its edge higher.
+            offset: Offset(0, -sin(_tilt) * dieEdge / 2),
+            child: SizedBox.square(
+              dimension: dieEdge,
+              child: FittedBox(child: die),
+            ),
           ),
         ],
       ),

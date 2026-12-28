@@ -30,5 +30,5 @@ class _HomeDieState extends State<HomeDie> {
 
   @override
   Widget build(BuildContext context) =>
-      DieView(value: _value, rollTime: _rollTime, size: dieSize);
+      DieView(value: _value, rollTime: _rollTime, size: dieSize, angled: true);
 }
