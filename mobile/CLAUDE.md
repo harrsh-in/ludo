@@ -40,6 +40,7 @@ Before new UI or logic, check this table, then `lib/`.
 | A button, an icon button, a tap area | `MainButton`, `HapticIconButton`, `Tappable` |
 | Vibration on a tap                   | `withHaptic`                            |
 | A sound                              | `playSound`, `Sound`                    |
+| The music before a game              | `menuMusicProvider`, `isGameUnderWay`   |
 | An on/off choice that is saved       | `SavedSwitch`, `SwitchNotifier`         |
 | Saving that can fail                 | `saveOrTell`                            |
 | A message in a snackbar              | `tell`                                  |

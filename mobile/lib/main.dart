@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_theme.dart';
 import 'package:ludo/core/haptics.dart';
+import 'package:ludo/core/menu_music.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/router.dart';
 import 'package:ludo/core/sounds.dart';
@@ -40,6 +41,7 @@ class LudoApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
+    widgetRef.watch(menuMusicProvider);
     return MaterialApp.router(
       title: appName,
       theme: appTheme(Brightness.light),

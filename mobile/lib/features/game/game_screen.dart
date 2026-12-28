@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/menu_music.dart';
 import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
@@ -44,6 +45,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   @override
   void dispose() {
+    isGameUnderWay.value = false;
     _lifecycle.dispose();
     super.dispose();
   }
@@ -56,6 +58,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     );
     ref.listen(gameProvider, (before, now) {
       if (soundOf(before, now) case final sound?) playSound(sound);
+      // A saved roll can end the game before any new one.
+      if (now.phase case TurnPhase.rolling || TurnPhase.gameOver) {
+        isGameUnderWay.value = true;
+      }
     });
     final turn = ref.watch(gameProvider);
     return PopScope<Object?>(
@@ -88,6 +94,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   void _playAgain(LudoMatch match) {
     _save(match.rematch());
     ref.invalidate(gameProvider);
+    isGameUnderWay.value = false;
   }
 
   // Bots wait while the rules are read.

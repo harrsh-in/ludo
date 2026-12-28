@@ -13,6 +13,8 @@ const savedName = {'player_name': 'Harsh'};
 
 // What the app asked the speaker to play, since it started.
 final playedSounds = <Sound>[];
+// Whether the music is on now.
+var isMusicOn = false;
 
 class _SilentSpeaker extends SoundPlayer {
   @override
@@ -20,6 +22,9 @@ class _SilentSpeaker extends SoundPlayer {
 
   @override
   void play(Sound sound) => playedSounds.add(sound);
+
+  @override
+  void playMusic({required bool isOn}) => isMusicOn = isOn;
 }
 
 // A phone with a match to resume.
@@ -48,6 +53,7 @@ Future<void> startApp(
     ..padding = const FakeViewPadding(top: 24);
   addTearDown(tester.view.reset);
   soundPlayer = _SilentSpeaker();
+  isMusicOn = false;
   await app.main();
   await tester.pumpAndSettle();
   playedSounds.clear();
@@ -56,6 +62,12 @@ Future<void> startApp(
 Future<void> tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
+}
+
+// The app going to the background and back, one state at a time.
+Future<void> send(WidgetTester tester, List<AppLifecycleState> states) async {
+  states.forEach(tester.binding.handleAppLifecycleStateChanged);
+  await tester.pump();
 }
 
 // The content of the screen on top fits as it is.

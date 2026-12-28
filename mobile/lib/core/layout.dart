@@ -54,6 +54,8 @@ const topCorners = BorderRadius.vertical(top: _corner);
 const fadeDuration = Duration(milliseconds: 150);
 const slideDuration = Duration(milliseconds: 250);
 const motionCurve = Curves.easeOutCubic;
+// The music fades out and back in, so it never cuts.
+const musicFade = Duration(milliseconds: 300);
 
 // The steps of a turn (docs/LUDO_RULES.md sections 5 and 8). A range is in milliseconds, and each time is drawn from it anew.
 const botRollWait = (400, 1100);

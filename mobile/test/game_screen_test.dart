@@ -102,10 +102,6 @@ void main() {
         widget is Icon &&
         (widget.icon == Icons.arrow_left || widget.icon == Icons.arrow_right),
   );
-  Future<void> send(WidgetTester tester, List<AppLifecycleState> states) async {
-    states.forEach(tester.binding.handleAppLifecycleStateChanged);
-    await tester.pump();
-  }
 
   testWidgets('all of it fits every phone, with a full width framed board', (
     tester,
