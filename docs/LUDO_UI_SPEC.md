@@ -45,6 +45,7 @@ All text is in **Baloo 2** (OFL), bundled in the app: bold (700) for titles, nam
 First start: Name Screen ──[Save name]──→ Home Screen (later starts open Home directly)
 
 Home Screen
+  ├── [Settings icon] ────────────────────────────────────→ Settings Screen
   ├── [Continue] (only visible if saved game exists) ──────→ Game Board Screen
   └── [Play Now] ─────────────────────────────────────────→ New Game Screen
                                                                   ↓ [Start Game]
@@ -73,10 +74,10 @@ The player's name is the profile on this phone. It is saved on the phone and use
 ### Screen 1: Home Screen
 Minimal, centered, fast launch (fits comfortably on a single phone screen with zero scrolling):
 - **Top bar:** Clean row with small icon buttons on the right:
-  - Sound / Haptics toggle
+  - Settings
   - How to Play (opens a short bottom sheet summarizing core rules)
 - **The board mark over the app title** in the upper-middle area. Its die is thrown once in place as the screen opens.
-- **Player name** under the title. A tap opens a bottom sheet to change it.
+- **Player name** under the title. It is changed only in Settings.
 - **Saved game card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2 Players + 2 Bots • Turn: Green"`), a **Continue** primary button, and a subtle delete (`×`) option.
 - **Play Now** button. No mode cards: the New Game screen decides who plays.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height inside bottom `SafeArea`).
@@ -95,7 +96,7 @@ Designed strictly for portrait phones so **every element is visible at once with
 
 ```
 ┌──────────────────────────────────────┐
-│  ←   [Turn Badge]        📳   ⓘ      │  Compact Top Bar
+│  ←   [Turn Badge]             ⓘ      │  Compact Top Bar
 ├──────────────────────────────────────┤
 │ [Red pin][die box]  [box][Green pin] │  Upper 2 corners (~60dp)
 │┌────────────────────────────────────┐│
@@ -151,6 +152,19 @@ Minimal celebratory summary card:
   - Primary button: **`Play Again`** (restarts immediately with the same mode and names)
   - Secondary button: **`Home`** (returns to Home screen and clears saved match)
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height).
+
+### Screen 5: Settings Screen
+- **Top bar:** Back button + screen title (`"Settings"`).
+- One card for each setting, in this order:
+  - **Your name**, with a pencil. A tap opens a bottom sheet to change it.
+  - **Theme:** `Phone`, `Light`, `Dark`. `Phone` follows the phone and is chosen at first.
+  - **Sound** switch.
+  - **Vibration** switch.
+  - **Privacy policy**, which opens `https://ludo.harrsh.com/privacy` in the browser.
+- **Bottom Banner Ad Slot**.
+
+### Sounds
+Our own short sounds: the die when it is thrown, a tick for each square a token hops, a falling tone for a cut and three rising notes when a token gets home. All are off with the Sound switch.
 
 ---
 

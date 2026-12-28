@@ -21,6 +21,13 @@ base class FailingStorage extends InMemorySharedPreferencesAsync {
     String value,
     SharedPreferencesOptions options,
   ) => throw PlatformException(code: 'write');
+
+  @override
+  Future<bool> setBool(
+    String key,
+    bool value,
+    SharedPreferencesOptions options,
+  ) => throw PlatformException(code: 'write');
 }
 
 void useFailingStorage() =>

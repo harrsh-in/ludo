@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/board_places.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/save_or_tell.dart';
+import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/banner_ad_slot.dart';
 import 'package:ludo/core/widgets/rank_badge.dart';
 import 'package:ludo/engine/ludo_match.dart';
@@ -268,6 +269,49 @@ void main() {
     expect(find.text('Cut!'), findsNothing);
   });
 
+  // Frame by frame, as each hop of a token is heard where it lands.
+  Future<void> watch(WidgetTester tester, int milliseconds) async {
+    for (var passed = 0; passed < milliseconds; passed += 50) {
+      await wait(tester, 50);
+    }
+  }
+
+  testWidgets('a throw, each hop, a cut and getting home sound', (
+    tester,
+  ) async {
+    await resume(tester, matchOf(), isStill: false);
+    await tester.tap(panel(red));
+    await tester.pump();
+    expect(playedSounds, [Sound.roll]);
+    await tester.pumpWidget(const SizedBox());
+
+    final homing = matchOf(
+      die: 2,
+      tokens: {
+        red: [54, -1, -1, -1],
+      },
+    );
+    for (final (match, ending) in [
+      (capture, Sound.cut),
+      (homing, Sound.home),
+    ]) {
+      await resume(tester, match, isStill: false);
+      await watch(tester, 800);
+      // The last landing and the end of the move fall on the same frame.
+      expect(playedSounds, unorderedEquals([Sound.move, Sound.move, ending]));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('nothing sounds when sound is off', (tester) async {
+    useStorage({...savedGame(capture), 'sound': false});
+    await startApp(tester, isStill: false);
+    await tester.tap(find.text('Continue'));
+    await watch(tester, 1200);
+    expect(playedSounds, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a bot turn is noted quietly and takes no tap', (tester) async {
     await resume(
       tester,
@@ -316,7 +360,6 @@ void main() {
     await tester.pumpAndSettle();
     await wait(tester, 1800);
     expect(shown(tester), isNot(same(before)));
-    expect(find.byTooltip('Turn vibration off'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

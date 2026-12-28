@@ -11,9 +11,12 @@ Future<bool> saveOrTell(
     await save();
     return true;
   } on Exception {
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text(saveFailedMessage)));
+    tell(messenger, saveFailedMessage);
     return false;
   }
 }
+
+// [message] in a snackbar, in place of the one on screen.
+void tell(ScaffoldMessengerState messenger, String message) => messenger
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(message)));

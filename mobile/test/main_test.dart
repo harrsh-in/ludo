@@ -47,14 +47,16 @@ void main() {
     await tester.ensureVisible(find.byType(FilledButton));
     await tap(tester, find.byType(FilledButton));
 
-    // Home, New Game and the sheets. An overflow fails the test by itself.
+    // Home, Settings, New Game and the sheets. An overflow fails the test by itself.
     await tap(tester, find.byTooltip('How to play'));
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Harshvardhanaa'));
+    await tap(tester, find.byTooltip('Settings'));
     await tap(tester, find.text('Harshvardhanaa'));
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Privacy policy'));
+    await tap(tester, find.byTooltip('Back'));
     await tester.ensureVisible(find.text('Play Now'));
     await tap(tester, find.text('Play Now'));
     await tester.ensureVisible(find.byType(Switch).first);

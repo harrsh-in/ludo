@@ -72,6 +72,16 @@ ThemeData appTheme(Brightness brightness) {
         disabledForegroundColor: colors.muted,
       ),
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        foregroundColor: colors.text,
+        selectedForegroundColor: colors.onHighlight,
+        selectedBackgroundColor: colors.highlight,
+        side: BorderSide(color: colors.border),
+        shape: const RoundedRectangleBorder(borderRadius: corners),
+        textStyle: rowStyle,
+      ),
+    ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(disabledForegroundColor: colors.faint),
     ),

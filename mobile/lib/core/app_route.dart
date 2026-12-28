@@ -3,7 +3,8 @@ enum AppRoute {
   home('/'),
   welcome('/welcome'),
   newGame('/new-game'),
-  game('/game');
+  game('/game'),
+  settings('/settings');
 
   const AppRoute(this.path);
 

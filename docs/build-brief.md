@@ -12,7 +12,7 @@ The scope of the game, taken from the co-developer's prompt, and the decisions o
 
 - A polished Ludo game for Android phones that works 100% offline.
 - 4 seat setups: 1 human + 3 bots, 2 + 2, 3 + 1, and 4 humans on one phone.
-- Screens: home, player setup, game, game over.
+- Screens: home, player setup, game, game over, settings.
 - A match is saved and can be resumed.
 - Bots pick at random among the legal moves.
 - A reserved banner ad slot, with no ad SDK yet.
@@ -50,7 +50,9 @@ Done: setup, the name on first start, Home and New Game.
 1. Done: the rule engine and its tests.
 2. Done: turn state machine, bot, saved game, the Resume Match card.
 3. Done: the Game and Game Over screens, with the die and token animations over the step lengths of the match state.
-4. `flutter analyze` and `flutter test` clean, then a short note on how to run the app.
+4. Done: `flutter analyze` and `flutter test` clean, and how to run the app is in the README.
+
+Next: the release on Google Play ([release.md](release.md)).
 
 ## Decisions so far
 
@@ -58,21 +60,19 @@ Done: setup, the name on first start, Home and New Game.
 - `api/` and `web/` stay, but v1 does not use them (user choice). `api/` is the base for v2.
 - Android only.
 - Layout of `mobile/lib/`: `engine/` for the pure Dart rules, `core/` for what screens share, `features/<screen>/` for each screen, with the state of the match in `features/game/`.
-- The first start asks for the player's name. It is saved on the phone and can be changed from Home (user choice).
+- The first start asks for the player's name. It is saved on the phone and changed only in Settings (user choice).
+- Settings, opened from Home, holds the name, the theme (Phone, Light or Dark, Phone at first), sound, vibration and the privacy policy (user choice).
+- The banner slot keeps the text "Ad Space" in the released app (user choice).
 - Colors around the board: the light and dark palette of `nudge` (user choice).
 - Rich game look on all screens and pop-ups: the Baloo 2 font and a framed board, with flat buttons, cards and pins: no glass shine or heavy shadows (user choice).
 - The Game screen follows the layout of Ludo King: a full width framed board, a small die in the corner of the player to play, pin tokens. All drawn by us, with no artwork of another game (user choice).
 - The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - Text in the game uses simple words, for players of all ages (user choice).
-- The Sound / Haptics button switches vibration now. Sound joins the same switch when there are sound files (user choice).
+- Sound and vibration are two switches in Settings, with no button for them on any top bar (user choice).
+- The sounds are our own, written by `mobile/tool/make_sounds.dart` (user choice).
 - Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).
 - No player has a color until they pick one, on New Game (user choice). Bots have random English names.
 - One fixed set of standard Ludo rules for everyone, with no settings (user choice).
 - A rule that is unclear follows the common Ludo rules, looked up and not asked (user choice).
 - A random player rolls first. A match ends only when one player is left (user choice).
 - The engine counts captures and sixes per player, and the saved game keeps them (user choice).
-
-## Open points
-
-- Settings screen, later: light/dark theme, sound, vibration and the player's name (user choice). Until then the theme follows the phone.
-- Sound: the rules have a sound hook, but there are no sound files. Ask the user before adding sound.

@@ -1,0 +1,149 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/app_colors.dart';
+import 'package:ludo/core/save_or_tell.dart';
+import 'package:ludo/core/sounds.dart';
+import 'package:ludo/features/settings/privacy_setting.dart';
+import 'package:ludo/features/settings/settings_screen.dart';
+import 'package:ludo/features/settings/switch_setting.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+
+import 'app_harness.dart';
+import 'failing_storage.dart';
+
+// The browser of the phone. It opens a page, refuses it, or fails.
+class _FakeBrowser extends UrlLauncherPlatform {
+  final opened = <String>[];
+  var opens = true;
+  var fails = false;
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    if (fails) throw PlatformException(code: 'open');
+    opened.add(url);
+    return opens;
+  }
+}
+
+void main() {
+  setUp(() => useStorage(savedName));
+
+  Future<void> openSettings(WidgetTester tester) async {
+    await startApp(tester);
+    await tap(tester, find.byTooltip('Settings'));
+  }
+
+  Finder switchOf(String label) => find.widgetWithText(SwitchSetting, label);
+
+  // So the next message is not the one still on screen.
+  Future<void> dismissMessage(WidgetTester tester) async {
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+        .removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+  }
+
+  Color background(WidgetTester tester) =>
+      tester.element(find.byType(SettingsScreen)).colors.background;
+
+  testWidgets('the name is changed here, not on Home', (tester) async {
+    await startApp(tester);
+    await tap(tester, find.text('Harsh'));
+    expect(find.byType(TextField), findsNothing);
+
+    await tap(tester, find.byTooltip('Settings'));
+    await tap(tester, find.text('Harsh'));
+    await tester.enterText(find.byType(TextField), 'Asha');
+    await tester.pump();
+    await tap(tester, find.text('Save name'));
+    expect(find.text('Asha'), findsOneWidget);
+
+    await tap(tester, find.byTooltip('Back'));
+    expect(find.text('Asha'), findsOneWidget);
+    expect(await SharedPreferencesAsync().getString('player_name'), 'Asha');
+  });
+
+  testWidgets('the theme chosen wins over the phone and stays', (tester) async {
+    await openSettings(tester);
+    expect(background(tester), AppColors.light.background);
+    await tap(tester, find.text('Dark'));
+    expect(background(tester), AppColors.dark.background);
+
+    await tester.pumpWidget(const SizedBox());
+    await openSettings(tester);
+    expect(background(tester), AppColors.dark.background);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tap(tester, find.text('Light'));
+    expect(background(tester), AppColors.light.background);
+  });
+
+  testWidgets('vibration can be turned off and stays off', (tester) async {
+    final vibrations = recordVibrations(tester);
+    await openSettings(tester);
+    await tap(tester, switchOf('Vibration'));
+    vibrations.clear();
+    await tap(tester, find.byTooltip('Back'));
+    await tap(tester, find.byTooltip('How to play'));
+    expect(vibrations, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    await openSettings(tester);
+    expect(vibrations, isEmpty);
+    await tap(tester, switchOf('Vibration'));
+    expect(vibrations, hasLength(1));
+  });
+
+  testWidgets('sound can be turned off and stays off', (tester) async {
+    await openSettings(tester);
+    await tap(tester, switchOf('Sound'));
+    expect(playedSounds, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    await openSettings(tester);
+    // Turning it on is heard.
+    await tap(tester, switchOf('Sound'));
+    expect(playedSounds, [Sound.move]);
+  });
+
+  testWidgets('the privacy policy opens, or says that it cannot', (
+    tester,
+  ) async {
+    final browser = _FakeBrowser();
+    UrlLauncherPlatform.instance = browser;
+    await openSettings(tester);
+    await tap(tester, find.text('Privacy policy'));
+    expect(browser.opened, ['$privacyPolicyPage']);
+    expect(find.text(openFailedMessage), findsNothing);
+
+    browser.opens = false;
+    await tap(tester, find.text('Privacy policy'));
+    expect(find.text(openFailedMessage), findsOneWidget);
+    await dismissMessage(tester);
+
+    browser.fails = true;
+    await tap(tester, find.text('Privacy policy'));
+    expect(find.text(openFailedMessage), findsOneWidget);
+  });
+
+  testWidgets('a setting that cannot be saved says so and stays', (
+    tester,
+  ) async {
+    await openSettings(tester);
+    useFailingStorage();
+    for (final setting in [switchOf('Sound'), find.text('Dark')]) {
+      await tap(tester, setting);
+      expect(find.text(saveFailedMessage), findsOneWidget);
+      await dismissMessage(tester);
+    }
+    expect(soundSwitch.isOn, isTrue);
+    expect(background(tester), AppColors.light.background);
+  });
+}

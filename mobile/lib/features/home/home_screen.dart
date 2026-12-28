@@ -2,16 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_route.dart';
+import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/board_mark.dart';
+import 'package:ludo/core/widgets/haptic_icon_button.dart';
 import 'package:ludo/core/widgets/how_to_play_button.dart';
 import 'package:ludo/core/widgets/how_to_play_sheet.dart';
 import 'package:ludo/core/widgets/main_button.dart';
-import 'package:ludo/core/widgets/vibration_button.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/home/home_die.dart';
-import 'package:ludo/features/home/player_name_row.dart';
 import 'package:ludo/features/home/resume_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,14 +24,22 @@ class HomeScreen extends ConsumerWidget {
     return AppScreen(
       appBar: AppBar(
         actions: [
-          const VibrationButton(),
+          HapticIconButton(
+            icon: Icons.settings_outlined,
+            tooltip: 'Settings',
+            onPressed: () => context.pushNamed(AppRoute.settings.name),
+          ),
           HowToPlayButton(onPressed: () => showHowToPlay(context)),
         ],
       ),
       children: [
         const BoardMark(die: HomeDie()),
         const Text(appName, style: displayStyle),
-        const PlayerNameRow(),
+        Text(
+          widgetRef.watch(playerNameProvider) ?? '',
+          style: headingStyle,
+          overflow: TextOverflow.ellipsis,
+        ),
         if (match != null) ResumeCard(match),
         MainButton(
           'Play Now',
