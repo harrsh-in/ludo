@@ -98,6 +98,7 @@ Before new UI or logic, check this table, then `lib/`.
 
 - No `!` on a nullable value. Use a pattern or a local copy.
 - After every `await` in a widget, check `mounted` (or `context.mounted`) before `setState`, `ref` or `context`.
+- A `State` that keeps something made from a widget value follows every change of it, also one with no animation: online, a step can be missed.
 - Dispose every controller, timer, focus node and subscription. No bot timer runs after its screen is closed.
 - What `main` awaits before `runApp` must not throw, or the app opens on a blank screen.
 - A saved game that cannot be read must not stop the app from opening.

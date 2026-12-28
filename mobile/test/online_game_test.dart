@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
+import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/die_view.dart';
@@ -327,6 +328,34 @@ void main() {
     await hear(tester, server, lobby(twoPeople, code: '999999'));
     expect(find.bySemanticsLabel('Game code 9 9 9 9 9 9'), findsOneWidget);
     expect(find.byType(ColorChoice), findsNothing);
+    await closeApp(tester);
+  });
+
+  testWidgets('a lobby after Play Again that is gone ends', (tester) async {
+    final server = await openOnline(
+      tester,
+      turn(over, phase: TurnPhase.gameOver),
+    );
+    await hear(tester, server, lobby(twoPeople));
+    server.answer('GET /matches/current', 200, {'matchId': null});
+    server.socket.end();
+    await tester.pump(const Duration(seconds: 3));
+    server.socket.end();
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('the die shows a roll that was missed', (tester) async {
+    final server = await openOnline(tester, turn(fresh, die: 2));
+    await say(tester, server, turn(fresh, version: 2, die: 5));
+    final paint = tester.widget<CustomPaint>(
+      find.descendant(
+        of: find.byType(DieView),
+        matching: find.byType(CustomPaint),
+      ),
+    );
+    expect((paint.painter as DiePainter).die.frontAt(1), 5);
     await closeApp(tester);
   });
 

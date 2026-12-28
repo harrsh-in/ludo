@@ -29,12 +29,17 @@ class _DieViewState extends State<DieView> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(DieView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if ((widget.value, widget.rollTime) case (final value?, final rollTime?)
-        when oldWidget.rollTime == null) {
+    final value = widget.value;
+    if (value == null) return;
+    if (widget.rollTime case final rollTime?) {
+      if (oldWidget.rollTime != null) return;
       _die = DieThrow(oldWidget.value ?? 1, value);
       _roll
         ..duration = rollTime
         ..forward(from: 0);
+    } else if (value != oldWidget.value) {
+      // Online, the roll can be missed while the line is down.
+      _die = DieThrow.still(value);
     }
   }
 

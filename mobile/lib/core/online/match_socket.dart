@@ -90,8 +90,10 @@ class MatchSocket {
         if (socket != _socket || message == null) return;
         hasHeard = true;
         _tries = 0;
-        if (message case TurnMessage(:final phase)) {
-          _isFinished = phase == TurnPhase.gameOver;
+        // A lobby after Play Again is not a finished game.
+        if (message is GameMessage) {
+          _isFinished =
+              message is TurnMessage && message.phase == TurnPhase.gameOver;
         }
         onMessage(message);
       },
