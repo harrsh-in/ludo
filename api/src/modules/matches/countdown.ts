@@ -1,4 +1,4 @@
-// A timer that can be started again. What a run queued before that can see that it is no longer wanted.
+// A timer that can be started again. What a run queued before that can see that it is no longer wanted. It counts as running until that run asks, so nothing starts it again meanwhile.
 export class Countdown {
   #round = 0;
   #timer: NodeJS.Timeout | undefined;
@@ -19,8 +19,13 @@ export class Countdown {
     this.#isRunning = true;
     this.#endsAt = Date.now() + ms;
     this.#timer = setTimeout(() => {
-      this.#isRunning = false;
-      onEnd(() => round === this.#round);
+      onEnd(() => {
+        const isCurrent = round === this.#round;
+        if (isCurrent) {
+          this.#isRunning = false;
+        }
+        return isCurrent;
+      });
     }, ms);
   }
 

@@ -2,7 +2,7 @@ import type { Guest } from '../../test/test-api';
 import type { LiveState } from './live-match';
 
 import { eq } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { matches } from '../../db/schemas';
 import { createTestApi } from '../../test/test-api';
@@ -21,6 +21,7 @@ beforeEach(async () => {
   guest = await api.signUp('Rohan');
 });
 afterEach(async () => {
+  vi.useRealTimers();
   await api.close();
 });
 
@@ -240,6 +241,22 @@ describe('in the lobby', () => {
     expect(link.messages.at(-1)).toMatchObject({
       people: [{ name: 'Kabir' }, { name: 'Navya' }],
     });
+  });
+
+  it('passes the host on when the 60 seconds end during an action', async () => {
+    const { match } = await lobby(guest);
+    const link = testLink();
+    match.connect(guest.player.id, testLink());
+    match.connect(host.player.id, link);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    match.disconnect(host.player.id, link);
+    const picked = match.pickColor(guest.player.id, 'RED');
+    vi.advanceTimersByTime(60_000);
+    await picked;
+    // Waits for all that is queued.
+    await match.rename(guest.player.id, 'Rohan');
+
+    expect(match.state.hostId).toBe(guest.player.id);
   });
 
   it('is the same after the server restarts', async () => {
