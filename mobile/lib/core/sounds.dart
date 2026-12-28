@@ -17,7 +17,8 @@ class SoundPlayer {
 
   Future<void> load() async {
     try {
-      await SoLoud.instance.init();
+      // Half the default buffer of 2048, so a sound is heard about 23 ms sooner. Smaller can crackle on a slow phone.
+      await SoLoud.instance.init(bufferSize: 1024);
       // A speaker that is off takes a moment to start, so a sound comes late. It stays on while the app is in sight.
       SoLoud.instance.setAudioDeviceIdleTimeout(null);
       AppLifecycleListener(
