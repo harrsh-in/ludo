@@ -10,7 +10,6 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 | Version        | `version` in `mobile/pubspec.yaml`, as `name+number`         |
 | Bundle         | `mobile/build/app/outputs/bundle/release/app-release.aab`    |
 | Dart symbols   | `mobile/build/app/outputs/symbols`                           |
-| API address    | `https://api-ludo.harrsh.com` in every bundle, with no flag |
 
 ## 1. Once, before the first release
 
