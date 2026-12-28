@@ -2,7 +2,7 @@
 
 Ludo for Android. The game is played offline, and online play (v2, `../docs/ONLINE.md`) is being built. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings, the sounds, and online play with a game code or a link (not yet sign in). `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings, the sounds, and online play with a game code or a link, with sign in by Play Games. `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
 
 ## Always enforced
 
@@ -69,8 +69,9 @@ Before new UI or logic, check this table, then `lib/`.
 | Picking a color                      | `showColorSheet`, `ColorRow`            |
 | A request to the server              | `callApi`, `core/online/online_api.dart` |
 | The online profile                   | `readSession`, `saveSession`            |
+| Play Games sign in, deleting profile | `readPlayGamesCode`, `askPlayGamesName`, `signInWithPlayGames`, `deleteProfile` |
 | A socket of a game, what it says     | `MatchSocket`, `openSocket`, `ServerMessage` |
-| Words for what failed online         | `onlineWords`, `ApiError`               |
+| Words for what failed online         | `onlineWords`, `failureWords`, `ApiError` |
 | One online game and its actions      | `roomProvider`                          |
 | Back in an online game, removing     | `askToLeave`, `askToRemove`             |
 | A person of an online game           | `PersonRow`                             |

@@ -2,4 +2,6 @@
 <resources>
     <!-- The same as in lib/core/app_name.dart. -->
     <string name="app_name">Ludo</string>
+    <!-- The project ID of the game in Play Console, Play Games Services, digits only. -->
+    <string name="game_services_project_id" translatable="false">706601689207</string>
 </resources>

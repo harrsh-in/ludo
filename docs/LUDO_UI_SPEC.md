@@ -72,6 +72,7 @@ The board lying back in its frame, with the die standing on it. The die is seen 
 ### Screen 0: Name Screen (first start only)
 The player's name is the profile on this phone. It is saved on the phone and used in every later session.
 - The board mark, the question `"What is your name?"`, one name field (max `14` characters, blank cannot be saved) and a **Save name** button.
+- Google's Play Games screen asks a player who has not linked it (section 8). With Play Games linked, then or before, the field is filled with its name, unless something was typed.
 - **Bottom Banner Ad Slot**.
 
 ### Screen 1: Home Screen
@@ -167,6 +168,7 @@ Minimal celebratory summary card:
   - **Sound** switch.
   - **Vibration** switch.
   - **Privacy policy**, which opens `https://ludo.harrsh.com/privacy` in the browser.
+  - **Delete online profile**, with a red bin, only when there is one (section 8). A tap asks first.
 - **Bottom Banner Ad Slot**.
 
 ### Sounds
@@ -234,6 +236,7 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 ### Play Online Screen
 - **Top bar:** Back button + `"Play Online"`.
 - **Create Game** button.
+- With Play Games signed in, opening the screen signs in online first. Its buttons are off meanwhile, and a running game of that profile opens.
 - A field for the 6 digit game code (digits only) with a **Join** button, off until 6 digits are typed.
 - A link to a game opens this screen with the code filled in, and Back goes Home. Nothing is joined until **Join** is tapped.
 

@@ -5,6 +5,9 @@ const onlineTitle = 'Online Game';
 const reconnectingWords = 'Reconnecting...';
 const awayWord = 'Away';
 
+String failureWords(Object error) =>
+    onlineWords(error is ApiError ? error.code : '');
+
 // What the player reads when something online does not work (docs/LUDO_UI_SPEC.md section 8).
 String onlineWords(String code) => switch (code) {
   ApiError.noNetwork => 'No internet. Try again.',

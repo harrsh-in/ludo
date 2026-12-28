@@ -20,6 +20,19 @@ class _NameFormState extends State<NameForm> {
   late final _controller = TextEditingController(text: widget.initialName);
 
   @override
+  void didUpdateWidget(NameForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A name that comes late fills the field only while nothing is typed.
+    if (widget.initialName case final name?
+        when name != oldWidget.initialName && _controller.text.isEmpty) {
+      _controller.value = TextEditingValue(
+        text: name,
+        selection: TextSelection.collapsed(offset: name.length),
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/online/play_games.dart';
 import 'package:ludo/core/sounds.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/main.dart' as app;
@@ -54,6 +55,8 @@ Future<void> startApp(
   WidgetTester tester, {
   Size screen = const Size(360, 640),
   bool isStill = true,
+  // What Play Games answers on the first start. No sign in unless given.
+  Future<String?>? playGamesName,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: isStill);
@@ -64,6 +67,7 @@ Future<void> startApp(
     ..padding = const FakeViewPadding(top: 24);
   addTearDown(tester.view.reset);
   soundPlayer = _SilentSpeaker();
+  askPlayGamesName = () => playGamesName ?? Future.value();
   isMusicOn = false;
   await app.main();
   await tester.pumpAndSettle();

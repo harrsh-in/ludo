@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/features/game/die_view.dart';
@@ -38,6 +40,32 @@ void main() {
     await startApp(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Kabir'), findsOneWidget);
+  });
+
+  testWidgets('the name of Play Games fills the field, to keep or change', (
+    tester,
+  ) async {
+    useStorage();
+    await startApp(tester, playGamesName: Future.value('Kiara Rohan Navya'));
+    // Cut to the longest name there is.
+    await tap(tester, find.text('Save name'));
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Kiara Rohan Na'), findsOneWidget);
+  });
+
+  testWidgets('a name of Play Games that comes late leaves a typed one', (
+    tester,
+  ) async {
+    final answer = Completer<String?>();
+    useStorage();
+    await startApp(tester, playGamesName: answer.future);
+    await tester.enterText(find.byType(TextField), 'Kabir');
+
+    answer.complete('Rohan');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kabir'), findsOneWidget);
+    expect(find.text('Rohan'), findsNothing);
   });
 
   testWidgets('storage that fails keeps the app open and says so', (

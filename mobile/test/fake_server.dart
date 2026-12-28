@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ludo/core/online/api_client.dart';
 import 'package:ludo/core/online/online_socket.dart';
+import 'package:ludo/core/online/play_games.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/turn_phase.dart';
@@ -32,7 +33,11 @@ class FakeServer {
       sockets.add(socket);
       return socket;
     };
+    readPlayGamesCode = () async => playGamesCode;
   }
+
+  // Null while the phone is not signed in to Play Games.
+  String? playGamesCode;
 
   // What was asked, as "METHOD /path", with the body of each.
   final requests = <String>[];
@@ -49,7 +54,7 @@ class FakeServer {
         201,
         {
           'token': 'secret',
-          'player': {'id': me},
+          'player': {'id': me, 'name': 'Kabir', 'hasPlayGames': false},
         },
       ),
     ],

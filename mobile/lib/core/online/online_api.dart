@@ -1,8 +1,43 @@
 import 'package:ludo/core/online/api_client.dart';
 import 'package:ludo/core/online/api_error.dart';
+import 'package:ludo/core/online/play_games.dart';
 import 'package:ludo/core/online/session.dart';
 
-// The requests of online play. A profile is made at the first game made or joined, never before (user choice).
+// The requests of online play. A guest profile is made at the first game made or joined, never before (user choice).
+
+// Takes over the profile of the Play Games player, or gives the guest of this phone to that player. The name of that profile, or null when nothing changed.
+Future<String?> signInWithPlayGames(String name) async {
+  final session = await readSession();
+  if (session?.hasPlayGames ?? false) return null;
+  final code = await readPlayGamesCode();
+  if (code == null) return null;
+  try {
+    final answer = await callApi(
+      'POST',
+      '/sessions/play-games',
+      token: session?.token,
+      body: {'authCode': code, 'name': name},
+    );
+    return (await _keep(answer)).name;
+  } on ApiError catch (error) {
+    // Signing in is never needed to play, so the phone stays as it was. A token the server forgot goes.
+    if (error.code == ApiError.signedOut) await clearSession();
+    return null;
+  }
+}
+
+// Removes the profile and all the server holds of it.
+Future<void> deleteProfile() async {
+  final session = await readSession();
+  if (session == null) return;
+  try {
+    await callApi('DELETE', '/players/me', token: session.token);
+  } on ApiError catch (error) {
+    // The server no longer knows it, so it is gone.
+    if (error.code != ApiError.signedOut) rethrow;
+  }
+  await clearSession();
+}
 
 Future<String> createMatch(String name) => _asPlayer(
   name,
@@ -40,13 +75,25 @@ String _matchId(Map<String, Object?> answer) => switch (answer['matchId']) {
   _ => throw const ApiError(ApiError.noNetwork),
 };
 
-Future<Session> _signUp(String name) async {
-  final answer = await callApi('POST', '/players', body: {'name': name});
+Future<Session> _signUp(String name) async =>
+    _keep(await callApi('POST', '/players', body: {'name': name}));
+
+// Keeps the profile that a sign up or a sign in answers with.
+Future<Session> _keep(Map<String, Object?> answer) async {
   if (answer case {
     'token': final String token,
-    'player': {'id': final String playerId},
+    'player': {
+      'id': final String playerId,
+      'name': final String name,
+      'hasPlayGames': final bool hasPlayGames,
+    },
   }) {
-    final session = (token: token, playerId: playerId, name: name);
+    final session = (
+      token: token,
+      playerId: playerId,
+      name: name,
+      hasPlayGames: hasPlayGames,
+    );
     await saveSession(session);
     return session;
   }
@@ -65,6 +112,7 @@ Future<void> _rename(Session session, String name) async {
     token: session.token,
     playerId: session.playerId,
     name: name,
+    hasPlayGames: session.hasPlayGames,
   ));
 }
 
