@@ -6,6 +6,6 @@
 - The server is shared with other sites of the user, Nudge included, so ports and nginx files must not clash. The API of Ludo uses port 8011.
 - Web pages are plain HTML and CSS with no JavaScript.
 - A deploy is started by hand from `scripts/manage.sh`. There is no CI/CD.
-- Secrets come from Infisical: `dev` for this computer, `prod` for the server. Ludo needs its own Infisical project, not the one of Nudge.
+- Secrets come from Infisical: `dev` for this computer, `prod` for the server. Ludo has its own Infisical project, named `ludo` and set up, not the one of Nudge.
 - Run API commands inside `api/`, as migrations are found from the working directory.
 - TypeScript stays below 6.1 while typescript-eslint does not support newer.
