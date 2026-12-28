@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:ludo/core/saved_switch.dart';
 
-// The sounds of the game. Each is a file in assets/sounds with the same name, written by tool/make_sounds.dart.
+// The sounds of the game. Each is a file in assets/sounds with the same name. tool/make_sounds.dart writes all but the roll, which is a recording.
 enum Sound { roll, move, cut, home }
 
 // The sounds on the speaker. When that fails, the game is silent.

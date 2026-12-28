@@ -1,11 +1,9 @@
-// Writes the sounds of the game into assets/sounds. All of them are our own, made from waves and noise. Run from mobile/: dart run tool/make_sounds.dart
+// Writes the sounds of the game into assets/sounds. They are our own, made from waves. The die's roll is not made here: it is a recording (docs/build-brief.md). Run from mobile/: dart run tool/make_sounds.dart
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
 const _rate = 22050;
-// Seeded, so every run writes the same files. The game's own randomness is SecureGameRng.
-final _noise = Random(1);
 
 // A part of a sound: [wave] from [start] for [length] seconds, fading out by [fade].
 typedef _Note = ({
@@ -18,20 +16,13 @@ typedef _Note = ({
 
 double _tone(double pitch, double time) => sin(2 * pi * pitch * time);
 
-// A knock of wood or of the die: a tone with its octave.
-_Note _knock(
-  double start,
-  double pitch, {
-  double volume = 0.6,
-  double noise = 0,
-}) => (
-  start: start,
+// A knock of wood: a tone with its octave.
+_Note _knock(double pitch) => (
+  start: 0,
   length: 0.09,
   fade: 0.018,
-  volume: volume,
-  wave: (time) =>
-      (1 - noise) * (_tone(pitch, time) + 0.4 * _tone(2 * pitch, time)) / 1.4 +
-      noise * (2 * _noise.nextDouble() - 1),
+  volume: 0.6,
+  wave: (time) => (_tone(pitch, time) + 0.4 * _tone(2 * pitch, time)) / 1.4,
 );
 
 _Note _bell(double start, double pitch, double length) => (
@@ -43,14 +34,7 @@ _Note _bell(double start, double pitch, double length) => (
 );
 
 final _sounds = <String, List<_Note>>{
-  // The die leaves the hand, then lands where its throw bounces (lib/core/die_throw.dart).
-  'roll': [
-    _knock(0, 900, volume: 0.25, noise: 0.7),
-    _knock(0.4, 620, noise: 0.5),
-    _knock(0.6, 700, volume: 0.45, noise: 0.5),
-    _knock(0.7, 760, volume: 0.25, noise: 0.5),
-  ],
-  'move': [_knock(0, 520)],
+  'move': [_knock(520)],
   // A fall from high to low.
   'cut': [
     (

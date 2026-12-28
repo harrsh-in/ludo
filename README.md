@@ -31,7 +31,7 @@ An offline Ludo game for Android, for 1 to 4 people, with bots for the empty sea
 - `bash scripts/dev.sh`: run the app on a connected phone as a release build. Add `--hot` for a debug build with hot reload.
 - `bash scripts/check.sh`: fix, format and test the app and the API.
 - `bash scripts/manage.sh`: menu for the local Postgres and Redis, migrations and reset of the API, and the deploy to the server. Asks before it deletes or deploys anything.
-- `cd mobile && dart run tool/make_sounds.dart`: write the game sounds again.
+- `cd mobile && dart run tool/make_sounds.dart`: write the made game sounds again (the die's roll is a recording).
 - `npx serve web/public`: open the web pages on this computer, <http://localhost:3000>.
 
 ## License

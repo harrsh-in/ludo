@@ -69,7 +69,8 @@ Next: the release on Google Play ([release.md](release.md)).
 - The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - Text in the game uses simple words, for players of all ages (user choice).
 - Sound and vibration are two switches in Settings, with no button for them on any top bar (user choice).
-- The sounds are our own, written by `mobile/tool/make_sounds.dart` (user choice).
+- The sounds are our own, written by `mobile/tool/make_sounds.dart`, except the die's roll (user choice).
+- The die's roll (`mobile/assets/sounds/roll.wav`) is a real recording (user choice): 3.06 s to 3.98 s of `freesound_community-diceeee-99427.mp3` from Pixabay, mono 22050 Hz, short fade in and out. [Pixabay Content License](https://pixabay.com/en/service/license/): use in an app is allowed, sharing the sound on its own is not.
 - Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).
 - No player has a color until they pick one, on New Game (user choice). Bots have random English names.
 - One fixed set of standard Ludo rules for everyone, with no settings (user choice).

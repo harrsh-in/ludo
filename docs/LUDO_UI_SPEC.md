@@ -164,7 +164,7 @@ Minimal celebratory summary card:
 - **Bottom Banner Ad Slot**.
 
 ### Sounds
-Our own short sounds: the die when it is thrown, a tick for each square a token hops, a falling tone for a cut and three rising notes when a token gets home. All are off with the Sound switch.
+Short sounds: the die when it is thrown (a recording of a real die), and our own tick for each square a token hops, falling tone for a cut and three rising notes when a token gets home. All are off with the Sound switch.
 
 ---
 
