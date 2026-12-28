@@ -35,3 +35,4 @@
 - No short or cryptic names in code.
 - Docs and memories hold only the current state, with no history.
 - One README, at the root.
+- A small issue that a review or audit finds is fixed by industry standard and best practice, not listed back as a choice (user choice).
