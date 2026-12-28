@@ -232,6 +232,16 @@ void main() {
     expect(jsonEncode(LudoMatch.fromJson(jsonDecode(saved))), saved);
   });
 
+  // The server sends it, and the app never saves it.
+  test('a finished match is read, with the last place left over', () {
+    const home = [56, 56, 56, 56];
+    final finished = matchOf(
+      tokens: {red: home, green: home, yellow: home},
+      ranks: {green: 1, yellow: 2, red: 3, blue: 4},
+    );
+    expect(LudoMatch.fromJson(jsonDecode(jsonEncode(finished))).isOver, isTrue);
+  });
+
   test('a roll that moves nothing loads as it was saved', () {
     for (final match in [
       matchOf().roll(5),

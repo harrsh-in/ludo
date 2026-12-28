@@ -23,7 +23,7 @@ class LudoMatch {
     );
   }
 
-  // The saved form of docs/LUDO_RULES.md section 9. A match that is over or could not come from play is refused.
+  // The saved form of docs/LUDO_RULES.md section 9, also the one the server sends. A match that could not come from play is refused.
   factory LudoMatch.fromJson(Object? json) {
     if (json
         case {
@@ -43,7 +43,7 @@ class LudoMatch {
         consecutiveSixes: consecutiveSixes,
         die: die,
       );
-      if (match._isResumable) return match;
+      if (match._isPossible) return match;
     }
     throw const FormatException('not a match');
   }
@@ -145,13 +145,13 @@ class LudoMatch {
     return hasBonusRoll || moved.isOver ? moved : moved.passTurn();
   }
 
-  // What a saved match must hold to be played on. The active seat is checked before anything reads it.
-  bool get _isResumable {
+  // What a match from play holds. The active seat is checked before anything reads it.
+  bool get _isPossible {
     final places = [for (final seat in seats) ?seat.rank]..sort();
     return places.indexed.every((place) => place.$2 == place.$1 + 1) &&
         activeSeatIndex >= 0 &&
         activeSeatIndex < seats.length &&
-        !activeSeat.isFinished &&
+        (isOver || !activeSeat.isFinished) &&
         consecutiveSixes >= 0 &&
         consecutiveSixes <= _sixesToForfeit &&
         switch (die) {

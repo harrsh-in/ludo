@@ -6,7 +6,7 @@ import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One color of the color sheet. With no [onTap] it belongs to another player and is dimmed.
+// One color of a ColorRow. With no [onTap] it belongs to another player and is dimmed.
 class ColorChoice extends StatelessWidget {
   const ColorChoice(
     this.seatColor, {

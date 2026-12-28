@@ -12,11 +12,11 @@ import 'package:ludo/core/app_theme.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
+import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/new_game/bot_names.dart';
-import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/app_harness.dart';

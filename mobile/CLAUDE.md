@@ -2,7 +2,7 @@
 
 Ludo for Android. The game is played offline, and online play (v2, `../docs/ONLINE.md`) is being built. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings and the sounds. `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings, the sounds, and online play with a game code (not yet the link and Google login). `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
 
 ## Always enforced
 
@@ -60,9 +60,20 @@ Before new UI or logic, check this table, then `lib/`.
 | The rules button                     | `HowToPlayButton`, `showHowToPlay`      |
 | A screen that fits with no scrolling | `AppScreen.fixed`                       |
 | Randomness                           | `SecureGameRng`                         |
-| A question before leaving or losing  | `askToConfirm`                          |
+| A question before leaving or losing  | `askToConfirm`, `askToChoose`           |
 | The saved match, saving it           | `savedMatchProvider`, `saveMatchOrTell` |
-| The turn, bots and step timing       | `gameProvider`, `core/layout.dart`      |
+| The turn on screen                   | `gameProvider` (`LocalGame`, `OnlineGame`) |
+| Bots and step timing                 | `LocalGame`, `core/layout.dart`         |
+| The game on screen with its result   | `GameView`                              |
+| Picking a color                      | `showColorSheet`, `ColorRow`            |
+| A request to the server              | `callApi`, `core/online/online_api.dart` |
+| The online profile                   | `readSession`, `saveSession`            |
+| A socket of a game, what it says     | `MatchSocket`, `openSocket`, `ServerMessage` |
+| Words for what failed online         | `onlineWords`, `ApiError`               |
+| One online game and its actions      | `roomProvider`                          |
+| Back in an online game, removing     | `askToLeave`, `askToRemove`             |
+| A person of an online game           | `PersonRow`                             |
+| Tests: the server, an open game      | `test/fake_server.dart`                 |
 | Moves, captures, places, turns       | `LudoMatch`                             |
 | Board numbers and safe squares       | `engine/board.dart`, `SeatColor.cellAt` |
 

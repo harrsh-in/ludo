@@ -4,10 +4,11 @@ import 'package:ludo/core/haptics.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
+import 'package:ludo/core/widgets/color_row.dart';
+import 'package:ludo/core/widgets/color_sheet.dart';
 import 'package:ludo/core/widgets/name_field.dart';
 import 'package:ludo/core/widgets/seat_token.dart';
 import 'package:ludo/core/widgets/tappable.dart';
-import 'package:ludo/features/new_game/color_sheet.dart';
 import 'package:ludo/features/new_game/new_game_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,7 +66,18 @@ class _PlayerRowState extends ConsumerState<PlayerRow> {
             Semantics(
               label: 'Choose color',
               child: Tappable(
-                onTap: () => showColorSheet(context, index),
+                onTap: () => showColorSheet(context, (sheetRef) {
+                  final game = sheetRef.watch(newGameProvider);
+                  return ColorRow(
+                    selected: game.players[index].color,
+                    takenBy: (color) => switch (game.ownerOf(color)) {
+                      final owner? when owner != index => game.nameOf(owner),
+                      _ => null,
+                    },
+                    onPick: (color) =>
+                        notifier.change((game) => game.pick(index, color)),
+                  );
+                }),
                 child: token,
               ),
             ),

@@ -42,6 +42,8 @@ All text is in **Baloo 2** (OFL), bundled in the app: bold (700) for titles, nam
 
 ## 3. Navigation & Screen Flow
 
+Online play adds its own screens (section 8).
+
 ```
 First start: Name Screen ──[Save name]──→ Home Screen (later starts open Home directly)
 
@@ -218,3 +220,53 @@ Create a reusable `BannerAdSlot` widget pinned at the bottom of every screen (in
 - **System back / top-left back button during active game:** Never discard a match silently. Show a clean minimal confirmation dialog: **`Save & Exit`** (persists state and returns to Home) vs. **`Cancel`** (resume).
 - **Compact phone support (`<= 360dp` width or short heights):** Shrink the die boxes slightly and scale the 15×15 board with `min(maxWidth, availableHeight)` so the board, corners, die and bottom banner ad slot **never overflow** on any aspect ratio.
 - **No accidental touches:** Ignore taps on the board/dice during animations and bot turns; keep all interactive controls comfortably separated from the bottom banner ad slot.
+
+---
+
+## 8. Online Play
+
+Same look, pop-ups and banner slot as the other screens. How online games work: **`ONLINE.md`**.
+
+### Home
+- A second button, **Play Online** (secondary), under **Play Now**. With a saved game card above, the two sit side by side, so Home still fits with no scrolling.
+- With an open online game, a compact card `"Your online game"` / `"Return"` takes the place of **Play Online**. A tap on it opens the game.
+
+### Play Online Screen
+- **Top bar:** Back button + `"Play Online"`.
+- **Create Game** button.
+- A field for the 6 digit game code (digits only) with a **Join** button, off until 6 digits are typed.
+
+### Lobby Screen
+- **Top bar:** Back button + `"Online Game"`.
+- **The game code in six flat ivory tiles**, one digit each, in the die colors (`dieFace`, `dieShade`, `dicePip`). The one thing that stands out on this screen.
+- **Share** button (secondary), which opens the share sheet of the phone with the code.
+- One row for each person: seat token, name, and `"Host"`, `"You"` or `"Away"`. A tap on the own row opens the color sheet of screen 2. The host can remove another person, after a question.
+- Each empty seat is a quiet row: `"A bot joins at start"`.
+- Under the rows, for the host: **Start Game**, and while it is off the reason (`"Wait for a friend to join."` or `"Every player needs a color to start."`). The others read `"Waiting for <host> to start"`.
+
+### Online Game Screen
+The Game Board Screen (screen 3), with:
+- A line of one fixed height under the top bar: what is left of the 20 seconds as an accent bar with the seconds, or `"A bot is playing this turn"`, or `"Reconnecting..."`. The bar stands still when the phone asks for no animations.
+- A wifi-off mark beside the name of a person who is away, on their yard.
+- For the host, a **Remove a player** button in the top bar: pick the player, then a question.
+- Only the own die takes taps.
+
+### Back in an Online Game
+`"Leave the game?"` with **Leave** (the seat stays), **Leave for good** (a bot takes it, or in the lobby the seat is free again) and **Cancel**.
+
+### Game Over, Online
+**Play Again** for the host. The others read `"The host can start again."`
+
+### Words
+| When | Words |
+|---|---|
+| No network | `"No internet. Try again."` |
+| Wrong code | `"No game has this code."` |
+| Full game | `"This game is full."` |
+| Removed by the host | `"The host removed you from this game."` |
+| Opened on another phone | `"This game is open on another phone."` |
+| App too old | `"Please update the app."` |
+| Game gone | `"This game has ended."` |
+| Over a limit | `"Too many tries. Wait a minute."` |
+| Another game still open | `"You are in another game. Find it on Home."` |
+| Anything else | `"Something went wrong. Try again."` |

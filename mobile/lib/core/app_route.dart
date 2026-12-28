@@ -4,7 +4,9 @@ enum AppRoute {
   welcome('/welcome'),
   newGame('/new-game'),
   game('/game'),
-  settings('/settings');
+  settings('/settings'),
+  online('/online'),
+  onlineMatch('/online/:matchId');
 
   const AppRoute(this.path);
 

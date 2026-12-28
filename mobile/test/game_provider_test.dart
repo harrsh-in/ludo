@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/roll_outcome.dart';
 import 'package:ludo/features/game/game_provider.dart';
+import 'package:ludo/features/game/local_game.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/game/turn.dart';
 import 'package:ludo/features/game/turn_phase.dart';
@@ -12,7 +13,7 @@ import 'matches.dart';
 void main() {
   late ProviderContainer container;
   Turn turn() => container.read(gameProvider);
-  GameNotifier game() => container.read(gameProvider.notifier);
+  LocalGame game() => container.read(gameProvider.notifier) as LocalGame;
   Duration ms(int count) => Duration(milliseconds: count);
   Matcher between(int min, int max) =>
       allOf(greaterThanOrEqualTo(ms(min)), lessThanOrEqualTo(ms(max)));

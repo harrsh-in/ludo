@@ -69,6 +69,8 @@ const threeSixesPause = Duration(milliseconds: 1500);
 const autoMovePause = Duration(milliseconds: 350);
 // For each square a token moves.
 const stepDuration = Duration(milliseconds: 150);
+// Online, what a person has for each tap (docs/ONLINE.md). The server counts it, and the app only draws it.
+const tapTime = Duration(seconds: 20);
 
 // What the Game screen only shows. It holds no step up.
 const captureDuration = Duration(milliseconds: 450);

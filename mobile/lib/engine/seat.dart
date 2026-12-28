@@ -30,14 +30,17 @@ class Seat {
             final int fourth,
           ],
         }
-        when colorName == color.name.toUpperCase()) {
+        when colorName == color.code) {
       final tokens = [first, second, third, fourth];
       final isOnBoard = tokens.every(
         (steps) => steps >= yardSteps && steps <= homeSteps,
       );
-      // A place is taken with all tokens Home, and only then. The last place is never saved, as its match is over.
+      // A place is taken with all tokens Home, and only then. The last place is the one left over, so it needs none.
       final isHome = tokens.every((steps) => steps == homeSteps);
-      if (isOnBoard && isHome == (rank != null)) {
+      final hasRightPlace = isHome
+          ? rank != null
+          : rank == null || rank == SeatColor.values.length;
+      if (isOnBoard && hasRightPlace) {
         return Seat(
           color: color,
           name: name,
@@ -67,7 +70,7 @@ class Seat {
   bool get isFinished => rank != null;
 
   Map<String, Object?> toJson() => {
-    'color': color.name.toUpperCase(),
+    'color': color.code,
     'type': isBot ? 'BOT' : 'HUMAN',
     'displayName': name,
     'rank': rank,

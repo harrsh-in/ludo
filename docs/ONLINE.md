@@ -22,7 +22,7 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 - The code works only in the lobby. It is removed when the game starts.
 - One open game (lobby or playing) per person.
 - Closing the screen keeps the seat. Home shows a card to return. "Leave for good" gives the seat to a bot, or frees it in the lobby.
-- A removed player cannot join that game again.
+- A removed player cannot join that game again. One removed while their phone was away reads "This game has ended.", not that the host removed them.
 - A seat that becomes a bot takes a free name of Kabir, Rohan, Kiara, Navya. A seat that already has its place keeps its name.
 - "Play Again" (host only) brings the people who are online back to the lobby, with a new code. They keep their colors.
 - The last person leaves for good: the game is deleted.

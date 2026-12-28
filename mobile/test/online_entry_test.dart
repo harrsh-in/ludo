@@ -1,0 +1,315 @@
+import 'dart:collection';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/online/api_client.dart';
+import 'package:ludo/core/online/session.dart';
+import 'package:ludo/features/home/home_screen.dart';
+import 'package:ludo/features/online/match_screen.dart';
+import 'package:ludo/features/online/online_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app_harness.dart';
+import 'fake_server.dart';
+import 'matches.dart';
+
+// Secure storage that fails, as after the keys of the phone changed.
+class _BrokenSecrets extends MapBase<String, String> {
+  @override
+  String? operator [](Object? key) => throw PlatformException(code: 'keys');
+
+  @override
+  void operator []=(String key, String value) =>
+      throw PlatformException(code: 'keys');
+
+  @override
+  void clear() {}
+
+  @override
+  Iterable<String> get keys => const [];
+
+  @override
+  String? remove(Object? key) => null;
+}
+
+void main() {
+  late FakeServer server;
+
+  // The server says this phone is in no game.
+  Future<void> open(
+    WidgetTester tester, {
+    Map<String, String> secrets = const {},
+  }) async {
+    server = FakeServer()
+      ..answer('GET /matches/current', 200, {'matchId': null});
+    useStorage(savedName, secrets);
+    await startApp(tester);
+  }
+
+  Future<void> openPlayOnline(
+    WidgetTester tester, {
+    Map<String, String> secrets = const {},
+  }) async {
+    await open(tester, secrets: secrets);
+    server.requests.clear();
+    server.bodies.clear();
+    await tap(tester, find.text('Play Online'));
+  }
+
+  Future<void> join(WidgetTester tester, String code) async {
+    await tester.enterText(find.byType(TextField), code);
+    await tester.pump();
+    await tap(tester, find.text('Join'));
+  }
+
+  testWidgets('a phone with no profile asks the server nothing', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Play Online'), findsOneWidget);
+    expect(server.requests, isEmpty);
+    expectNoScroll(tester);
+    await closeApp(tester);
+  });
+
+  testWidgets('an open online game takes the place of Play Online', (
+    tester,
+  ) async {
+    // With a saved game above, both buttons still fit.
+    server = FakeServer();
+    useStorage(savedGame(matchOf()), signedIn);
+    await startApp(tester);
+    expect(find.text('Your online game'), findsOneWidget);
+    expect(find.text('Play Online'), findsNothing);
+    expectNoScroll(tester);
+
+    await tap(tester, find.text('Return'));
+    expect(find.byType(MatchScreen), findsOneWidget);
+    expect(find.text('Connecting...'), findsOneWidget);
+    expect(server.socket.address, endsWith('/matches/$matchId/socket'));
+    expect(server.socket.address, startsWith('wss://'));
+
+    // Asked again on the way back.
+    server.answer('GET /matches/current', 200, {'matchId': null});
+    await tap(tester, find.byTooltip('Back'));
+    expect(server.socket.isClosed, isTrue);
+    expect(find.text('Play Online'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('the profile is made at the first game, and used again', (
+    tester,
+  ) async {
+    await openPlayOnline(tester);
+    expect(server.requests, isEmpty);
+
+    await tap(tester, find.text('Create Game'));
+    expect(server.requests, ['POST /players', 'POST /matches']);
+    expect(server.bodies.first, {'name': 'Kabir'});
+    expect((await readSession())?.token, 'secret');
+    expect(find.byType(MatchScreen), findsOneWidget);
+
+    // Back from the game goes Home, not to Play Online.
+    server.answer('GET /matches/current', 200, {'matchId': null});
+    await tap(tester, find.byTooltip('Back'));
+    expect(find.byType(HomeScreen), findsOneWidget);
+    server.requests.clear();
+    await tap(tester, find.text('Play Online'));
+    await join(tester, '012345');
+    expect(server.requests, ['POST /matches/join']);
+    expect(server.bodies.last, {'code': '012345'});
+    await closeApp(tester);
+  });
+
+  testWidgets('Join takes six digits and nothing else', (tester) async {
+    await openPlayOnline(tester, secrets: signedIn);
+    bool canJoin() => tester
+        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Join'))
+        .enabled;
+
+    await tester.enterText(find.byType(TextField), '12a45');
+    await tester.pump();
+    expect(canJoin(), isFalse);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(find.byType(OnlineScreen), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '0123456');
+    await tester.pump();
+    expect(canJoin(), isTrue);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(server.bodies.last, {'code': '012345'});
+    await closeApp(tester);
+  });
+
+  testWidgets('a new name is sent before the next game', (tester) async {
+    await openPlayOnline(
+      tester,
+      secrets: {
+        'online_session': jsonEncode({
+          'token': 'secret',
+          'playerId': me,
+          'name': 'Old',
+        }),
+      },
+    );
+    await tap(tester, find.text('Create Game'));
+    expect(
+      server.requests,
+      containsAllInOrder(['PATCH /players/me', 'POST /matches']),
+    );
+    expect((await readSession())?.name, 'Kabir');
+    await closeApp(tester);
+  });
+
+  testWidgets('a name changed in Settings is sent, now or later', (
+    tester,
+  ) async {
+    Future<void> rename(String name) async {
+      await tap(tester, find.text('Your name'));
+      await tester.enterText(find.byType(TextField), name);
+      await tester.pump();
+      await tap(tester, find.text('Save name'));
+    }
+
+    await open(tester);
+    await tap(tester, find.byTooltip('Settings'));
+    await rename('Kiara');
+    // No profile, so nothing to tell.
+    expect(server.requests, isEmpty);
+    await closeApp(tester);
+
+    await open(tester, secrets: signedIn);
+    await tap(tester, find.byTooltip('Settings'));
+    server.requests.clear();
+    await rename('Kiara ');
+    expect(server.requests, ['PATCH /players/me']);
+    expect(server.bodies.last, {'name': 'Kiara'});
+
+    server.isDown = true;
+    await rename('Navya');
+    expect((await readSession())?.name, 'Kiara');
+    await closeApp(tester);
+  });
+
+  testWidgets('a token the server forgot gives a new profile', (tester) async {
+    await openPlayOnline(tester, secrets: signedIn);
+    server.answers['POST /matches'] = [
+      (401, {'code': 'SIGNED_OUT'}),
+      (201, {'matchId': matchId}),
+    ];
+    await tap(tester, find.text('Create Game'));
+    expect(server.requests, [
+      'POST /matches',
+      'POST /players',
+      'POST /matches',
+    ]);
+    expect(find.byType(MatchScreen), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('what goes wrong is told in simple words', (tester) async {
+    await openPlayOnline(tester, secrets: signedIn);
+    for (final (status, body, words) in <(int, Object?, String)>[
+      (404, {'code': 'CODE_NOT_FOUND'}, 'No game has this code.'),
+      (409, {'code': 'MATCH_FULL'}, 'This game is full.'),
+      (403, {'code': 'REMOVED'}, 'The host removed you from this game.'),
+      (426, {'code': 'UPDATE_REQUIRED'}, 'Please update the app.'),
+      (429, {'code': 'TOO_MANY_REQUESTS'}, 'Too many tries. Wait a minute.'),
+      (
+        409,
+        {'code': 'IN_A_MATCH'},
+        'You are in another game. Find it on Home.',
+      ),
+      (500, {'code': 'INTERNAL_ERROR'}, 'Something went wrong. Try again.'),
+      // Pages and answers that are not of the server.
+      (502, '<html>', 'No internet. Try again.'),
+      (500, '[]', 'No internet. Try again.'),
+      (500, <String, Object?>{}, 'No internet. Try again.'),
+      (200, <String, Object?>{}, 'No internet. Try again.'),
+    ]) {
+      server.answer('POST /matches/join', status, body);
+      await join(tester, '000000');
+      expect(find.text(words), findsOneWidget);
+      expect(find.byType(OnlineScreen), findsOneWidget);
+    }
+    server.isDown = true;
+    await tap(tester, find.text('Create Game'));
+    expect(find.text('No internet. Try again.'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('a server that answers too late counts as no internet', (
+    tester,
+  ) async {
+    await openPlayOnline(tester, secrets: signedIn);
+    server.delays['POST /matches'] = apiTimeLimit * 2;
+    await tester.tap(find.text('Create Game'));
+    await tester.pump(const Duration(seconds: 1));
+    // Nothing else can be tapped meanwhile.
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton).first).enabled,
+      isFalse,
+    );
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.text('No internet. Try again.'), findsOneWidget);
+    // The answer that nobody waits for.
+    await tester.pump(const Duration(seconds: 10));
+    await closeApp(tester);
+  });
+
+  testWidgets('a game made after Back still shows on Home', (tester) async {
+    await openPlayOnline(tester, secrets: signedIn);
+    server.delays['POST /matches'] = const Duration(seconds: 5);
+    await tester.tap(find.text('Create Game'));
+    await tester.pump();
+    await tap(tester, find.byTooltip('Back'));
+    expect(find.text('Play Online'), findsOneWidget);
+
+    server.answer('GET /matches/current', 200, {'matchId': matchId});
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Your online game'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('a sign up with no answer to read is not kept', (tester) async {
+    await openPlayOnline(tester);
+    server.answer('POST /players', 201, <String, Object?>{});
+    await tap(tester, find.text('Create Game'));
+    expect(find.text('No internet. Try again.'), findsOneWidget);
+    expect(await readSession(), isNull);
+    await closeApp(tester);
+  });
+
+  testWidgets('storage that fails does not keep the app from opening', (
+    tester,
+  ) async {
+    server = FakeServer();
+    useStorage(savedName);
+    FlutterSecureStorage.setMockInitialValues(_BrokenSecrets());
+    await startApp(tester);
+    expect(find.text('Play Online'), findsOneWidget);
+
+    await tap(tester, find.text('Play Online'));
+    await tap(tester, find.text('Create Game'));
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('a saved profile that cannot be read counts as none', (
+    tester,
+  ) async {
+    for (final saved in ['nonsense', '{}']) {
+      await open(tester, secrets: {'online_session': saved});
+      expect(find.text('Play Online'), findsOneWidget);
+      expect(server.requests, isEmpty);
+      await closeApp(tester);
+    }
+  });
+}

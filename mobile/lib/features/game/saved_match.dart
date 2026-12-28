@@ -11,7 +11,9 @@ const _key = 'saved_match';
 Future<LudoMatch?> readSavedMatch() async {
   try {
     final saved = await SharedPreferencesAsync().getString(_key);
-    return saved == null ? null : LudoMatch.fromJson(jsonDecode(saved));
+    final match = saved == null ? null : LudoMatch.fromJson(jsonDecode(saved));
+    // A finished match cannot be played on.
+    return match == null || match.isOver ? null : match;
   } catch (_) {
     // Runs before the first frame, so a broken save of any kind must not keep the app from opening.
     return null;

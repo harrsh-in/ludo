@@ -5,6 +5,8 @@ import 'package:ludo/core/player_name.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/new_game/new_game_screen.dart';
+import 'package:ludo/features/online/match_screen.dart';
+import 'package:ludo/features/online/online_screen.dart';
 import 'package:ludo/features/settings/settings_screen.dart';
 import 'package:ludo/features/welcome/welcome_screen.dart';
 
@@ -48,6 +50,17 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         path: AppRoute.settings.path,
         name: AppRoute.settings.name,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.online.path,
+        name: AppRoute.online.name,
+        builder: (context, state) => const OnlineScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.onlineMatch.path,
+        name: AppRoute.onlineMatch.name,
+        builder: (context, state) =>
+            MatchScreen(state.pathParameters['matchId'] ?? ''),
       ),
     ],
   );

@@ -1,7 +1,9 @@
 import 'package:ludo/core/board_places.dart';
+import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/widgets/rank_badge.dart';
 import 'package:ludo/engine/ludo_match.dart';
+import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/swinging.dart';
 import 'package:ludo/features/game/yard_blink_painter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,13 +16,20 @@ const _outline = [
   Shadow(color: boardBorder, offset: Offset(-1, -1)),
 ];
 
-// What lies on the yards: the names, the places taken, and the blink of the yard whose turn it is.
+// What lies on the yards: the names with their bot and away marks, the places taken, and the blink of the yard whose turn it is.
 class YardMarks extends StatelessWidget {
-  const YardMarks(this.match, {required this.square, super.key});
+  const YardMarks(
+    this.match, {
+    required this.square,
+    this.away = const {},
+    super.key,
+  });
 
   final LudoMatch match;
   // The size of one board square.
   final double square;
+  // The seats whose person is not connected.
+  final Set<SeatColor> away;
 
   Rect _scaled(Rect rect) =>
       Rect.fromPoints(rect.topLeft * square, rect.bottomRight * square);
@@ -48,9 +57,10 @@ class YardMarks extends StatelessWidget {
             child: Row(
               spacing: square / 6,
               children: [
-                if (seat.isBot)
+                if (seat.isBot || away.contains(seat.color))
                   Icon(
-                    Icons.smart_toy,
+                    seat.isBot ? Icons.smart_toy : Icons.wifi_off,
+                    semanticLabel: seat.isBot ? null : awayWord,
                     size: square * 0.7,
                     color: boardSurface,
                     shadows: _outline,

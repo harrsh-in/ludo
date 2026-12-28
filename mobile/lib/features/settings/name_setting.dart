@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/widgets/name_form.dart';
@@ -21,9 +22,12 @@ class NameSetting extends ConsumerWidget {
       title: 'Change name',
       builder: (sheetContext) => NameForm(
         initialName: name,
-        onSave: (newName) {
+        onSave: (newName) async {
           Navigator.pop(sheetContext);
-          saveOrTell(messenger, () => notifier.save(newName));
+          final name = newName.trim();
+          if (await saveOrTell(messenger, () => notifier.save(name))) {
+            await sendNewName(name);
+          }
         },
       ),
     );

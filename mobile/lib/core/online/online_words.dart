@@ -1,0 +1,20 @@
+import 'package:ludo/core/online/api_error.dart';
+
+// Words that more than one online screen shows.
+const onlineTitle = 'Online Game';
+const reconnectingWords = 'Reconnecting...';
+const awayWord = 'Away';
+
+// What the player reads when something online does not work (docs/LUDO_UI_SPEC.md section 8).
+String onlineWords(String code) => switch (code) {
+  ApiError.noNetwork => 'No internet. Try again.',
+  'CODE_NOT_FOUND' => 'No game has this code.',
+  'MATCH_FULL' => 'This game is full.',
+  ApiError.removed => 'The host removed you from this game.',
+  ApiError.replaced => 'This game is open on another phone.',
+  ApiError.updateRequired => 'Please update the app.',
+  ApiError.matchNotFound || ApiError.signedOut => 'This game has ended.',
+  ApiError.tooManyRequests => 'Too many tries. Wait a minute.',
+  ApiError.inAMatch => 'You are in another game. Find it on Home.',
+  _ => 'Something went wrong. Try again.',
+};

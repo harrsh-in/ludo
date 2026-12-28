@@ -10,5 +10,12 @@ if [ "${1:-}" = "--hot" ]; then
   shift
 fi
 
+# The phone reaches the API of this computer (cd api && pnpm dev) through adb.
+if [ "${1:-}" = "--local-api" ]; then
+  shift
+  adb reverse tcp:8000 tcp:8000 || exit
+  set -- --dart-define=API_ADDRESS=http://127.0.0.1:8000 "$@"
+fi
+
 cd "$(dirname "$0")/../mobile" || exit
 flutter run "$mode" "$@"

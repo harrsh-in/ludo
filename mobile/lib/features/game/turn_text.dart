@@ -9,11 +9,16 @@ const _threeSixes = 'Three 6s! Turn lost';
 
 // The line beside the die.
 String promptOf(Turn turn) {
-  final Turn(:match, :phase, :outcome) = turn;
+  final Turn(:match, :phase, :outcome, :isBotPlaying, :isMine) = turn;
   final active = match.activeSeat;
   return switch (phase) {
     TurnPhase.waitingForRoll ||
     TurnPhase.rolling when active.isBot => '${active.name} is rolling...',
+    TurnPhase.waitingForRoll || TurnPhase.waitingForToken when isBotPlaying =>
+      'A bot is playing for ${active.name}',
+    TurnPhase.waitingForRoll || TurnPhase.waitingForToken
+        when !isMine && !active.isBot =>
+      'Waiting for ${active.name}',
     TurnPhase.waitingForRoll => '${active.name} • Tap to roll',
     TurnPhase.rolling => 'Rolling...',
     TurnPhase.checkingMoves when outcome == RollOutcome.noMoves => _noMoves,
@@ -30,6 +35,10 @@ String promptOf(Turn turn) {
 String? pillOf(Turn? before, Turn now) {
   final Turn(:match, :phase, :outcome) = now;
   final seat = match.activeSeatIndex;
+  // Online, a step is sent again when something else changes, and is told once.
+  if (before?.phase == phase && before?.match.activeSeatIndex == seat) {
+    return null;
+  }
   // The turn has passed, or it is the first one on screen.
   if (phase == TurnPhase.waitingForRoll &&
       before?.match.activeSeatIndex != seat) {

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
-import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:ludo/features/new_game/player_row.dart';
 import 'package:material_ui/material_ui.dart';
 

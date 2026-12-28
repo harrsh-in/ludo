@@ -67,6 +67,20 @@ void main() {
     expect(await readSavedMatch(), isNull);
   });
 
+  testWidgets('a finished game is not resumed', (tester) async {
+    const home = [56, 56, 56, 56];
+    useStorage(
+      savedGame(
+        matchOf(
+          tokens: {red: home, green: home, yellow: home},
+          ranks: {green: 1, yellow: 2, red: 3, blue: 4},
+        ),
+      ),
+    );
+    await startApp(tester);
+    expect(find.text('Continue'), findsNothing);
+  });
+
   testWidgets('a broken save opens Home with nothing to resume', (
     tester,
   ) async {

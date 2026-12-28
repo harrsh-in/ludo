@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/sounds.dart';
 import 'package:ludo/engine/ludo_match.dart';
@@ -38,10 +39,15 @@ Map<String, Object> savedGame(LudoMatch match) => {
   'saved_match': jsonEncode(match),
 };
 
-// What the phone holds before the app starts.
-void useStorage([Map<String, Object> saved = const {}]) =>
-    SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData(saved);
+// What the phone holds before the app starts, with [secrets] in its secure storage.
+void useStorage([
+  Map<String, Object> saved = const {},
+  Map<String, String> secrets = const {},
+]) {
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.withData(saved);
+  FlutterSecureStorage.setMockInitialValues({...secrets});
+}
 
 // A small phone with its status bar, unless a test needs another screen. Animations are off unless a test is about them, as those that ask for a tap never end.
 Future<void> startApp(

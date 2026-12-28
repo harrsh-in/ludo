@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/router.dart';
+import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/features/home/home_screen.dart';
-import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';

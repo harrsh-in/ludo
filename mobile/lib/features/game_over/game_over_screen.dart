@@ -1,3 +1,4 @@
+import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
@@ -12,11 +13,14 @@ class GameOverScreen extends StatelessWidget {
     this.match, {
     required this.onPlayAgain,
     required this.onHome,
+    this.playAgainNote,
     super.key,
   });
 
   final LudoMatch match;
-  final VoidCallback onPlayAgain;
+  // Null shows [playAgainNote] in its place.
+  final VoidCallback? onPlayAgain;
+  final String? playAgainNote;
   final VoidCallback onHome;
 
   @override
@@ -28,7 +32,14 @@ class GameOverScreen extends StatelessWidget {
       footer: Column(
         spacing: space8,
         children: [
-          MainButton('Play Again', onPressed: onPlayAgain),
+          if (onPlayAgain case final onPlayAgain?)
+            MainButton('Play Again', onPressed: onPlayAgain),
+          if (playAgainNote case final note?)
+            Text(
+              note,
+              style: captionStyle.copyWith(color: context.colors.muted),
+              textAlign: TextAlign.center,
+            ),
           MainButton('Home', secondary: true, onPressed: onHome),
         ],
       ),

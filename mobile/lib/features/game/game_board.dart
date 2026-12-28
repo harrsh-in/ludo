@@ -24,7 +24,7 @@ class GameBoard extends ConsumerWidget {
     final Turn(:match, :phase, :token, :wait) = turn;
     final active = match.activeSeat;
     final isChoosing = phase == TurnPhase.waitingForToken;
-    final canChoose = isChoosing && !active.isBot;
+    final canChoose = isChoosing && turn.isMine;
     final spots = tokenSpots(match);
     final legal = {
       if (isChoosing)
@@ -73,7 +73,9 @@ class GameBoard extends ConsumerWidget {
                   child: CustomPaint(painter: BoardPainter(detailed: true)),
                 ),
               ),
-              Positioned.fill(child: YardMarks(match, square: square)),
+              Positioned.fill(
+                child: YardMarks(match, square: square, away: turn.awaySeats),
+              ),
               if (legal.isNotEmpty)
                 Positioned.fill(
                   child: PulseRings([
