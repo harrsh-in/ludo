@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 // The core rules in short (docs/LUDO_RULES.md).
 const _rules = [
-  'Roll a 6 to bring a token out of your yard.',
-  'Land on another color to send that token back to its yard.',
-  'No token can be sent back from a start square or a star square.',
-  'Roll the exact number to reach Home.',
-  'A 6, a capture or a token reaching Home gives one more roll.',
-  'Three 6s in a row lose the turn.',
-  'Bring all 4 tokens Home to finish. The others play on for the next places.',
+  'Roll a 6 to bring a token out.',
+  'Land on another color to cut that token. It goes back to the start.',
+  'A token on a start square or a star square is safe.',
+  'You need the exact number to reach Home.',
+  'Roll a 6, cut a token or reach Home to roll again.',
+  'Three 6s in a row and you lose the turn.',
+  'Get all 4 tokens Home to win. The others play on for 2nd and 3rd.',
 ];
 
 Future<void> showHowToPlay(BuildContext context) =>

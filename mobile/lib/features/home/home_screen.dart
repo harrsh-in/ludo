@@ -6,13 +6,13 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/board_mark.dart';
-import 'package:ludo/core/widgets/haptic_icon_button.dart';
+import 'package:ludo/core/widgets/how_to_play_button.dart';
+import 'package:ludo/core/widgets/how_to_play_sheet.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/vibration_button.dart';
 import 'package:ludo/features/game/saved_match.dart';
-import 'package:ludo/features/home/how_to_play_sheet.dart';
 import 'package:ludo/features/home/player_name_row.dart';
 import 'package:ludo/features/home/resume_card.dart';
-import 'package:ludo/features/home/vibration_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -25,11 +25,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         actions: [
           const VibrationButton(),
-          HapticIconButton(
-            icon: Icons.help_outline,
-            tooltip: 'How to play',
-            onPressed: () => showHowToPlay(context),
-          ),
+          HowToPlayButton(onPressed: () => showHowToPlay(context)),
         ],
       ),
       children: [

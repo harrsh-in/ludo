@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/seat_colors.dart';
+import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'contrast.dart';
@@ -30,6 +31,12 @@ void main() {
       );
       expectRatio(4.5, [colors.onHighlight], [colors.highlight]);
       expectRatio(4.5, [colors.error], [background, surface]);
+      // Names and prompts on the tint of a seat.
+      expectRatio(
+        4.5,
+        [colors.text],
+        [for (final color in SeatColor.values) color.tintOn(surface)],
+      );
       // Outlines and shapes: 3:1.
       expectRatio(3, [colors.highlight, colors.border], [background, surface]);
       // A token stands out by its dark stroke on light surfaces and by its white ring on dark ones.

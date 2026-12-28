@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 // The bar of a screen that was opened from another one.
 class BackBar extends StatelessWidget implements PreferredSizeWidget {
-  const BackBar(this.title, {super.key});
+  const BackBar(this.title, {this.actions, super.key});
 
-  final String title;
+  final Widget title;
+  final List<Widget>? actions;
 
   @override
   Size get preferredSize => const Size.fromHeight(appBarHeight);
@@ -19,6 +20,7 @@ class BackBar extends StatelessWidget implements PreferredSizeWidget {
       // Not context.pop, which would skip a screen that asks before it closes.
       onPressed: () => Navigator.maybePop(context),
     ),
-    title: Text(title),
+    title: title,
+    actions: actions,
   );
 }

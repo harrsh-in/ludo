@@ -8,8 +8,9 @@ This document defines the complete visual design, screen flow, responsive layout
 
 1. **Classic Indian Cardboard Board First:** The 15×15 board looks like the nostalgic white Ludo board every Indian grew up with—crisp white track squares, bold primary Red/Green/Yellow/Blue yards, thin dark borders, and classic star icons on safe cells. No neon, no clutter, no heavy gradients.
 2. **Minimal Surrounding Chrome:** Keep headers, chips, and buttons calm, flat, and lightweight so the board and the shared dice are the undisputed focal points.
-3. **One Shared 3D Dice at the Bottom:** Instead of 4 tiny dice tucked in corners, place **one large common 3D tumbling die** centered below the board, framed/highlighted in the active player's color.
+3. **The layout of the popular Ludo games:** The board is as wide as the phone. A small **3D tumbling die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
 4. **Always-On Bottom Banner Ad Safety:** Reserve a dedicated, isolated banner slot pinned to the very bottom edge of the screen with clean spacing (`>= 12dp`) separating it from the dice tap zone to prevent accidental taps.
+5. **Simple words:** people of all ages play. Use short, everyday words.
 
 ---
 
@@ -24,13 +25,12 @@ The screens around the board (backgrounds, cards, text, outlines, accent) use th
 | `appBackground` | `#F6F7F9` | Clean neutral off-white screen backdrop behind the board |
 | `textPrimary` | `#1A1D21` | Player names, headings, primary labels |
 | `textSecondary` | `#5F6672` | Bot tags, subtle subtitles, inactive player names |
-| `seatRed` | `#DC2626` | Red yard, start tile, home column, tokens, active border |
-| `seatGreen` | `#16A34A` | Green yard, start tile, home column, tokens, active border |
-| `seatYellow` | `#EAB308` | Yellow yard, start tile, home column, tokens, active border |
-| `seatBlue` | `#2563EB` | Blue yard, start tile, home column, tokens, active border |
-| `safeStarColor` | `#4B5563` | Crisp 5-point star inside non-start safe cells (`8, 21, 34, 47`) |
+| `seatRed` | `#E93323` | Red yard, start tile, home column, tokens, active border |
+| `seatGreen` | `#428A24` | Green yard, start tile, home column, tokens, active border |
+| `seatYellow` | `#F8DF4B` | Yellow yard, start tile, home column, tokens, active border |
+| `seatBlue` | `#4A97E8` | Blue yard, start tile, home column, tokens, active border |
 | `diceFace` | `#FFFFFF` | 3D die cube face with subtle bevel border (`#D1D5DB`) |
-| `dicePip` | `#1F2937` | High-contrast dark pips (`#DC2626` optional for face `1`) |
+| `dicePip` | `#1F2937` | High-contrast dark pips (the red of `seatRed` for face `1`) |
 | `adSlotBg` | `#ECEEF2` | Neutral placeholder strip for future always-on banner ad |
 
 *Note on Yellow readability:* When rendering text on Yellow surfaces (or highlighting Yellow's active chip), use dark text (`#1A1D21`) rather than white text so contrast stays crisp.
@@ -43,7 +43,7 @@ The screens around the board (backgrounds, cards, text, outlines, accent) use th
 First start: Name Screen ──[Save name]──→ Home Screen (later starts open Home directly)
 
 Home Screen
-  ├── [Resume Match] (only visible if saved game exists) ──→ Game Board Screen
+  ├── [Continue] (only visible if saved game exists) ──────→ Game Board Screen
   └── [Play Now] ─────────────────────────────────────────→ New Game Screen
                                                                   ↓ [Start Game]
                                                             Game Board Screen
@@ -69,7 +69,7 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
   - How to Play (opens a short bottom sheet summarizing core rules)
 - **App title & small classic icon** in the upper-middle area (no giant busy hero banner).
 - **Player name** under the title. A tap opens a bottom sheet to change it.
-- **Resume Match card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2P + 2 Bots • Turn: Green"`), a **Resume** primary button, and a subtle discard (`×`) option.
+- **Saved game card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2 Players + 2 Bots • Turn: Green"`), a **Continue** primary button, and a subtle delete (`×`) option.
 - **Play Now** button. No mode cards: the New Game screen decides who plays.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height inside bottom `SafeArea`).
 
@@ -87,23 +87,14 @@ Designed strictly for portrait phones so **every element is visible at once with
 
 ```
 ┌──────────────────────────────────────┐
-│  ←   [Turn Badge]   🔊   ⓘ           │  Compact Top Bar (~48dp)
+│  ←   [Turn Badge]        📳   ⓘ      │  Compact Top Bar
 ├──────────────────────────────────────┤
-│  [Red Chip]            [Green Chip]  │  Upper 2 Player Chips (~52dp)
-├──────────────────────────────────────┤
-│                                      │
-│                                      │
-│        Classic 15 × 15 White         │  Square Ludo Board (width = screenW - 16dp)
-│             Ludo Board               │  4 yards + 52 white cells + 4 home cols + center
-│                                      │
-│                                      │
-├──────────────────────────────────────┤
-│  [Blue Chip]          [Yellow Chip]  │  Lower 2 Player Chips (~52dp)
-├──────────────────────────────────────┤
-│                                      │
-│      [  Common 3D Dice Tray  ]       │  Shared 3D Tumbling Dice Zone (~96–112dp)
-│        (tinted active color)         │  Tap anywhere inside tray to roll
-│                                      │
+│ [Red pin][die box]  [box][Green pin] │  Upper 2 corners (~60dp)
+│┌────────────────────────────────────┐│
+││         Classic 15 × 15            ││  Square Ludo Board (width = screenW)
+││           Ludo Board               ││  4 yards + 52 white cells + 4 home cols + center
+│└────────────────────────────────────┘│
+│ [Blue pin][die box] [box][Yellow pin]│  Lower 2 corners (~60dp)
 ├──────────────────────────────────────┤  12–16dp clear buffer (anti-mis-tap gap)
 │        Reserved Banner Ad Slot       │  Always-on bottom banner (~50–60dp) + SafeArea
 └──────────────────────────────────────┘
@@ -116,41 +107,37 @@ Designed strictly for portrait phones so **every element is visible at once with
   - Bottom-Right: **Yellow** (seat 2)
   - Bottom-Left: **Blue** (seat 3)
   - Inside each yard: clean white inner square housing 4 circular token wells in that seat's color.
+  - On each yard: the player's name in white with a dark edge (top for the upper yards, bottom for the lower ones), with a robot icon for a bot. A finished player's place (`1st`, `2nd`, `3rd`) shows in the middle.
+  - The yard of the player to play blinks darker.
 - **Cross arms (`3` cells wide):** Crisp **white** cells (`#FFFFFF`) with thin dark borders (`#2B2B2B`).
-- **Colored start cells:** First cell exiting each yard filled in that seat's color with a white star icon.
-- **Safe star cells (`8, 21, 34, 47`):** White cell with a crisp dark-grey star icon.
+- **Colored start cells:** First cell exiting each yard filled in that seat's color.
+- **Safe star cells (`8, 21, 34, 47`):** White cell with a star outline.
 - **Private home columns:** 5 solid-colored cells leading toward the center triangle for each seat.
-- **Center Home (`3×3`):** Split cleanly into 4 diagonal colored triangles pointing inward. Small arrow indicators at the entry to each color's home column.
+- **Center Home (`3×3`):** Split cleanly into 4 diagonal colored triangles pointing inward. A thin arrow in the seat color at the entry to each home column.
 
-#### Player Chips (Above & Below Board)
-- Placed right outside their corresponding corner yard (Red top-left, Green top-right, Blue bottom-left, Yellow bottom-right).
-- **Contents:** Color dot, player name (or `Bot`), and 4 tiny progress dots filling up as tokens reach Home (`56`).
-- **Active seat indicator:** Solid colored border (`2dp`) + subtle soft tinted background. Inactive seats fade gently (`opacity: 0.65`).
-- **Finished seat indicator:** Displays a compact rank badge (`1st`, `2nd`, `3rd`).
+#### Player Corners (Above & Below Board)
+- Right outside their yard (Red top-left, Green top-right, Blue bottom-left, Yellow bottom-right): a pin in the seat color and a die box. The right corners mirror the left ones.
 
 #### Tokens & Interaction Feedback
-- Classic circular glossy/flat game-piece tokens with a thin white inner ring and dark outer stroke so they pop sharply against white and colored squares alike.
-- **Legal-to-move highlight:** Animated pulsing outer ring (and slight scale bump) on every legal token while in `WAITING_FOR_TOKEN_SELECTION`.
+- Map-pin tokens: a white drop with a head in the seat color, standing on a ring. The pin rises above its square.
+- **Legal-to-move highlight:** Animated pulsing outer ring (and slight scale bump) on every legal token while in `WAITING_FOR_TOKEN_SELECTION`. A tap on or near the pin picks it.
 - **Overlapping tokens:** When 2+ tokens occupy the same square, automatically scale them down (`~60–70%`) and arrange them in a tight non-overlapping offset grid inside the cell so every color remains visible and tappable.
 - **Floating Status Pill:** Small non-blocking pill centered lightly over the middle of the board for ~1.1 seconds for key events:
-  - `"No legal moves"`
-  - `"Bonus roll!"`
-  - `"Captured!"`
-  - `"Three 6s — turn forfeited!"`
+  - `"No move"`
+  - `"Roll again!"`
+  - `"Cut!"`
+  - `"Three 6s! Turn lost"`
   - `"Bot is rolling..."` (subtle)
 
-#### Common 3D Tumbling Dice Tray
-- Centered below the lower player chips, inside a rounded horizontal pill/card tinted lightly with the **active seat's color**.
-- Shows the **3D animated cube** (`~64–72dp` size) + a short single-line prompt next to it:
-  - Human turn ready: `"Tap to roll"` (e.g., `"Player 1 • Tap to roll"`)
-  - Bot turn: `"Bot 2 rolling..."` (tap disabled)
-  - Waiting for piece tap: `"Choose a token"` (dice locked)
-  - Rolling: `"Rolling..."` (dice locked)
+#### 3D Die Box
+- Only the box of the player to play holds the **3D animated cube** (`~40dp`), tinted and framed in that color. The other boxes are empty.
+- When a person has to roll, an arrow bounces beside the box. A tap on the corner rolls. Bot turns take no tap.
+- No prompt text on screen. A screen reader hears it, for example `"Player 1 • Tap to roll"`.
 
 ### Screen 4: Game Over / Podium Screen
 Minimal celebratory summary card:
 - **Title:** `"Game Over"` with a clean trophy icon for 1st place.
-- **Ranked list (1st → 4th):** Seat color dot, player/bot name, rank badge (`1st`, `2nd`, `3rd`, `4th`), and optional lightweight stat chip (e.g., captures, sixes rolled).
+- **Ranked list (1st → 4th):** Seat color dot, player/bot name, rank badge (`1st`, `2nd`, `3rd`, `4th`), and optional lightweight stat chip (cuts, sixes rolled).
 - **Actions:**
   - Primary button: **`Play Again`** (restarts immediately with the same mode and names)
   - Secondary button: **`Home`** (returns to Home screen and clears saved match)
@@ -202,5 +189,5 @@ Create a reusable `BannerAdSlot` widget pinned at the bottom of every screen (in
 ## 7. Pause, Back Navigation & Small-Screen Safety
 
 - **System back / top-left back button during active game:** Never discard a match silently. Show a clean minimal confirmation dialog: **`Save & Exit`** (persists state and returns to Home) vs. **`Cancel`** (resume).
-- **Compact phone support (`<= 360dp` width or short heights):** Shrink player chip vertical padding slightly and scale the 15×15 board with `min(maxWidth, availableHeight)` so the board, chips, common 3D dice, and bottom banner ad slot **never overflow** on any aspect ratio.
+- **Compact phone support (`<= 360dp` width or short heights):** Shrink the die boxes slightly and scale the 15×15 board with `min(maxWidth, availableHeight)` so the board, corners, die and bottom banner ad slot **never overflow** on any aspect ratio.
 - **No accidental touches:** Ignore taps on the board/dice during animations and bot turns; keep all interactive controls comfortably separated from the bottom banner ad slot.

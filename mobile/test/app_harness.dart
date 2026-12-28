@@ -21,11 +21,15 @@ void useStorage([Map<String, Object> saved = const {}]) =>
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.withData(saved);
 
-// A small phone with its status bar, unless a test needs another screen.
+// A small phone with its status bar, unless a test needs another screen. Animations are off unless a test is about them, as those that ask for a tap never end.
 Future<void> startApp(
   WidgetTester tester, {
   Size screen = const Size(360, 640),
+  bool isStill = true,
 }) async {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      FakeAccessibilityFeatures(disableAnimations: isStill);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   tester.view
     ..physicalSize = screen
     ..devicePixelRatio = 1

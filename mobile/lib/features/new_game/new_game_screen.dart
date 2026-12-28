@@ -24,7 +24,7 @@ class NewGameScreen extends ConsumerWidget {
       newGameProvider.select((game) => game.canStart),
     );
     return AppScreen(
-      appBar: const BackBar('New Game'),
+      appBar: const BackBar(Text('New Game')),
       footer: Column(
         spacing: space8,
         children: [

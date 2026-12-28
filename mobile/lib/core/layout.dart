@@ -32,6 +32,12 @@ const appBarHeight = 52.0;
 // A standard banner ad with its margin (docs/LUDO_UI_SPEC.md section 6).
 const bannerHeight = 56.0;
 
+// The die and its box in a corner of the Game screen (docs/LUDO_UI_SPEC.md, screen 3). Small, so the board stays big (user choice). The compact sizes are for short phones.
+const dieBoxSize = 60.0;
+const compactDieBoxSize = 48.0;
+const dieSize = 40.0;
+const compactDieSize = 32.0;
+
 // The only corner of the app (user choice). Flutter makes it smaller on a shape that is too small for it.
 const _corner = Radius.circular(16);
 const corners = BorderRadius.all(_corner);
@@ -52,3 +58,8 @@ const threeSixesPause = Duration(milliseconds: 1100);
 const autoMovePause = Duration(milliseconds: 350);
 // For each square a token moves.
 const stepDuration = Duration(milliseconds: 150);
+
+// What the Game screen only shows. It holds no step up.
+const captureDuration = Duration(milliseconds: 450);
+const swingDuration = Duration(milliseconds: 600);
+const pillDuration = Duration(milliseconds: 1100);

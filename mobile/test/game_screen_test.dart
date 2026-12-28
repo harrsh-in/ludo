@@ -1,14 +1,21 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ludo/core/app_theme.dart';
+import 'package:ludo/core/board_places.dart';
 import 'package:ludo/core/save_or_tell.dart';
+import 'package:ludo/core/widgets/banner_ad_slot.dart';
+import 'package:ludo/core/widgets/rank_badge.dart';
 import 'package:ludo/engine/ludo_match.dart';
-import 'package:ludo/engine/roll_outcome.dart';
+import 'package:ludo/engine/seat.dart';
+import 'package:ludo/engine/seat_color.dart';
+import 'package:ludo/features/game/die_view.dart';
+import 'package:ludo/features/game/game_board.dart';
+import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_screen.dart';
-import 'package:ludo/features/game/match_stand_in.dart';
+import 'package:ludo/features/game/player_panel.dart';
+import 'package:ludo/features/game/pulse_rings.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/game/turn.dart';
 import 'package:ludo/features/game/turn_phase.dart';
+import 'package:ludo/features/game_over/game_over_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,10 +32,51 @@ void main() {
       red: [10, 20, -1, -1],
     },
   );
-  Future<void> resume(WidgetTester tester, LudoMatch match) async {
+  // Red has one token left in play, which moves by itself and cuts Green.
+  final capture = matchOf(
+    die: 2,
+    tokens: {
+      red: [14, 56, 56, 56],
+      green: [3, -1, -1, -1],
+    },
+  );
+  // A bot that never has to choose.
+  final lone = matchOf(
+    bots: {red},
+    tokens: {
+      red: [10, 56, 56, 56],
+    },
+  );
+  const home = [56, 56, 56, 56];
+  // Red needs a 1 to finish third, which ends the match.
+  final last = matchOf(
+    die: 1,
+    tokens: {
+      red: [55, 56, 56, 56],
+      green: home,
+      yellow: home,
+    },
+    ranks: {green: 1, yellow: 2},
+  );
+
+  Future<void> wait(WidgetTester tester, int milliseconds) =>
+      tester.pump(Duration(milliseconds: milliseconds));
+
+  // Stops short of the first step that needs no tap, at 350 ms.
+  Future<void> resume(
+    WidgetTester tester,
+    LudoMatch match, {
+    Size screen = const Size(360, 640),
+    bool isStill = true,
+  }) async {
     useStorage(savedGame(match));
-    await startApp(tester);
-    await tap(tester, find.text('Resume'));
+    await startApp(tester, screen: screen, isStill: isStill);
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await wait(tester, 300);
+    await tester.pump();
   }
 
   Future<List<int>?> savedRedTokens() async {
@@ -38,68 +86,250 @@ void main() {
 
   // The step on screen. It is the same object until the match goes on.
   Turn shown(WidgetTester tester) =>
-      tester.widget<MatchStandIn>(find.byType(MatchStandIn)).turn;
-  bool canRoll(WidgetTester tester) => tester
-      .widget<FilledButton>(find.widgetWithText(FilledButton, 'Roll'))
-      .enabled;
+      tester.widget<GameBody>(find.byType(GameBody)).turn;
+  Finder token(SeatColor color, int index) =>
+      find.byKey(ValueKey((color, index)));
+  Finder panel(SeatColor color) => find.byWidgetPredicate(
+    (widget) => widget is PlayerPanel && widget.color == color,
+  );
+  Finder dieIn(SeatColor color) =>
+      find.descendant(of: panel(color), matching: find.byType(DieView));
+  // The arrows that ask for a tap.
+  Finder arrows() => find.byWidgetPredicate(
+    (widget) =>
+        widget is Icon &&
+        (widget.icon == Icons.arrow_left || widget.icon == Icons.arrow_right),
+  );
   Future<void> send(WidgetTester tester, List<AppLifecycleState> states) async {
     states.forEach(tester.binding.handleAppLifecycleStateChanged);
     await tester.pump();
   }
 
-  testWidgets('a move is saved as it starts', (tester) async {
-    await resume(tester, choice);
-    expect(canRoll(tester), isFalse);
-    await tester.tap(find.text('Move token 1 (Square 11)'));
-    await tester.pump();
-
-    expect(find.text('Moving...'), findsOneWidget);
-    expect(await savedRedTokens(), [12, 20, -1, -1]);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Turn: Green'), findsOneWidget);
-    expect(canRoll(tester), isTrue);
+  testWidgets('all of it fits every phone, with a full width board', (
+    tester,
+  ) async {
+    final full = LudoMatch(
+      seats: [
+        for (final color in SeatColor.values)
+          Seat(
+            color: color,
+            name: 'Wwwwwwwwwwwwww',
+            isBot: color == green,
+            // Four tokens on one square, and a finished player.
+            tokens: switch (color) {
+              SeatColor.red => const [5, 5, 5, 5],
+              SeatColor.green => home,
+              _ => Seat.inYard,
+            },
+            rank: color == green ? 1 : null,
+          ),
+      ],
+      activeSeatIndex: red.index,
+    );
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (screen, textScale) in const [
+      (Size(320, 480), 1.0),
+      (Size(320, 568), 2.0),
+      (Size(360, 640), 1.0),
+      (Size(420, 933), 2.0),
+    ]) {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      // An overflow would fail the test.
+      await resume(tester, full, screen: screen);
+      final board = tester.getRect(find.byType(GameBoard));
+      expect(board.width, closeTo(board.height, 0.001));
+      // Only a very short phone gets a board narrower than itself.
+      if (screen.height > 480) expect(board.width, screen.width);
+      final corner = tester.getRect(panel(blue));
+      expect(board.bottom, lessThanOrEqualTo(corner.top));
+      expect(
+        tester.getRect(find.byType(BannerAdSlot)).top - corner.bottom,
+        greaterThanOrEqualTo(12),
+      );
+      expect(find.text('Wwwwwwwwwwwwww'), findsNWidgets(4));
+      expect(find.byType(RankBadge), findsOneWidget);
+      expect(find.byIcon(Icons.smart_toy), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
-  testWidgets('a roll is saved as it starts', (tester) async {
-    await resume(tester, matchOf());
-    await tester.tap(find.text('Roll'));
+  testWidgets('only the corner of the seat to play has the die', (
+    tester,
+  ) async {
+    await resume(tester, matchOf(turn: yellow));
+    expect(find.byType(DieView), findsOneWidget);
+    expect(dieIn(yellow), findsOneWidget);
+    expect(arrows(), findsOneWidget);
+    expect(find.bySemanticsLabel('Yellow • Tap to roll'), findsOneWidget);
+    final before = shown(tester);
+    await tester.tap(panel(red));
     await tester.pump();
-    expect(find.text('Rolling...'), findsOneWidget);
-    expect(canRoll(tester), isFalse);
+    expect(shown(tester), same(before));
+  });
+
+  testWidgets('a tap on the die rolls once', (tester) async {
+    await resume(tester, matchOf(), isStill: false);
+    await tester.tap(panel(red));
+    await tester.pump();
+    final rolling = shown(tester);
+    expect(rolling.phase, TurnPhase.rolling);
+    expect(arrows(), findsNothing);
+    await tester.tap(panel(red));
+    await wait(tester, 500);
+    expect(shown(tester), same(rolling));
     // With every token in the yard, only a 6 keeps the turn.
     final saved = await readSavedMatch();
     expect(saved?.die, anyOf(isNull, 6));
     expect(saved?.activeSeat.color, saved?.die == null ? green : red);
+    await wait(tester, 1100);
+    expect(shown(tester).phase, isNot(TurnPhase.rolling));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('only a tap on a legal token moves it', (tester) async {
+    final vibrations = recordVibrations(tester);
+    await resume(tester, choice);
+    expect(find.byType(PulseRings), findsOneWidget);
+    expect(find.bySemanticsLabel('Pick a token'), findsOneWidget);
+    vibrations.clear();
+    final before = shown(tester);
+    // The die is locked, and neither a yard token nor another color can move.
+    await tester.tap(panel(red));
+    await tester.tap(token(red, 2), warnIfMissed: false);
+    await tester.tap(token(green, 0), warnIfMissed: false);
+    await wait(tester, 100);
+    expect(shown(tester), same(before));
+    expect(vibrations, isEmpty);
+
+    final start = tester.getCenter(token(red, 0));
+    await tester.tap(token(red, 0));
+    await tester.pump();
+    expect(vibrations, hasLength(1));
+    expect(shown(tester).phase, TurnPhase.moving);
+    expect(await savedRedTokens(), [12, 20, -1, -1]);
+    // A second tap during the move changes nothing.
+    final moving = shown(tester);
+    await tester.tap(token(red, 1), warnIfMissed: false);
+    await wait(tester, 100);
+    expect(shown(tester), same(moving));
+    expect(tester.getCenter(token(red, 0)), isNot(start));
+
+    await wait(tester, 200);
+    expect(find.text('Turn: Green'), findsOneWidget);
+    expect(dieIn(green), findsOneWidget);
+    expect(find.byType(PulseRings), findsNothing);
+  });
+
+  testWidgets('a tap on the head of a pin picks its token', (tester) async {
+    await resume(tester, choice);
+    final board = tester.getRect(find.byType(GameBoard));
+    final square = board.width / boardSquares;
+    await tester.tapAt(
+      board.topLeft + (tokenPlace(red, 1, 20) - const Offset(0, 0.65)) * square,
+    );
+    await tester.pump();
+    expect(shown(tester).token, 1);
+    await wait(tester, 300);
+  });
+
+  testWidgets('a screen reader can choose a token too', (tester) async {
+    await resume(tester, choice);
+    tester.semantics.tap(find.semantics.byLabel('Red token 2, Square 21'));
+    await tester.pump();
+    expect(shown(tester).token, 1);
+    await wait(tester, 300);
+  });
+
+  testWidgets('what asks for a tap moves, unless animations are off', (
+    tester,
+  ) async {
+    for (final isStill in [false, true]) {
+      await resume(tester, choice, isStill: isStill);
+      await wait(tester, 2000);
+      expect(tester.hasRunningAnimations, !isStill);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a cut is told and the token goes back', (tester) async {
+    await resume(tester, capture);
+    final victim = tester.getCenter(token(green, 0));
+    await wait(tester, 50);
+    await wait(tester, 310);
+    await wait(tester, 100);
+    expect(find.text('Cut!'), findsOneWidget);
+    expect(tester.getCenter(token(green, 0)), isNot(victim));
+    // The message goes by itself.
+    await wait(tester, 1100);
+    await wait(tester, 200);
+    expect(find.text('Cut!'), findsNothing);
+  });
+
+  testWidgets('a bot turn is noted quietly and takes no tap', (tester) async {
+    await resume(
+      tester,
+      matchOf(
+        die: 2,
+        bots: {green},
+        tokens: {
+          red: [10, 56, 56, 56],
+        },
+      ),
+    );
+    await wait(tester, 50);
+    await wait(tester, 310);
+    await wait(tester, 100);
+    expect(find.text('Bot is rolling...'), findsOneWidget);
+    expect(arrows(), findsNothing);
+    final before = shown(tester);
+    await tester.tap(panel(green));
+    expect(shown(tester), same(before));
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('a match in the background is saved and waits', (tester) async {
-    await resume(tester, matchOf(bots: {red}));
+    await resume(tester, lone);
     await SharedPreferencesAsync().remove('saved_match');
 
     await send(tester, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
     expect(await savedRedTokens(), isNotNull);
     final before = shown(tester);
-    await tester.pump(const Duration(seconds: 5));
+    await wait(tester, 5000);
     expect(shown(tester), same(before));
 
     await send(tester, [AppLifecycleState.inactive, AppLifecycleState.resumed]);
-    await tester.pump(const Duration(milliseconds: 1600));
+    await wait(tester, 1600);
     expect(shown(tester), isNot(same(before)));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('bots wait while the rules are read', (tester) async {
+    await resume(tester, lone);
+    await tap(tester, find.byTooltip('How to play'));
+    final before = shown(tester);
+    await wait(tester, 5000);
+    expect(shown(tester), same(before));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await wait(tester, 1600);
+    expect(shown(tester), isNot(same(before)));
+    expect(find.byTooltip('Turn vibration off'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('back asks, and Save & Exit leaves no bot running', (
     tester,
   ) async {
-    await resume(tester, matchOf(bots: {red}));
+    await resume(tester, lone);
     await tap(tester, find.byTooltip('Back'));
-    expect(find.text('Leave the match?'), findsOneWidget);
+    expect(find.text('Leave the game?'), findsOneWidget);
     // Bots wait for the answer.
     final before = shown(tester);
-    await tester.pump(const Duration(seconds: 5));
+    await wait(tester, 5000);
     expect(shown(tester), same(before));
     await tap(tester, find.text('Cancel'));
     expect(find.byType(GameScreen), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1600));
+    await wait(tester, 1600);
     expect(shown(tester), isNot(same(before)));
 
     // The back button of the phone asks too.
@@ -108,104 +338,66 @@ void main() {
     await tap(tester, find.text('Save & Exit'));
     expect(find.byType(HomeScreen), findsOneWidget);
     final saved = await SharedPreferencesAsync().getString('saved_match');
-    await tester.pump(const Duration(seconds: 5));
+    await wait(tester, 5000);
     expect(await SharedPreferencesAsync().getString('saved_match'), saved);
     expect(saved, isNotNull);
     // A timer left running would fail the test here.
   });
 
-  testWidgets('a finished match is not kept and closes with no question', (
+  Future<void> finish(WidgetTester tester) async {
+    await wait(tester, 50);
+    await wait(tester, 160);
+    await tester.pumpAndSettle();
+    expect(find.byType(GameOverScreen), findsOneWidget);
+    expect(await readSavedMatch(), isNull);
+  }
+
+  testWidgets('a finished match shows the places and can be played again', (
     tester,
   ) async {
-    const home = [56, 56, 56, 56];
-    await resume(
-      tester,
-      matchOf(
-        die: 1,
-        tokens: {
-          red: [55, 56, 56, 56],
-          green: home,
-          yellow: home,
-        },
-        ranks: {green: 1, yellow: 2},
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pumpAndSettle();
+    await resume(tester, last);
+    await finish(tester);
     expect(find.text('Game Over'), findsOneWidget);
-    expect(await readSavedMatch(), isNull);
+    for (final place in ['1st', '2nd', '3rd', '4th']) {
+      expect(find.text(place), findsOneWidget);
+    }
+    expect(find.text('Cuts 0 • 6s 0'), findsNWidgets(4));
+    final tops = [
+      for (final name in ['Green', 'Yellow', 'Red', 'Blue'])
+        tester.getTopLeft(find.text(name)).dy,
+    ];
+    expect(tops, [...tops]..sort());
 
+    await tap(tester, find.text('Play Again'));
+    expect(find.byType(GameOverScreen), findsNothing);
+    expect(shown(tester).phase, TurnPhase.waitingForRoll);
+    expect(await savedRedTokens(), Seat.inYard);
     await tap(tester, find.byTooltip('Back'));
+    await tap(tester, find.text('Save & Exit'));
+
+    await tester.pumpWidget(const SizedBox());
+    await resume(tester, last);
+    await finish(tester);
+    await tap(tester, find.text('Home'));
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Resume'), findsNothing);
+    expect(find.text('Continue'), findsNothing);
+  });
+
+  testWidgets('back on Game Over goes Home with no question', (tester) async {
+    await resume(tester, last);
+    await finish(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('a save that fails says so and play goes on', (tester) async {
     await resume(tester, choice);
     useFailingStorage();
-    await tester.tap(find.text('Move token 2 (Square 21)'));
-    await tester.pumpAndSettle();
+    await tester.tap(token(red, 1));
+    await tester.pump();
+    await wait(tester, 300);
     expect(find.text(saveFailedMessage), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Turn: Green'), findsOneWidget);
-  });
-
-  testWidgets('every step of a turn is told in words', (tester) async {
-    final bot = matchOf(bots: {red}, die: 6);
-    for (final (turn, prompt) in [
-      (Turn(bot, TurnPhase.waitingForRoll), 'Red rolling...'),
-      (Turn(bot, TurnPhase.waitingForToken), 'Red choosing...'),
-      (
-        Turn(bot, TurnPhase.checkingMoves, outcome: RollOutcome.noMoves),
-        'No legal moves',
-      ),
-      (
-        Turn(bot, TurnPhase.checkingMoves, outcome: RollOutcome.threeSixes),
-        'Three 6s — turn forfeited!',
-      ),
-      (
-        Turn(bot, TurnPhase.checkingMoves, outcome: RollOutcome.canMove),
-        'Moving...',
-      ),
-    ]) {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: appTheme(Brightness.light),
-            home: Scaffold(
-              body: SingleChildScrollView(child: MatchStandIn(turn)),
-            ),
-          ),
-        ),
-      );
-      expect(find.text(prompt), findsOneWidget);
-    }
-    // Places a token can be in.
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: appTheme(Brightness.light),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: MatchStandIn(
-                Turn(
-                  matchOf(
-                    tokens: {
-                      red: [-1, 0, 53, 56],
-                      green: [56, 56, 56, 56],
-                    },
-                    ranks: {green: 1},
-                  ),
-                  TurnPhase.waitingForRoll,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    expect(find.text('Yard, Square 1, Column 3, Home'), findsOneWidget);
-    expect(find.text('Green, place 1'), findsOneWidget);
   });
 }

@@ -6,10 +6,17 @@ import 'package:material_ui/material_ui.dart';
 
 // A player at a glance. With a color it is a game piece, without one a ring. A robot marks a bot and a plus a color still to pick, so color is never the only sign.
 class SeatToken extends StatelessWidget {
-  const SeatToken(this.seatColor, {this.bot = false, super.key});
+  const SeatToken(
+    this.seatColor, {
+    this.bot = false,
+    this.size = seatTokenSize,
+    super.key,
+  });
 
   final SeatColor? seatColor;
   final bool bot;
+  // The piece is drawn in one size and scaled to this one, or to the space it is given.
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +24,7 @@ class SeatToken extends StatelessWidget {
     final paint = seatColor?.paint;
     // The accent marks what to tap next.
     final ring = bot ? colors.muted : colors.highlight;
-    return Container(
+    final piece = Container(
       width: seatTokenSize,
       height: seatTokenSize,
       // The dark stroke shows on light surfaces, the white ring inside it on dark ones.
@@ -56,6 +63,10 @@ class SeatToken extends StatelessWidget {
                     )
                   : const SizedBox.expand(),
             ),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: FittedBox(child: piece),
     );
   }
 }

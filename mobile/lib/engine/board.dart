@@ -8,5 +8,9 @@ const cellsPerColor = trackLength ~/ 4;
 // The highest roll, which brings a token out and rolls again.
 const dieSides = 6;
 
-// The start square of each color, and the star 8 steps after it.
-bool isSafeCell(int cell) => const [0, 8].contains(cell % cellsPerColor);
+// How far the star of each color is from its start square.
+const starSteps = 8;
+
+// The start square of each color, and the star after it.
+bool isSafeCell(int cell) =>
+    const [0, starSteps].contains(cell % cellsPerColor);

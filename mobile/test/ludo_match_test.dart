@@ -291,6 +291,27 @@ void main() {
     expect(first, hasLength(4));
   });
 
+  test('a rematch has the same players and nothing else', () {
+    final match = matchOf(
+      tokens: {
+        red: [56, 56, 56, 56],
+      },
+      ranks: {red: 1},
+      bots: {green},
+      turn: green,
+    ).rematch();
+    expect(match.seats.map((seat) => seat.name), [
+      for (final color in SeatColor.values) color.label,
+    ]);
+    expect(match.seats.map((seat) => seat.isBot), [false, true, false, false]);
+    expect(
+      match.seats.every(
+        (seat) => !seat.isFinished && seat.tokens == Seat.inYard,
+      ),
+      isTrue,
+    );
+  });
+
   test('random matches end with 4 places', () {
     for (var attempt = 0; attempt < 100; attempt++) {
       var match = matchOf();

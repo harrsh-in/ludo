@@ -22,7 +22,8 @@ class ResumeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final bots = match.seats.where((seat) => seat.isBot).length;
-    final people = '${match.seats.length - bots}P';
+    final count = match.seats.length - bots;
+    final people = count == 1 ? '1 Player' : '$count Players';
     final mode = switch (bots) {
       0 => people,
       1 => '$people + 1 Bot',
@@ -45,13 +46,13 @@ class ResumeCard extends ConsumerWidget {
               ),
               HapticIconButton(
                 icon: Icons.close,
-                tooltip: 'Discard match',
+                tooltip: 'Delete game',
                 onPressed: () => _discard(context, widgetRef),
               ),
             ],
           ),
           MainButton(
-            'Resume',
+            'Continue',
             onPressed: () => context.pushNamed(AppRoute.game.name),
           ),
         ],
@@ -62,9 +63,9 @@ class ResumeCard extends ConsumerWidget {
   Future<void> _discard(BuildContext context, WidgetRef widgetRef) async {
     final isConfirmed = await askToConfirm(
       context,
-      title: 'Discard this match?',
-      message: 'It cannot be resumed.',
-      confirmLabel: 'Discard',
+      title: 'Delete this game?',
+      message: 'You cannot get it back.',
+      confirmLabel: 'Delete',
     );
     if (isConfirmed && context.mounted) {
       await saveMatchOrTell(context, widgetRef, null);

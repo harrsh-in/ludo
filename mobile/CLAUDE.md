@@ -2,7 +2,7 @@
 
 Ludo for Android, 100% offline. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built so far: the name on first start, Home, New Game, the rule engine, and the match state with bots, the saved game and the Resume Match card. The Game screen shows the match in words until the board is built.
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built so far: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen and Game Over.
 
 ## Always enforced
 
@@ -40,7 +40,16 @@ Before new UI or logic, check this table, then `lib/`.
 | The player's name                    | `playerNameProvider`, `NameForm`        |
 | A field for a person's name          | `NameField`                             |
 | The bar with back and a title        | `BackBar`                               |
-| A seat's token, the small board icon | `SeatToken`, `BoardMark`                |
+| A seat's token outside the board     | `SeatToken`                             |
+| A token as a pin                     | `PinPainter`, `pinBox`                  |
+| What swings to ask for attention     | `features/game/swinging.dart`           |
+| The board drawing, its small icon    | `BoardPainter`, `BoardMark`             |
+| A place on the board                 | `core/board_places.dart`                |
+| Tokens on a square, a tap on them    | `features/game/token_spots.dart`        |
+| Words of a turn, a token's place     | `features/game/turn_text.dart`          |
+| A finished player's place            | `RankBadge`                             |
+| The vibration and rules buttons      | `VibrationButton`, `HowToPlayButton`, `showHowToPlay` |
+| A screen that fits with no scrolling | `AppScreen.fixed`                       |
 | Randomness                           | `SecureGameRng`                         |
 | A question before leaving or losing  | `askToConfirm`                          |
 | The saved match, saving it           | `savedMatchProvider`, `saveMatchOrTell` |
@@ -56,6 +65,7 @@ Before new UI or logic, check this table, then `lib/`.
 
 ## Comments and strings
 
+- Text the player reads uses short, everyday words, as people of all ages play (user choice). A round is a "game", not a "match".
 - Comment only the why: a user choice, a constraint, a platform quirk. Drop comments that repeat the code.
 - A one-line comment is always `//`, also above a declaration.
 - `///` only for a doc comment that truly needs several lines.

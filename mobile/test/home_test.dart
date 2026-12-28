@@ -20,10 +20,10 @@ void main() {
     tester,
   ) async {
     for (final (bots, text) in [
-      ({green, yellow, blue}, '1P + 3 Bots • Turn: Green'),
-      ({green, yellow}, '2P + 2 Bots • Turn: Green'),
-      ({yellow}, '3P + 1 Bot • Turn: Green'),
-      (<SeatColor>{}, '4P • Turn: Green'),
+      ({green, yellow, blue}, '1 Player + 3 Bots • Turn: Green'),
+      ({green, yellow}, '2 Players + 2 Bots • Turn: Green'),
+      ({yellow}, '3 Players + 1 Bot • Turn: Green'),
+      (<SeatColor>{}, '4 Players • Turn: Green'),
     ]) {
       useStorage(savedGame(matchOf(bots: bots, turn: green)));
       await startApp(tester);
@@ -38,18 +38,18 @@ void main() {
   ) async {
     useStorage(savedGame(matchOf()));
     await startApp(tester);
-    await tap(tester, find.text('Resume'));
+    await tap(tester, find.text('Continue'));
     expect(find.byType(GameScreen), findsOneWidget);
     await tap(tester, find.byTooltip('Back'));
     await tap(tester, find.text('Save & Exit'));
 
-    await tap(tester, find.byTooltip('Discard match'));
+    await tap(tester, find.byTooltip('Delete game'));
     await tap(tester, find.text('Cancel'));
-    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
 
-    await tap(tester, find.byTooltip('Discard match'));
-    await tap(tester, find.text('Discard'));
-    expect(find.text('Resume'), findsNothing);
+    await tap(tester, find.byTooltip('Delete game'));
+    await tap(tester, find.text('Delete'));
+    expect(find.text('Continue'), findsNothing);
     expect(await readSavedMatch(), isNull);
   });
 
@@ -60,7 +60,7 @@ void main() {
       useStorage({...savedName, 'saved_match': saved});
       await startApp(tester);
       expect(find.text('Play Now'), findsOneWidget);
-      expect(find.text('Resume'), findsNothing);
+      expect(find.text('Continue'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }
   });

@@ -50,6 +50,12 @@ class LudoMatch {
 
   static const _schemaVersion = 1;
 
+  // The same players from the start: names, colors and bots.
+  LudoMatch rematch() => LudoMatch.start([
+    for (final seat in seats)
+      Seat(color: seat.color, name: seat.name, isBot: seat.isBot),
+  ]);
+
   // One per color, in turn order.
   final List<Seat> seats;
   final int activeSeatIndex;

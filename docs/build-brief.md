@@ -49,7 +49,7 @@ Done: setup, the name on first start, Home and New Game.
 
 1. Done: the rule engine and its tests.
 2. Done: turn state machine, bot, saved game, the Resume Match card.
-3. UI: Game, Game Over. It replaces the text stand-in of the Game screen (`match_stand_in.dart`, `stand_in_seat.dart`) and draws the die and token animations over the step lengths of the match state.
+3. Done: the Game and Game Over screens, with the die and token animations over the step lengths of the match state.
 4. `flutter analyze` and `flutter test` clean, then a short note on how to run the app.
 
 ## Decisions so far
@@ -60,6 +60,8 @@ Done: setup, the name on first start, Home and New Game.
 - Layout of `mobile/lib/`: `engine/` for the pure Dart rules, `core/` for what screens share, `features/<screen>/` for each screen, with the state of the match in `features/game/`.
 - The first start asks for the player's name. It is saved on the phone and can be changed from Home (user choice).
 - Colors around the board: the light and dark palette of `nudge` (user choice).
+- The Game screen follows the layout of Ludo King: a full width board, a small die in the corner of the player to play, pin tokens. All drawn by us, with no artwork of another game (user choice).
+- Text in the game uses simple words, for players of all ages (user choice).
 - The Sound / Haptics button switches vibration now. Sound joins the same switch when there are sound files (user choice).
 - Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).
 - No player has a color until they pick one, on New Game (user choice). Bots have random English names.

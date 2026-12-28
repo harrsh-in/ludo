@@ -14,7 +14,8 @@ void main() {
     tester,
   ) async {
     useStorage(savedName);
-    await startApp(tester);
+    // The change of theme fades, which takes animations.
+    await startApp(tester, isStill: false);
     final home = tester.element(find.byType(HomeScreen));
     expect(home.colors.background, AppColors.light.background);
 
@@ -68,17 +69,17 @@ void main() {
   ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    // Four tokens to choose from is the longest the game screen gets.
+    // Four tokens to choose from.
     useStorage(savedGame(matchOf(die: 6)));
     await startApp(tester, screen: const Size(320, 480));
 
-    await tester.ensureVisible(find.text('Resume'));
-    await tap(tester, find.text('Resume'));
+    await tester.ensureVisible(find.text('Continue'));
+    await tap(tester, find.text('Continue'));
     await tap(tester, find.byTooltip('Back'));
     await tap(tester, find.text('Save & Exit'));
-    await tester.ensureVisible(find.byTooltip('Discard match'));
-    await tap(tester, find.byTooltip('Discard match'));
-    await tap(tester, find.text('Discard'));
-    expect(find.text('Resume'), findsNothing);
+    await tester.ensureVisible(find.byTooltip('Delete game'));
+    await tap(tester, find.byTooltip('Delete game'));
+    await tap(tester, find.text('Delete'));
+    expect(find.text('Continue'), findsNothing);
   });
 }

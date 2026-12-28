@@ -1,18 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/confirm_dialog.dart';
-import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/how_to_play_button.dart';
+import 'package:ludo/core/widgets/how_to_play_sheet.dart';
+import 'package:ludo/core/widgets/vibration_button.dart';
 import 'package:ludo/engine/ludo_match.dart';
+import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_provider.dart';
-import 'package:ludo/features/game/match_stand_in.dart';
 import 'package:ludo/features/game/saved_match.dart';
+import 'package:ludo/features/game/turn_badge.dart';
 import 'package:ludo/features/game/turn_phase.dart';
+import 'package:ludo/features/game_over/game_over_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The match (docs/LUDO_UI_SPEC.md, screen 3). The board and the die replace the stand-in in step 3.
+// The match, and its result once it is over (docs/LUDO_UI_SPEC.md, screens 3 and 4).
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({super.key});
 
@@ -49,25 +54,47 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       (_, match) => _save(match),
     );
     final turn = ref.watch(gameProvider);
-    final canRoll =
-        turn.phase == TurnPhase.waitingForRoll && !turn.match.activeSeat.isBot;
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _leave();
       },
-      child: AppScreen(
-        appBar: const BackBar('Game'),
-        footer: MainButton(
-          'Roll',
-          onPressed: canRoll ? ref.read(gameProvider.notifier).roll : null,
-        ),
-        children: [MatchStandIn(turn)],
+      child: AnimatedSwitcher(
+        duration: slideDuration,
+        child: turn.phase == TurnPhase.gameOver
+            ? GameOverScreen(
+                turn.match,
+                onPlayAgain: () => _playAgain(turn.match),
+                onHome: _leave,
+              )
+            : AppScreen.fixed(
+                appBar: BackBar(
+                  TurnBadge(turn.match.activeSeat.color),
+                  actions: [
+                    const VibrationButton(),
+                    HowToPlayButton(onPressed: _showRules),
+                  ],
+                ),
+                body: GameBody(turn),
+              ),
       ),
     );
   }
 
   void _save(LudoMatch match) => saveMatchOrTell(context, ref, match);
+
+  // The new match is saved first, as that is what the game is read from.
+  void _playAgain(LudoMatch match) {
+    _save(match.rematch());
+    ref.invalidate(gameProvider);
+  }
+
+  // Bots wait while the rules are read.
+  Future<void> _showRules() async {
+    final game = ref.read(gameProvider.notifier)..hold();
+    await showHowToPlay(context);
+    if (mounted) game.release();
+  }
 
   // Save & Exit (UI spec section 7). A finished match has nothing to save, so it closes with no question.
   Future<void> _leave() async {
@@ -77,8 +104,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       game.hold();
       final isLeaving = await askToConfirm(
         context,
-        title: 'Leave the match?',
-        message: 'You can resume it from Home.',
+        title: 'Leave the game?',
+        message: 'You can continue it from Home.',
         confirmLabel: 'Save & Exit',
       );
       if (!mounted) return;
