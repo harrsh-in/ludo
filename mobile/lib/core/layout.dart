@@ -26,6 +26,12 @@ const smallIconSize = 18.0;
 const mediumIconSize = 20.0;
 const largeIconSize = 24.0;
 
+const boardMarkSize = 96.0;
+const seatTokenSize = 32.0;
+const appBarHeight = 52.0;
+// A standard banner ad with its margin (docs/LUDO_UI_SPEC.md section 6).
+const bannerHeight = 56.0;
+
 // The only corner of the app (user choice). Flutter makes it smaller on a shape that is too small for it.
 const _corner = Radius.circular(16);
 const corners = BorderRadius.all(_corner);

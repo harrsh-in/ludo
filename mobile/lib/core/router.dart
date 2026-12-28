@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
+import 'package:ludo/core/player_name.dart';
+import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
+import 'package:ludo/features/new_game/new_game_screen.dart';
+import 'package:ludo/features/welcome/welcome_screen.dart';
 
 final routerProvider = Provider<GoRouter>((providerRef) {
   final router = GoRouter(
@@ -9,11 +13,35 @@ final routerProvider = Provider<GoRouter>((providerRef) {
     // Another app can start this one with an address of its choice. The app always opens on Home, and an address it does not know goes there too.
     overridePlatformDefaultLocation: true,
     onException: (_, _, router) => router.go(AppRoute.home.path),
+    // Nothing opens before the profile has a name.
+    redirect: (_, state) {
+      if (providerRef.read(playerNameProvider) == null) {
+        return AppRoute.welcome.path;
+      }
+      return state.matchedLocation == AppRoute.welcome.path
+          ? AppRoute.home.path
+          : null;
+    },
     routes: [
       GoRoute(
         path: AppRoute.home.path,
         name: AppRoute.home.name,
         builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.welcome.path,
+        name: AppRoute.welcome.name,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.newGame.path,
+        name: AppRoute.newGame.name,
+        builder: (context, state) => const NewGameScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.game.path,
+        name: AppRoute.game.name,
+        builder: (context, state) => const GameScreen(),
       ),
     ],
   );

@@ -1,10 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_theme.dart';
+import 'package:ludo/core/haptics.dart';
+import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/router.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(const ProviderScope(child: LudoApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Read before the first frame, so Home never flashes before the name screen.
+  final (name, _) = await (readPlayerName(), loadHaptics()).wait;
+  runApp(
+    ProviderScope(
+      overrides: [playerNameProvider.overrideWith(() => PlayerName(name))],
+      child: const LudoApp(),
+    ),
+  );
+}
 
 class LudoApp extends ConsumerWidget {
   const LudoApp({super.key});

@@ -2,6 +2,10 @@
 
 - v1 is 100% offline, with no accounts. v2, after v1 is settled, is online multiplayer (user choice). Build nothing for v2 now.
 - Android only.
+- The first start asks for the player's name: the profile, kept only on the phone, can be changed from Home (user choice).
+- The Sound / Haptics button switches vibration until there are sound files (user choice).
+- Home has one Play Now button, no mode cards. New Game decides the mode with a Bot switch per player; the profile player is always human (user choice).
+- No color is preset for anyone. Each person picks on New Game, bots take the rest and have random English names (user choice).
 - Architecture, packages and code follow best practices and industry standards, after research (user choice). The co-developer's prompt only explains the scope.
 - The skeleton was copied from `../nudge`, a habit app of the user. Server or app features that are needed again can be copied from there.
 - `api/` and `web/` stay, though v1 does not use them (user choice).

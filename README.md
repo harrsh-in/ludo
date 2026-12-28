@@ -1,6 +1,6 @@
 # Ludo
 
-An offline Ludo game for Android, for 1 to 4 people, with bots for the empty seats. In setup: the game is not built yet. Online multiplayer is planned for v2.
+An offline Ludo game for Android, for 1 to 4 people, with bots for the empty seats. In progress: the name on first start, Home and New Game are built, the game is not. Online multiplayer is planned for v2.
 
 ## Docs
 

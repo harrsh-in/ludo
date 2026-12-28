@@ -1,6 +1,9 @@
 // Every address of the app. Screens open one by its name (`pushNamed`), so go_router builds and checks the address.
 enum AppRoute {
-  home('/');
+  home('/'),
+  welcome('/welcome'),
+  newGame('/new-game'),
+  game('/game');
 
   const AppRoute(this.path);
 

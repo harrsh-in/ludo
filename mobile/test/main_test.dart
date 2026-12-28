@@ -1,20 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/app_colors.dart';
-import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/router.dart';
 import 'package:ludo/features/home/home_screen.dart';
-import 'package:ludo/main.dart' as app;
+import 'package:ludo/features/new_game/color_choice.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'app_harness.dart';
 
 void main() {
   testWidgets('opens on Home and follows the theme of the phone', (
     tester,
   ) async {
-    app.main();
-    await tester.pumpAndSettle();
+    useStorage(savedName);
+    await startApp(tester);
     final home = tester.element(find.byType(HomeScreen));
-    expect(find.text(appName), findsOneWidget);
     expect(home.colors.background, AppColors.light.background);
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
@@ -22,9 +22,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(home.colors.background, AppColors.dark.background);
 
-    // An address it does not know.
-    ProviderScope.containerOf(home).read(routerProvider).go('/unknown');
+    final router = ProviderScope.containerOf(home).read(routerProvider);
+    // Addresses it does not know.
+    router.go('/unknown');
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
+    // Only the first start asks for the name.
+    router.go('/welcome');
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('fits a small phone with large text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    // The first start.
+    useStorage();
+    await startApp(tester, screen: const Size(320, 480));
+    await tester.enterText(find.byType(TextField), 'Harshvardhanaa');
+    await tester.pump();
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tap(tester, find.byType(FilledButton));
+
+    // Home, New Game and the sheets. An overflow fails the test by itself.
+    await tap(tester, find.byTooltip('How to play'));
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Harshvardhanaa'));
+    await tap(tester, find.text('Harshvardhanaa'));
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Play Now'));
+    await tap(tester, find.text('Play Now'));
+    await tester.ensureVisible(find.byType(Switch).first);
+    await tap(tester, find.byType(Switch).first);
+    await tester.ensureVisible(find.bySemanticsLabel('Choose color').first);
+    await tap(tester, find.bySemanticsLabel('Choose color').first);
+    expect(find.byType(ColorChoice), findsNWidgets(4));
   });
 }

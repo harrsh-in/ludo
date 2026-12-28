@@ -15,6 +15,8 @@ This document defines the complete visual design, screen flow, responsive layout
 
 ## 2. Visual System & Color Tokens
 
+The screens around the board (backgrounds, cards, text, outlines, accent) use the light and dark palette of `mobile/lib/core/app_colors.dart`, the same as the user's app `nudge`. It replaces `appBackground`, `textPrimary` and `textSecondary` below, and the banner colors of section 6. The board, the tokens and the seat colors look the same in both themes.
+
 | Token | Value | Usage |
 |---|---|---|
 | `boardSurface` | `#FFFFFF` | Main track cells and outer board frame |
@@ -38,14 +40,16 @@ This document defines the complete visual design, screen flow, responsive layout
 ## 3. Navigation & Screen Flow
 
 ```
+First start: Name Screen ──[Save name]──→ Home Screen (later starts open Home directly)
+
 Home Screen
   ├── [Resume Match] (only visible if saved game exists) ──→ Game Board Screen
-  └── [Select Mode: 1P+3B / 2P+2B / 3P+1B / 4P] ──────────→ Player Setup Screen
+  └── [Play Now] ─────────────────────────────────────────→ New Game Screen
                                                                   ↓ [Start Game]
                                                             Game Board Screen
                                                                   ↓ [All ranked / 1st wins]
                                                             Game Over Screen
-                                                              ├── [Play Again] ──→ Game Board Screen (same names & mode)
+                                                              ├── [Play Again] ──→ Game Board Screen (same names, colors & bots)
                                                               └── [Home] ────────→ Home Screen
 ```
 
@@ -53,36 +57,34 @@ Home Screen
 
 ## 4. Screen-by-Screen Specification
 
+### Screen 0: Name Screen (first start only)
+The player's name is the profile on this phone. It is saved on the phone and used in every later session.
+- Small classic icon, the question `"What is your name?"`, one name field (max `14` characters, blank cannot be saved) and a **Save name** button.
+- **Bottom Banner Ad Slot**.
+
 ### Screen 1: Home Screen
 Minimal, centered, fast launch (fits comfortably on a single phone screen with zero scrolling):
 - **Top bar:** Clean row with small icon buttons on the right:
   - Sound / Haptics toggle
   - How to Play (opens a short bottom sheet summarizing core rules)
 - **App title & small classic icon** in the upper-middle area (no giant busy hero banner).
+- **Player name** under the title. A tap opens a bottom sheet to change it.
 - **Resume Match card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2P + 2 Bots • Turn: Green"`), a **Resume** primary button, and a subtle discard (`×`) option.
-- **Mode selection stack** (4 crisp, equal-height minimal cards/buttons):
-  1. `1 Player  •  3 Bots`
-  2. `2 Players  •  2 Bots`
-  3. `3 Players  •  1 Bot`
-  4. `4 Players  •  Pass & Play`
+- **Play Now** button. No mode cards: the New Game screen decides who plays.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height inside bottom `SafeArea`).
 
-### Screen 2: Player Setup Screen
-One unified screen handles **all four modes** cleanly without separate flows:
+### Screen 2: New Game Screen
 - **Top bar:** Back button + screen title (`"New Game"`).
-- **Mode quick-switch pills** at the top: `1P` | `2P` | `3P` | `4P` (pre-selected from the Home screen tap, editable here anytime).
-- **4 Seat Cards** arranged vertically (Red, Green, Yellow, Blue):
-  - Left: Solid colored token dot.
-  - Middle:
-    - If `HUMAN`: Clean inline text input pre-filled with smart default (`"Player 1"`, `"Player 2"`, …) so players can tap **Start** immediately without typing. Max length `14` characters, single-line, auto-trims blank input back to default.
-    - If `BOT`: Non-editable muted label (`"Bot 1"`, `"Bot 2"`, …) with a subtle robot icon — keyboard never opens for bots.
-  - Right: Compact `Human / Bot` segmented toggle so seats can be customized freely if desired.
-- **Collapsible "House Rules" accordion** (collapsed by default to keep the screen minimal):
+- **4 player rows.** The first is the profile player: always human, no switch. The other three start as bots and have a **Bot** switch, so any of the 4 modes can be set.
+  - Left: token dot. No color is chosen in advance. A human taps the dot and picks a color in a bottom sheet. A color of another player is dimmed and shows that player's name. A tap on their own color clears it. The color name is written under the player's name.
+  - Human: name field. The first is filled with the profile name (a change here is for this game only), the others with `"Player 2"`, `"Player 3"`, `"Player 4"`. Max length `14`, blank falls back to the default. A tap selects the whole name.
+  - Bot: disabled row with a random English name and a robot icon. Bots take the leftover colors once every human has picked.
+- **Collapsible "House Rules" accordion** (built with the rule engine; collapsed by default to keep the screen minimal):
   - Triple-6 forfeit (`ON`)
   - Auto-move single legal token (`OFF`)
   - Blockade rule (`OFF`)
   - End game on 1st place (`OFF` — full 1st–4th rankings)
-- **Sticky Start Game button** above the reserved bottom banner ad slot.
+- **Sticky Start Game button** above the reserved bottom banner ad slot, disabled until every human has a color.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height).
 
 ### Screen 3: Game Board Screen (Vertical Layout Budget)

@@ -45,23 +45,27 @@ The co-developer's proposal. Step 1 confirms or changes it.
 
 One step at a time. A step starts when the one before it passes.
 
-1. Research, then propose the structure, the packages and the testing approach, with sources. Map every rule and layout spec to a place. List what in the specs is unclear or weak. The user approves it.
-2. The rule engine and its tests.
-3. State: turn state machine, bot, saved game.
-4. UI.
-5. `flutter analyze` and `flutter test` clean, then a short note on how to run the app.
+Done: setup, the name on first start, Home and New Game.
+
+1. The rule engine and its tests.
+2. State: turn state machine, bot, saved game, the Resume Match card.
+3. UI: Game, Game Over.
+4. `flutter analyze` and `flutter test` clean, then a short note on how to run the app.
 
 ## Decisions so far
 
 - Riverpod and go_router stay (user choice).
 - `api/` and `web/` stay, but v1 does not use them (user choice). `api/` is the base for v2.
 - Android only.
+- Layout of `mobile/lib/`: `engine/` for the pure Dart rules, `core/` for what screens share, `features/<screen>/` for each screen, with the state of the match in `features/game/`.
+- The first start asks for the player's name. It is saved on the phone and can be changed from Home (user choice).
+- Colors around the board: the light and dark palette of `nudge` (user choice).
+- The Sound / Haptics button switches vibration now. Sound joins the same switch when there are sound files (user choice).
+- Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).
+- No player has a color until they pick one, on New Game (user choice). Bots have random English names.
 
-## To settle in step 1
+## Open points
 
 - The saved game schema of the rules has no match stats, so a resumed match would lose what Game Over shows.
 - The blockade check is worded in two ways in the rules. It should cover every shared cell after the start, up to and including the target.
-- The prompt puts saving with `shared_preferences` in the engine, which takes no Flutter imports.
-- The UI spec has one light palette, while the skeleton has light and dark.
-- The offline game needs no `lib/core/api_url.dart`, `INTERNET` permission, network security config or API lines in `scripts/dev.sh`.
-- Sound: the UI spec has a "Sound / Haptics" toggle and the rules have a sound hook, but there are no sound files. Ask the user before adding sound.
+- Sound: the rules have a sound hook, but there are no sound files. Ask the user before adding sound.

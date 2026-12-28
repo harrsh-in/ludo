@@ -1,0 +1,24 @@
+import 'package:go_router/go_router.dart';
+import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/widgets/haptic_icon_button.dart';
+import 'package:material_ui/material_ui.dart';
+
+// The bar of a screen that was opened from another one.
+class BackBar extends StatelessWidget implements PreferredSizeWidget {
+  const BackBar(this.title, {super.key});
+
+  final String title;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(appBarHeight);
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    leading: HapticIconButton(
+      icon: Icons.arrow_back,
+      tooltip: 'Back',
+      onPressed: () => context.pop(),
+    ),
+    title: Text(title),
+  );
+}

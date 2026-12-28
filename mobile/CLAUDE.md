@@ -2,7 +2,7 @@
 
 Ludo for Android, 100% offline. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. The repository holds only a skeleton so far: one empty screen.
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built so far: the name on first start, Home and New Game.
 
 ## Always enforced
 
@@ -14,7 +14,7 @@ Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC
 
 ## Structure
 
-- The folder layout is settled in step 1 of `../docs/build-brief.md`. The skeleton has `lib/core/` and `lib/features/`.
+- `lib/engine/`: pure Dart. `lib/core/`: what screens share. `lib/features/<screen>/`: one folder per screen.
 - Game rules are pure Dart, with no Flutter or UI imports.
 - One widget or one class per file.
 - Screens only compose widgets. Rules and state logic never live inside `build`. A piece of UI is a widget class: no method or function returns a widget or a list of widgets, except `build` and builder callbacks.
@@ -24,12 +24,24 @@ Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC
 
 Before new UI or logic, check this table, then `lib/`.
 
-| Need                                 | Use                      |
-| ------------------------------------ | ------------------------ |
-| A color in a widget                  | `context.colors`         |
-| Spacing, corners, icon sizes, motion | `core/layout.dart`       |
-| Text style                           | `core/text_styles.dart`  |
-| A screen address                     | `AppRoute`               |
+| Need                                 | Use                                     |
+| ------------------------------------ | --------------------------------------- |
+| A color in a widget                  | `context.colors`                        |
+| A seat or board color                | `core/seat_colors.dart`                 |
+| Spacing, corners, icon sizes, motion | `core/layout.dart`                      |
+| Text style                           | `core/text_styles.dart`                 |
+| A screen address                     | `AppRoute`                              |
+| A screen with the banner slot        | `AppScreen`                             |
+| An outlined field or card            | `outlinedBox`                           |
+| A bottom sheet                       | `showAppSheet`                          |
+| A button, an icon button, a tap area | `MainButton`, `HapticIconButton`, `Tappable` |
+| Vibration on a tap                   | `withHaptic`                            |
+| Saving that can fail                 | `saveOrTell`                            |
+| The player's name                    | `playerNameProvider`, `NameForm`        |
+| A field for a person's name          | `NameField`                             |
+| The bar with back and a title        | `BackBar`                               |
+| A seat's token, the small board icon | `SeatToken`, `BoardMark`                |
+| Randomness                           | `SecureGameRng`                         |
 
 ## Naming
 

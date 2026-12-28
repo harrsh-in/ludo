@@ -1,0 +1,63 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/main.dart' as app;
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+const savedName = {'player_name': 'Harsh'};
+
+// What the phone holds before the app starts.
+void useStorage([Map<String, Object> saved = const {}]) =>
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData(saved);
+
+// A small phone with its status bar, unless a test needs another screen.
+Future<void> startApp(
+  WidgetTester tester, {
+  Size screen = const Size(360, 640),
+}) async {
+  tester.view
+    ..physicalSize = screen
+    ..devicePixelRatio = 1
+    ..padding = const FakeViewPadding(top: 24);
+  addTearDown(tester.view.reset);
+  await app.main();
+  await tester.pumpAndSettle();
+}
+
+Future<void> tap(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+// The content of the screen on top fits as it is.
+void expectNoScroll(WidgetTester tester) {
+  final scrollable = find.descendant(
+    of: find.byType(SingleChildScrollView).last,
+    matching: find.byType(Scrollable),
+  );
+  expect(
+    tester.state<ScrollableState>(scrollable.first).position.maxScrollExtent,
+    0,
+  );
+}
+
+// Every vibration from here on.
+List<MethodCall> recordVibrations(WidgetTester tester) {
+  final vibrations = <MethodCall>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'HapticFeedback.vibrate') vibrations.add(call);
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
+  return vibrations;
+}
