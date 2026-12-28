@@ -17,7 +17,7 @@
 
 ## Setup, once
 
-1. The repository was on a detached HEAD at `67b9b0f`. Run `git status`. If still detached, create the branch `feat/online` there. Keep the uncommitted change in `.serena/memories/decisions.md`: it holds the user decisions below.
+1. Work on `master`, with no feature branch.
 2. Copy this file to `docs/online-plan.md`, and work from that copy. Delete the copy at the end of phase 6.
 
 ## User decisions

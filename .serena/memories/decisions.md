@@ -12,6 +12,7 @@
 - The host can remove a player during a game, and a bot then plays that seat to the end (user choice).
 - Online play has no text chat of any kind (user choice).
 - v2 keeps the offline game next to the online one. So public text (Play Store name, descriptions, release notes, images, privacy policy, website) never presents the game as offline, and does not mention online play before v2 (user choice).
+- All work and commits are on `master`, with no feature branches (user choice).
 - Android only.
 - The first start asks for the player's name: the profile, kept only on the phone, changed only in Settings (user choice).
 - Settings, opened from Home, holds name, theme (Phone, Light, Dark), sound, vibration and the privacy policy. No sound or vibration button on any top bar (user choice).
