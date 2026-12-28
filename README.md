@@ -1,6 +1,6 @@
 # Ludo
 
-An offline Ludo game for Android, for 1 to 4 people, with bots for the empty seats. In progress: the name on first start, Home and New Game are built, the game is not. Online multiplayer is planned for v2.
+An offline Ludo game for Android, for 1 to 4 people, with bots for the empty seats. The game is built and is being prepared for Google Play. Online multiplayer is planned for v2.
 
 ## Docs
 
@@ -8,6 +8,7 @@ An offline Ludo game for Android, for 1 to 4 people, with bots for the empty sea
 - [UI spec](docs/LUDO_UI_SPEC.md)
 - [Build brief](docs/build-brief.md)
 - [App release](docs/release.md), [server release](docs/api-release.md), [running the server](docs/server.md)
+- [Play Store page](docs/store/listing.md)
 
 ## Folders
 
@@ -30,6 +31,7 @@ An offline Ludo game for Android, for 1 to 4 people, with bots for the empty sea
 - `bash scripts/dev.sh`: run the app on a connected phone as a release build. Add `--hot` for a debug build with hot reload.
 - `bash scripts/check.sh`: fix, format and test the app and the API.
 - `bash scripts/manage.sh`: menu for the local Postgres and Redis, migrations and reset of the API, and the deploy to the server. Asks before it deletes or deploys anything.
+- `cd mobile && dart run tool/make_sounds.dart`: write the game sounds again.
 - `npx serve web/public`: open the web pages on this computer, <http://localhost:3000>.
 
 ## License

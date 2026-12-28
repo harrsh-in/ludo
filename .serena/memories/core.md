@@ -1,6 +1,6 @@
 # Ludo
 
-Offline Ludo game for Android. Built so far: name on first start, Home, New Game, the rule engine, the match state (bots, saved game, Resume Match), the Game screen and Game Over. Folders: `mobile/` (the game), `api/` and `web/` (kept, not used by v1; `api/` is the base for v2).
+Offline Ludo game for Android. Built, with Settings, sounds, our own icon and the Play Store text and images. Next is the release on Google Play. Folders: `mobile/` (the game), `api/` and `web/` (kept, not used by v1; `api/` is the base for v2).
 
 - What the game does and looks like: `docs/LUDO_RULES.md`, `docs/LUDO_UI_SPEC.md`
 - Scope, build order, open points: `docs/build-brief.md`
@@ -8,4 +8,5 @@ Offline Ludo game for Android. Built so far: name on first start, Home, New Game
 - Technical decisions of the app: `mem:mobile`
 - Server, web and secrets: `mem:server`
 - Look rules that hold besides the UI spec: `mem:ui`
+- Play Store page: `docs/store/listing.md`; its images are written by `mobile/tool/store_images_test.dart`
 - Release steps: `docs/release.md` for the app, `docs/api-release.md` for the server. Daily work on the server: `docs/server.md`

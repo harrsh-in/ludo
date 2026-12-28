@@ -8,7 +8,8 @@ import 'package:ludo/engine/board.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _star = StarBorder(innerRadiusRatio: 0.45);
+// The star of a safe square.
+const safeStar = StarBorder(innerRadiusRatio: 0.45);
 const _middle = boardSquares / 2;
 // How much each side of the low pyramid in the center is lit and shaded, from the left one clockwise.
 const _sides = [(0.05, 0.0), (0.12, 0.0), (0.0, 0.04), (0.0, 0.09)];
@@ -76,7 +77,7 @@ class BoardPainter extends CustomPainter {
           ..moveTo(0.55, 7.25)
           ..lineTo(0.8, 7.5)
           ..lineTo(0.55, 7.75);
-        final star = _star.getOuterPath(
+        final star = safeStar.getOuterPath(
           Rect.fromCircle(center: sharedPlace(starSteps), radius: 0.45),
         );
         canvas
