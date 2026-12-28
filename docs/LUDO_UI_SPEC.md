@@ -164,7 +164,7 @@ Minimal celebratory summary card:
 - **Bottom Banner Ad Slot**.
 
 ### Sounds
-Short sounds: the die when it is thrown (a recording of a real die), and our own tick for each square a token hops, falling tone for a cut and three rising notes when a token gets home.
+Short sounds: the die when it is thrown (a recording of a real die, played a little faster or slower so it ends with the throw), and our own tick for each square a token hops, falling tone for a cut and three rising notes when a token gets home.
 
 A gentle tune loops before a game: on the name screen, Home, New Game and the Game screen until the die is rolled. After **Continue** it plays until the next roll, and after **Play Again** until the first roll. It is silent in Settings, from that roll to the end of the game, and while the app is out of sight. It fades out, and goes on later from where it was.
 

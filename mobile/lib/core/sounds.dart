@@ -46,8 +46,17 @@ class SoundPlayer {
     }
   }
 
-  void play(Sound sound) {
-    if (_clips[sound] case final clip?) SoLoud.instance.play(clip);
+  // With a [length] the sound plays faster or slower, so it ends with what it goes with.
+  void play(Sound sound, {Duration? length}) {
+    if (_clips[sound] case final clip?) {
+      SoLoud.instance.play(
+        clip,
+        scale: length == null
+            ? 1
+            : SoLoud.instance.getLength(clip).inMicroseconds /
+                  length.inMicroseconds,
+      );
+    }
   }
 
   // Paused, not stopped, so it goes on from where it was.
@@ -66,8 +75,8 @@ var soundPlayer = SoundPlayer();
 
 final soundSwitch = SavedSwitch('sound');
 
-void playSound(Sound sound) {
-  if (soundSwitch.isOn) soundPlayer.play(sound);
+void playSound(Sound sound, {Duration? length}) {
+  if (soundSwitch.isOn) soundPlayer.play(sound, length: length);
 }
 
 final soundProvider = NotifierProvider<SwitchNotifier, bool>(

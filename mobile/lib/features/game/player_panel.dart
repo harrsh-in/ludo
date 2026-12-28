@@ -28,7 +28,7 @@ class PlayerPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    final Turn(:match, :phase, :die, :wait) = turn;
+    final Turn(:match, :phase, :die, :rollTime) = turn;
     final colors = context.colors;
     final isActive = color == match.activeSeat.color;
     final canRoll =
@@ -69,7 +69,7 @@ class PlayerPanel extends ConsumerWidget {
               child: isActive
                   ? DieView(
                       value: die,
-                      rollTime: phase == TurnPhase.rolling ? wait : null,
+                      rollTime: rollTime,
                       size: isCompact ? compactDieSize : dieSize,
                     )
                   : null,

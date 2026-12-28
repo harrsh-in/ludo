@@ -57,7 +57,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       (_, match) => _save(match),
     );
     ref.listen(gameProvider, (before, now) {
-      if (soundOf(before, now) case final sound?) playSound(sound);
+      if (soundOf(before, now) case final sound?) {
+        playSound(sound, length: now.rollTime);
+      }
       // A saved roll can end the game before any new one.
       if (now.phase case TurnPhase.rolling || TurnPhase.gameOver) {
         isGameUnderWay.value = true;

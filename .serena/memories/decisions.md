@@ -10,6 +10,7 @@
 - Settings, opened from Home, holds name, theme (Phone, Light, Dark), sound, vibration and the privacy policy. No sound or vibration button on any top bar (user choice).
 - The game sounds are our own, made by script, not downloaded, except the die's roll (user choice).
 - The die's roll is a real recording cut from a Pixabay file, as sounds made by script were too thin and mechanical (user choice). Source and licence: `docs/build-brief.md`.
+- The die sound ends as the die stops: it is played faster or slower to fit each roll, and the roll time stays random (user choice).
 - A Pixabay tune loops before a game, from the name screen until the die is rolled. After Continue it plays until the next roll. No music in Settings, and no switch of its own: the Sound switch covers it (user choice).
 - The banner slot keeps the text "Ad Space" in the released app, but Play Store screenshots leave the banner out (user choice).
 - Play Store images have custom board-themed art and headlines, not bare screen captures (user choice).

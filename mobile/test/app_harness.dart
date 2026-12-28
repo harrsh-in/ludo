@@ -13,6 +13,8 @@ const savedName = {'player_name': 'Harsh'};
 
 // What the app asked the speaker to play, since it started.
 final playedSounds = <Sound>[];
+// How long the last of them was asked to last.
+Duration? playedLength;
 // Whether the music is on now.
 var isMusicOn = false;
 
@@ -21,7 +23,10 @@ class _SilentSpeaker extends SoundPlayer {
   Future<void> load() async {}
 
   @override
-  void play(Sound sound) => playedSounds.add(sound);
+  void play(Sound sound, {Duration? length}) {
+    playedSounds.add(sound);
+    playedLength = length;
+  }
 
   @override
   void playMusic({required bool isOn}) => isMusicOn = isOn;

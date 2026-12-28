@@ -279,6 +279,8 @@ void main() {
     await tester.tap(panel(red));
     await tester.pump();
     expect(playedSounds, [Sound.roll]);
+    // It ends with the die.
+    expect(playedLength, shown(tester).wait);
     await tester.pumpWidget(const SizedBox());
 
     final homing = matchOf(

@@ -29,4 +29,7 @@ class Turn {
   final Duration? wait;
 
   LudoMatch get latest => after ?? match;
+
+  // How long the die rolls, while it does.
+  Duration? get rollTime => phase == TurnPhase.rolling ? wait : null;
 }
