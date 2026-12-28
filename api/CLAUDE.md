@@ -2,7 +2,7 @@
 
 Ignore `mobile/`. It is the Flutter app.
 
-The server of online play (v2, `../docs/ONLINE.md`). The offline game does not use it. Change it only when the user asks.
+The server of online play (`../docs/ONLINE.md`). The offline game does not use it. Change it only when the user asks.
 
 ## Always enforced
 

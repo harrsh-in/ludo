@@ -1,6 +1,6 @@
 # Ludo — Complete System Rules & Game Logic Specification
 
-This document is the single source of truth for an **offline Flutter Ludo app** supporting human pass-and-play and bot seats. The pure Dart game engine must implement every rule, state transition, cryptographic RNG guarantee, and edge case defined below **without any UI dependencies**.
+This document is the single source of truth for the rules of the **Flutter Ludo app**, offline and online, with human and bot seats. The pure Dart game engine must implement every rule, state transition, cryptographic RNG guarantee, and edge case defined below **without any UI dependencies**.
 
 ---
 
@@ -22,7 +22,7 @@ Each `Seat` object stores:
 - `index`: `0 | 1 | 2 | 3`
 - `color`: `RED | GREEN | YELLOW | BLUE`
 - `type`: `HUMAN | BOT`
-- `displayName`: e.g. `"Player 1"`, `"Bot 2"`
+- `displayName`: e.g. `"Player 1"`, `"Rohan"`
 - `status`: `PLAYING | FINISHED`
 - `rank`: `null | 1 | 2 | 3 | 4`
 - `tokens`: list of 4 `Token` objects (`tokenIndex`: `0..3`)
@@ -131,7 +131,7 @@ Grant **exactly one** additional roll (do not stack multiple bonus rolls if two 
   - **Forfeit the turn immediately.**
   - Do **not** move any token.
   - Reset `consecutiveSixes = 0`.
-  - Show a brief on-screen notice (e.g., `"Three 6s — turn forfeited!"`) for ~1.5 s.
+  - Show a brief on-screen notice (e.g., `"Three 6s! Turn lost"`) for ~1.5 s.
   - Advance to the next `PLAYING` seat.
 - On any roll `1..5`: reset `consecutiveSixes = 0`.
 
@@ -153,7 +153,7 @@ Given the active seat and rolled `die` (`1..6`), a token is **legal** if:
 Same-color tokens may stack freely and block nobody: opponents may pass over them, or land on them and capture them on unsafe cells.
 
 ### Move Count Outcomes
-- **0 legal moves:** Show brief status (`"No legal moves"`), wait ~1.2 s, reset `consecutiveSixes` if appropriate (a `6` with no legal moves passes the turn so the player cannot get stuck in an infinite loop), and advance to `NEXT_TURN`.
+- **0 legal moves:** Show brief status (`"No move"`), wait ~1.2 s, reset `consecutiveSixes` if appropriate (a `6` with no legal moves passes the turn so the player cannot get stuck in an infinite loop), and advance to `NEXT_TURN`.
 - **1 legal move:** it moves by itself.
   - For a `BOT`: after `SecureGameRng.botDelay()`.
   - For a `HUMAN`: after ~350 ms.
@@ -271,7 +271,7 @@ Auto-save the entire match state to local storage (e.g., `shared_preferences` or
 
 A roll that moves nothing (no legal moves, or a third `6`) is saved with its die until its message was shown, and the turn passes only then.
 
-Include a **"Resume Game"** button on the home screen when a valid saved match exists, and clear the saved match when `GAME_OVER` is dismissed or a new game starts.
+Include a **"Continue"** button on the home screen when a valid saved match exists, and clear the saved match when `GAME_OVER` is dismissed or a new game starts.
 
 ---
 

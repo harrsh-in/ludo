@@ -6,7 +6,6 @@ A Ludo game for Android, for 1 to 4 people, with bots for the empty seats. It is
 
 - [Game rules](docs/LUDO_RULES.md)
 - [UI spec](docs/LUDO_UI_SPEC.md)
-- [Build brief](docs/build-brief.md)
 - [App release](docs/release.md), [server release](docs/api-release.md), [running the server](docs/server.md)
 - [Play Store page](docs/store/listing.md)
 
@@ -32,7 +31,7 @@ A Ludo game for Android, for 1 to 4 people, with bots for the empty seats. It is
 - `bash scripts/dev.sh`: run the app on a connected phone as a release build. Add `--hot` for a debug build with hot reload.
 - `bash scripts/check.sh`: fix, format and test the app and the API.
 - `bash scripts/manage.sh`: menu for the local Postgres and Redis, migrations and reset of the API, and the deploy to the server. Asks before it deletes or deploys anything.
-- `cd mobile && dart run tool/make_sounds.dart`: write the made game sounds again (the die's roll is a recording).
+- `cd mobile && dart run tool/make_sounds.dart`: write the made game sounds again (the die's roll and the tune are [recordings](#sounds)).
 - `npx serve web/public`: open the web pages on this computer, <http://localhost:3000>.
 
 ## Online play on this computer
@@ -51,6 +50,13 @@ infisical run --env=dev --silent -- docker run -d --name ludo-load-api --network
 (cd api && pnpm run load-test --matches=500 --seconds=90)
 docker rm -f ludo-load-api
 ```
+
+## Sounds
+
+The sounds are our own, written by `mobile/tool/make_sounds.dart`, except two recordings from Pixabay, in `mobile/assets/sounds/`. Their [Pixabay Content License](https://pixabay.com/en/service/license/) allows use in an app, but not sharing a sound on its own.
+
+- `roll.wav`, the die: 3.17 s to 3.73 s of `freesound_community-diceeee-99427.mp3`, then a copy of one of its knocks as the landing, 0.79 s in all, mono 22050 Hz. The game plays it faster or slower to fit each throw.
+- `music.wav`, the tune: `ncone-gentle-melody-loop-643935.mp3` as a 16 bit 44.1 kHz stereo WAV with the silence cut off both ends, as an MP3 leaves a gap in every loop.
 
 ## License
 

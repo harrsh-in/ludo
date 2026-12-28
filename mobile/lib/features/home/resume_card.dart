@@ -13,7 +13,7 @@ import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The Resume Match card (docs/LUDO_UI_SPEC.md, screen 1).
+// The saved game card (docs/LUDO_UI_SPEC.md, screen 1).
 class ResumeCard extends ConsumerWidget {
   const ResumeCard(this.match, {super.key});
 

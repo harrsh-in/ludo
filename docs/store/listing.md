@@ -102,7 +102,7 @@ Why these answers:
 - **Ads:** no. The strip at the bottom only says "Ad Space", with no ad SDK.
 - **App access:** all of it is open. No login or test account is needed: online play works as a guest.
 - **Target audience:** 13-15, 16-17, and 18 and over (user choice). No group under 13. Google may still treat 13 to 17 as children in some countries.
-- **Content rating:** fill it again, as the game now lets people play together. A board game: no violence, no gambling, nothing bought. Players can interact: yes, in private games. They see each other's player names, and there is no chat.
+- **Content rating:** a board game: no violence, no gambling, nothing bought. Players can interact: yes, in private games. They see each other's player names, and there is no chat.
 - **Trader status:** every developer account must declare it by 1 February 2027, under **Manage account > Account details > About you** ([Google](https://support.google.com/googleplay/android-developer/answer/17594752)). A trader's address and phone number are shown to the public.
 
 ## Images

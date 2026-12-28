@@ -1,4 +1,4 @@
-// Writes the sounds of the game into assets/sounds. They are our own, made from waves. The die's roll is not made here: it is a recording (docs/build-brief.md). Run from mobile/: dart run tool/make_sounds.dart
+// Writes the sounds of the game into assets/sounds. They are our own, made from waves. The die's roll and the tune are not made here: they are recordings (README.md). Run from mobile/: dart run tool/make_sounds.dart
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';

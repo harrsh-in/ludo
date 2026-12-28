@@ -214,7 +214,7 @@ A **real 6-sided 3D cube** with round edges, drawn in pure Flutter with perspect
 Create a reusable `BannerAdSlot` widget pinned at the bottom of every screen (inside `SafeArea(top: false)`):
 - Height: fixed `56dp` (matches standard adaptive/320×50 mobile banner height).
 - Visual separation: `1dp` top hairline divider (`#DDE1E7`) + `>= 12dp` clear spacing above it before the common dice tray or buttons.
-- For this offline build stage, render a clean minimal placeholder (`"Ad Space"` subtle muted label on `#ECEEF2` or invisible reserved height flag controlled by a single `bool showAdPlaceholder = true` constant) so wiring AdMob later takes **one single widget swap** without touching any board or screen layout.
+- Until an ad SDK is added, render a clean minimal placeholder (`"Ad Space"` subtle muted label on `#ECEEF2` or invisible reserved height flag controlled by a single `bool showAdPlaceholder = true` constant) so wiring AdMob later takes **one single widget swap** without touching any board or screen layout.
 
 ---
 

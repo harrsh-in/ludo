@@ -1,8 +1,8 @@
 # Mobile
 
-Ludo for Android. The game is played offline, or online with friends (v2, `../docs/ONLINE.md`). Dart package `ludo`, application id `com.harrsh.ludo`.
+Ludo for Android. The game is played offline, or online with friends (`../docs/ONLINE.md`). Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings, the sounds, and online play with a game code or a link, with sign in by Play Games. `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
+Read `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
 
 ## Always enforced
 
@@ -98,7 +98,7 @@ Before new UI or logic, check this table, then `lib/`.
 
 - No `!` on a nullable value. Use a pattern or a local copy.
 - After every `await` in a widget, check `mounted` (or `context.mounted`) before `setState`, `ref` or `context`.
-- Dispose every controller, timer, focus node and subscription.
+- Dispose every controller, timer, focus node and subscription. No bot timer runs after its screen is closed.
 - What `main` awaits before `runApp` must not throw, or the app opens on a blank screen.
 - A saved game that cannot be read must not stop the app from opening.
 - Addresses live only in `AppRoute`. Never write an address by hand in `lib/`.

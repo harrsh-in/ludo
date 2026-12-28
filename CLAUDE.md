@@ -2,16 +2,15 @@
 
 ## The game
 
-Ludo, an Android game in Flutter. v1 is offline. v2 adds online multiplayer next to the offline game. Before any plan or code of the game, read:
+Ludo, an Android game in Flutter: an offline game with online multiplayer next to it. Before any plan or code of the game, read:
 
 - `docs/LUDO_RULES.md`: what the game does.
 - `docs/LUDO_UI_SPEC.md`: how it looks.
-- `docs/build-brief.md`: scope, build order and project decisions.
 - `docs/ONLINE.md`: online play, its decisions and the contract of the server.
 
 Do not edit the two specs without the user. A spec that is unclear or wrong: ask, do not guess.
 
-Best practices and industry standards decide the architecture, packages and code (user choice). Packages, file names and code samples in the specs and in the co-developer's prompt are suggestions. Research the official documentation before choosing, and give the source.
+Best practices and industry standards decide the architecture, packages and code (user choice). Packages, file names and code samples in the specs are suggestions. Research the official documentation before choosing, and give the source.
 
 ## Layout
 
