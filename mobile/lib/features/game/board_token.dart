@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/pin_painter.dart';
 import 'package:ludo/engine/board.dart';
 import 'package:ludo/engine/seat_color.dart';
@@ -41,6 +42,23 @@ class _BoardTokenState extends State<BoardToken>
   // The way of the motion under way, from where it began.
   late var _way = [widget.spot];
   var _isHopping = false;
+  // How many squares of this way have sounded.
+  var _landed = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _motion.addListener(_soundLanding);
+  }
+
+  void _soundLanding() {
+    if (!_isHopping) return;
+    final landed = (_motion.value * (_way.length - 1)).floor();
+    if (landed > _landed) {
+      _landed = landed;
+      playSound(Sound.move);
+    }
+  }
 
   @override
   void didUpdateWidget(BoardToken oldWidget) {
@@ -51,6 +69,7 @@ class _BoardTokenState extends State<BoardToken>
     final (rect, _) = _now;
     _way = [rect, if (walk.isEmpty) end else ...walk];
     _isHopping = walk.isNotEmpty;
+    _landed = 0;
     final isCaptured = oldWidget.steps != yardSteps && steps == yardSteps;
     _motion
       ..duration = _isHopping

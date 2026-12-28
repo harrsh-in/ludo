@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/sounds.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,17 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 const savedName = {'player_name': 'Harsh'};
+
+// What the app asked the speaker to play, since it started.
+final playedSounds = <Sound>[];
+
+class _SilentSpeaker extends SoundPlayer {
+  @override
+  Future<void> load() async {}
+
+  @override
+  void play(Sound sound) => playedSounds.add(sound);
+}
 
 // A phone with a match to resume.
 Map<String, Object> savedGame(LudoMatch match) => {
@@ -35,8 +47,10 @@ Future<void> startApp(
     ..devicePixelRatio = 1
     ..padding = const FakeViewPadding(top: 24);
   addTearDown(tester.view.reset);
+  soundPlayer = _SilentSpeaker();
   await app.main();
   await tester.pumpAndSettle();
+  playedSounds.clear();
 }
 
 Future<void> tap(WidgetTester tester, Finder finder) async {

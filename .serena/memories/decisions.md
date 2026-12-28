@@ -6,8 +6,11 @@
 - Captures and sixes are counted per player for Game Over, and belong in the saved game (user choice).
 - v1 is 100% offline, with no accounts. v2, after v1 is settled, is online multiplayer (user choice). Build nothing for v2 now.
 - Android only.
-- The first start asks for the player's name: the profile, kept only on the phone, can be changed from Home (user choice).
-- The Sound / Haptics button switches vibration until there are sound files (user choice).
+- The first start asks for the player's name: the profile, kept only on the phone, changed only in Settings (user choice).
+- Settings, opened from Home, holds name, theme (Phone, Light, Dark), sound, vibration and the privacy policy. No sound or vibration button on any top bar (user choice).
+- The game sounds are our own, made by script, not downloaded (user choice).
+- The banner slot keeps the text "Ad Space" in the released app, but Play Store screenshots leave the banner out (user choice).
+- Play Store images have custom board-themed art and headlines, not bare screen captures (user choice).
 - Home has one Play Now button, no mode cards. New Game decides the mode with a Bot switch per player; the profile player is always human (user choice).
 - No color is preset for anyone. Each person picks on New Game, bots take the rest and have random English names (user choice).
 - Architecture, packages and code follow best practices and industry standards, after research (user choice). The co-developer's prompt only explains the scope.

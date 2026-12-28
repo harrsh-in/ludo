@@ -2,7 +2,7 @@
 
 Ludo for Android, 100% offline. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built so far: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen and Game Over.
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md` and `../docs/LUDO_UI_SPEC.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings and the sounds. `tool/` writes the sounds and the Play Store images.
 
 ## Always enforced
 
@@ -39,7 +39,11 @@ Before new UI or logic, check this table, then `lib/`.
 | A bottom sheet                       | `showAppSheet`                          |
 | A button, an icon button, a tap area | `MainButton`, `HapticIconButton`, `Tappable` |
 | Vibration on a tap                   | `withHaptic`                            |
+| A sound                              | `playSound`, `Sound`                    |
+| An on/off choice that is saved       | `SavedSwitch`, `SwitchNotifier`         |
 | Saving that can fail                 | `saveOrTell`                            |
+| A message in a snackbar              | `tell`                                  |
+| A card or a row of a setting         | `features/settings/setting_card.dart`, `setting_row.dart` |
 | The player's name                    | `playerNameProvider`, `NameForm`        |
 | A field for a person's name          | `NameField`                             |
 | The bar with back and a title        | `BackBar`                               |
@@ -52,7 +56,7 @@ Before new UI or logic, check this table, then `lib/`.
 | Tokens on a square, a tap on them    | `features/game/token_spots.dart`        |
 | Words of a turn, a token's place     | `features/game/turn_text.dart`          |
 | A finished player's place            | `RankBadge`                             |
-| The vibration and rules buttons      | `VibrationButton`, `HowToPlayButton`, `showHowToPlay` |
+| The rules button                     | `HowToPlayButton`, `showHowToPlay`      |
 | A screen that fits with no scrolling | `AppScreen.fixed`                       |
 | Randomness                           | `SecureGameRng`                         |
 | A question before leaving or losing  | `askToConfirm`                          |

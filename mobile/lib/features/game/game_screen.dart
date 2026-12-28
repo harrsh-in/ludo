@@ -2,18 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/confirm_dialog.dart';
 import 'package:ludo/core/widgets/how_to_play_button.dart';
 import 'package:ludo/core/widgets/how_to_play_sheet.dart';
-import 'package:ludo/core/widgets/vibration_button.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_provider.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/game/turn_badge.dart';
 import 'package:ludo/features/game/turn_phase.dart';
+import 'package:ludo/features/game/turn_sound.dart';
 import 'package:ludo/features/game_over/game_over_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,6 +54,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       gameProvider.select((turn) => turn.latest),
       (_, match) => _save(match),
     );
+    ref.listen(gameProvider, (before, now) {
+      if (soundOf(before, now) case final sound?) playSound(sound);
+    });
     final turn = ref.watch(gameProvider);
     return PopScope<Object?>(
       canPop: false,
@@ -70,10 +74,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             : AppScreen.fixed(
                 appBar: BackBar(
                   TurnBadge(turn.match.activeSeat.color),
-                  actions: [
-                    const VibrationButton(),
-                    HowToPlayButton(onPressed: _showRules),
-                  ],
+                  actions: [HowToPlayButton(onPressed: _showRules)],
                 ),
                 body: GameBody(turn),
               ),

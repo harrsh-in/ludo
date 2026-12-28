@@ -1,0 +1,25 @@
+import 'package:ludo/core/haptics.dart';
+import 'package:ludo/core/sounds.dart';
+import 'package:ludo/core/widgets/app_screen.dart';
+import 'package:ludo/core/widgets/back_bar.dart';
+import 'package:ludo/features/settings/name_setting.dart';
+import 'package:ludo/features/settings/privacy_setting.dart';
+import 'package:ludo/features/settings/switch_setting.dart';
+import 'package:ludo/features/settings/theme_setting.dart';
+import 'package:material_ui/material_ui.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => AppScreen(
+    appBar: const BackBar(Text('Settings')),
+    children: [
+      const NameSetting(),
+      const ThemeSetting(),
+      SwitchSetting('Sound', soundProvider),
+      SwitchSetting('Vibration', hapticsProvider),
+      const PrivacySetting(),
+    ],
+  );
+}

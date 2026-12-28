@@ -5,6 +5,7 @@ import 'package:ludo/core/player_name.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/new_game/new_game_screen.dart';
+import 'package:ludo/features/settings/settings_screen.dart';
 import 'package:ludo/features/welcome/welcome_screen.dart';
 
 final routerProvider = Provider<GoRouter>((providerRef) {
@@ -42,6 +43,11 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         path: AppRoute.game.path,
         name: AppRoute.game.name,
         builder: (context, state) => const GameScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.settings.path,
+        name: AppRoute.settings.name,
+        builder: (context, state) => const SettingsScreen(),
       ),
     ],
   );
