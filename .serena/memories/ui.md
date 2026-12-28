@@ -4,7 +4,7 @@ The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user h
 
 - The look is a rich game look, for all screens: Baloo 2 font, framed board (user choice). Keep it flat: no edge under buttons, no shading on pins or tokens, no glass-like shine, no heavy shadows. Only the board has a little depth.
 - Pop-ups (dialogs, bottom sheets) have our own design in the same look (user choice).
-- Later, not now: a Settings screen that holds light/dark theme, sound, vibration and the player's name (user choice). Until then the theme follows the phone.
+- App icon: the four seat color yards, the white track cross and the die showing six (user choice).
 - Colors stay the light and dark `nudge` palette with the blue accent, not one wine palette for both modes (user choice).
 - The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - A roll tumbles on all 3 axes, shows all 6 faces and never turns back on any axis: always forward, leaning left or right. The whole path is fixed from the number before the roll starts. A roll takes 0.7 to 0.9 s and must not ease to a stop or pause at the end, as both felt slow (user choice).

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For themed icons: the die as an outline with its pips. Android picks the color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="54"
+        android:translateY="54"
+        android:rotation="-12"
+        android:scaleX="0.82"
+        android:scaleY="0.82">
+        <path
+            android:pathData="@string/icon_die"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4" />
+        <path android:fillColor="#FFFFFF" android:pathData="@string/icon_die_six" />
+    </group>
+</vector>
