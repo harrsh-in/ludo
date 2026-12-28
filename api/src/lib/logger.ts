@@ -4,7 +4,7 @@ import type { Logger } from 'pino';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { pino, stdSerializers, stdTimeFunctions } from 'pino';
 
-// The message of a Drizzle error holds the query parameters, such as a password hash, so only its cause is logged. The `detail` of a Postgres error holds values too, such as an email that is already taken.
+// The message of a Drizzle error holds the query parameters, such as a token hash, so only its cause is logged. The `detail` of a Postgres error holds values too, such as an ID that is already taken.
 export function serializeError(error: Error): object {
   return {
     ...stdSerializers.err(

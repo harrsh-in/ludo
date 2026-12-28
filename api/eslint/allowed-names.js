@@ -1,5 +1,5 @@
 /**
- * Option shared by the naming rules: exact names a library reads (Better Auth `emailVerified`, Next `config`) that one file may keep.
+ * Option shared by the naming rules: exact names a library reads (Fastify logs under `err`) that one file may keep.
  * Everything else in that file stays checked, and an entry the file does not need is reported.
  */
 export const allowedNamesSchema = [

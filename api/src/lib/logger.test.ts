@@ -5,16 +5,16 @@ import { serializeError } from './logger';
 
 it('leaves the saved values out of a logged database error', () => {
   const error = new DrizzleQueryError(
-    'insert into users',
-    ['password-hash'],
-    // What Postgres says when two sign-ups with one email come at the same time.
+    'insert into players',
+    ['token-hash'],
+    // What Postgres says when two sign ins of one Play Games player come at the same time.
     Object.assign(new Error('duplicate key'), {
-      detail: 'Key (email)=(asha@example.com) already exists.',
+      detail: 'Key (play_games_id)=(g123) already exists.',
     }),
   );
   const logged = JSON.stringify(serializeError(error));
 
   expect(logged).toContain('duplicate key');
-  expect(logged).not.toContain('password-hash');
-  expect(logged).not.toContain('asha@example.com');
+  expect(logged).not.toContain('token-hash');
+  expect(logged).not.toContain('g123');
 });

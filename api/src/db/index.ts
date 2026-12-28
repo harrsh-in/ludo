@@ -44,7 +44,7 @@ export function createDatabase(
     client: pool,
     ...databaseOptions,
     logger: {
-      // The parameters hold emails, tokens and password hashes, so they are never logged.
+      // The parameters hold what people typed and token hashes, so they are never logged.
       logQuery: (query) => {
         logger.debug({ query }, 'Database query');
       },
