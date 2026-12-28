@@ -5,6 +5,7 @@
 - A random player rolls first. A match ends only when one player is left, with no end-on-1st-place option (user choice).
 - Captures and sixes are counted per player for Game Over, and belong in the saved game (user choice).
 - v1 is 100% offline, with no accounts. v2, after v1 is settled, is online multiplayer (user choice). Build nothing for v2 now.
+- v2 keeps the offline game next to the online one. So public text (Play Store name, descriptions, release notes, images, privacy policy, website) never presents the game as offline, and does not mention online play before v2 (user choice).
 - Android only.
 - The first start asks for the player's name: the profile, kept only on the phone, changed only in Settings (user choice).
 - Settings, opened from Home, holds name, theme (Phone, Light, Dark), sound, vibration and the privacy policy. No sound or vibration button on any top bar (user choice).

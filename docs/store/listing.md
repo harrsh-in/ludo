@@ -7,47 +7,59 @@ Draft. Paste into Play Console after a last read.
 **App name** (30 characters or less)
 
 ```
-Ludo: Offline Board Game
+Ludo: Classic Board Game
 ```
 
 **Short description** (80 characters or less)
 
 ```
-Classic Ludo for 1 to 4 players on one phone. Play with family or with bots.
+Classic Ludo board game for 1 to 4 players, with family, friends or 3 bots
 ```
 
 **Full description** (4000 characters or less)
 
 ```
-Ludo, the board game we all grew up with, on your phone. No internet and no account.
+Ludo, the board game we all grew up with, now on your phone. Roll the die, cut tokens and race all four of yours home.
 
 PLAY YOUR WAY
-• You against 3 bots
-• 2, 3 or 4 people, passing one phone around
+• Play alone against 3 bots
+• Play with 2, 3 or 4 people, passing one phone around
 • Bots take the empty seats
+• Pick your own color
 
 CLASSIC RULES
 • Roll a 6 to bring a token out
-• Cut a token to send it home and roll again
-• Stay safe on the star squares
+• Cut another player's token to send it back, and roll again
+• Stay safe on the star squares and the start squares
+• Roll the exact number to reach home, and roll again
 • Three 6s in a row and the turn is lost
-• Get all four tokens home to win
+• Bring all four tokens home first to win
+• The others play on for 2nd and 3rd place
 
-MADE TO BE EASY
+FAIR FOR EVERYONE
+• Every number on the die has the same chance
+• Bots roll the same die as you, and pick their moves at random
+
+EASY TO PLAY
 • A clear board and big tokens
-• A real 3D die
+• A 3D die that rolls with a real dice sound
 • Simple words, for players of all ages
 • Light and dark theme
 • Sound and vibration you can turn off
-• Leave any time and continue later
+• Leave any time and continue your game later
 
-Every roll is fair: the die and the bots use the secure random numbers of your phone.
+Pick your color, roll the die and start playing.
 ```
 
-**Release notes of the first version**
+**Release notes of the first version** (500 characters or less)
 
 ```
-First release.
+Welcome to the first version of Ludo!
+
+• Classic Ludo for 1 to 4 players
+• Play with family, friends or bots
+• Leave a game and continue it later
+• Light and dark theme, sound and vibration
 ```
 
 ## Setup in Play Console

@@ -144,7 +144,7 @@ final _shots = <_Shot>[
   ),
   (
     name: 'home',
-    headline: 'Works with\nno internet',
+    headline: 'The board game\nyou grew up with',
     storage: _player,
     open: (tester) async {},
   ),
@@ -317,7 +317,7 @@ void main() {
                         style: displayStyle.copyWith(fontSize: 92, color: ink),
                       ),
                       Text(
-                        'Offline, for 1 to 4 players',
+                        'For 1 to 4 players',
                         style: headingStyle.copyWith(color: ink),
                       ),
                     ],
