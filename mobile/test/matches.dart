@@ -1,4 +1,5 @@
 import 'package:ludo/engine/ludo_match.dart';
+import 'package:ludo/engine/roll_outcome.dart';
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
 
@@ -31,6 +32,14 @@ LudoMatch matchOf({
   consecutiveSixes: consecutiveSixes,
   die: die,
 );
+
+// Rolls [die] and moves [token], or passes the turn when nothing can move.
+LudoMatch play(LudoMatch match, int die, [int token = 0]) {
+  final rolled = match.roll(die);
+  return rolled.outcome == RollOutcome.canMove
+      ? rolled.move(token)
+      : rolled.passTurn();
+}
 
 List<int> tokensOf(LudoMatch match, SeatColor color) =>
     match.seats[color.index].tokens;

@@ -10,14 +10,6 @@ import 'package:ludo/engine/secure_rng.dart';
 
 import 'matches.dart';
 
-// Rolls [die] and moves [token], or passes the turn when nothing can move.
-LudoMatch play(LudoMatch match, int die, [int token = 0]) {
-  final rolled = match.roll(die);
-  return rolled.outcome == RollOutcome.canMove
-      ? rolled.move(token)
-      : rolled.passTurn();
-}
-
 void main() {
   test('1: 1 to 5 with every token in the yard moves nothing', () {
     for (var die = 1; die < dieSides; die++) {
