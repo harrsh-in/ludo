@@ -68,6 +68,8 @@ Future<void> startApp(
   addTearDown(tester.view.reset);
   soundPlayer = _SilentSpeaker();
   askPlayGamesName = () => playGamesName ?? Future.value();
+  // So Settings offers no sign in unless a test asks for it.
+  isPlayGamesSignedIn = () async => true;
   isMusicOn = false;
   await app.main();
   await tester.pumpAndSettle();

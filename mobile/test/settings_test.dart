@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/app_colors.dart';
+import 'package:ludo/core/online/play_games.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/sounds.dart';
+import 'package:ludo/features/settings/play_games_setting.dart';
 import 'package:ludo/features/settings/privacy_setting.dart';
 import 'package:ludo/features/settings/settings_screen.dart';
 import 'package:ludo/features/settings/switch_setting.dart';
@@ -131,6 +133,32 @@ void main() {
     browser.fails = true;
     await tap(tester, find.text('Privacy policy'));
     expect(find.text(openFailedMessage), findsOneWidget);
+  });
+
+  testWidgets('Play Games sign in is offered only while signed out', (
+    tester,
+  ) async {
+    final row = find.text('Sign in with Play Games');
+    var isSignedIn = false;
+    // Google's screen is closed the first time.
+    final names = <String?>[null, 'Rohan'];
+    await startApp(tester);
+    isPlayGamesSignedIn = () async => isSignedIn;
+    askPlayGamesName = () async {
+      final name = names.removeAt(0);
+      isSignedIn = name != null;
+      return name;
+    };
+    await tap(tester, find.byTooltip('Settings'));
+
+    await tester.ensureVisible(row);
+    await tap(tester, row);
+    expect(find.text(signInFailedMessage), findsOneWidget);
+    await dismissMessage(tester);
+
+    await tap(tester, row);
+    expect(find.text(signedInMessage), findsOneWidget);
+    expect(row, findsNothing);
   });
 
   testWidgets('a setting that cannot be saved says so and stays', (

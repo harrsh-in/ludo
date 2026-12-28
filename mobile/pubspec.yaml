@@ -35,6 +35,7 @@ flutter:
   # The license of the font ships with the app.
   assets:
     - assets/fonts/OFL.txt
+    - assets/images/
     - assets/sounds/
   fonts:
     - family: Baloo 2

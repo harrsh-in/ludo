@@ -5,15 +5,26 @@ import 'package:ludo/core/online/api_client.dart';
 const _serverClientId =
     '706601689207-4730946p9id8dr0vn8a5mkf0rhf8pbol.apps.googleusercontent.com';
 
-// A one time code that tells the server who plays, or null with no Play Games sign in. Only tests replace these two, as the plugin needs Android.
+// A one time code that tells the server who plays, or null with no Play Games sign in. Only tests replace these three, as the plugin needs Android.
 Future<String?> Function() readPlayGamesCode = _readCode;
+// Whether Play Games is signed in on this phone. It asks the player nothing.
+Future<bool> Function() isPlayGamesSignedIn = _isSignedIn;
 // The Play Games name of the player, who is asked to link first when not signed in (user choice). Null with no sign in.
 Future<String?> Function() askPlayGamesName = _askName;
 
 // coverage:ignore-start
+Future<bool> _isSignedIn() async {
+  try {
+    return await GameAuth.isSignedIn.timeout(apiTimeLimit);
+  } catch (_) {
+    // As below: nothing here may stop the game.
+    return false;
+  }
+}
+
 Future<String?> _readCode() async {
   try {
-    if (await GameAuth.isSignedIn.timeout(apiTimeLimit)) {
+    if (await _isSignedIn()) {
       return await GameAuth.getAuthCode(_serverClientId).timeout(apiTimeLimit);
     }
   } catch (_) {

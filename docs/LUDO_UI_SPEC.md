@@ -1,6 +1,6 @@
 # Ludo — Minimal Classic Indian UI & UX Specification
 
-This document defines the complete visual design, screen flow, responsive layout, 3D tumbling dice animation, and reserved banner ad slot for the offline Flutter Ludo app. It pairs directly with **`LUDO_RULES.md`**.
+This document defines the complete visual design, screen flow, responsive layout, 3D tumbling dice animation, and reserved banner ad slot for the Flutter Ludo app. It pairs directly with **`LUDO_RULES.md`**.
 
 ---
 
@@ -168,6 +168,7 @@ Minimal celebratory summary card:
   - **Sound** switch.
   - **Vibration** switch.
   - **Privacy policy**, which opens `https://ludo.harrsh.com/privacy` in the browser.
+  - **Sign in with Play Games**, with the game controller of Google Play in the text color, only while Play Games is signed out. A tap opens Google's screen, and a message says how it went.
   - **Delete online profile**, with a red bin, only when there is one (section 8). A tap asks first.
 - **Bottom Banner Ad Slot**.
 

@@ -47,6 +47,7 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 ### Play Games sign in
 
 - Play Games signs a player in by itself when the app starts. The app has no sign out: that is in the settings of the phone.
+- While signed out, Settings has "Sign in with Play Games" (user choice). The profile is linked the next time Play Online is opened.
 - On the first start, a player who has not linked Play Games is asked to. Linked then or already before, the name screen comes filled with the Play Games name, cut to 14 letters (user choice). It can be changed, and nothing reaches the server.
 - The profile reaches the server only when Play Online is opened, never from the offline game. With no sign in, a refused code or no answer, the person plays as a guest.
 - The server swaps the one time code of the app for the player ID at Google, and keeps only that ID. It needs `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential in Play Console.

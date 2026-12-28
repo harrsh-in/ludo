@@ -5,6 +5,7 @@ import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/features/settings/delete_profile_setting.dart';
 import 'package:ludo/features/settings/name_setting.dart';
+import 'package:ludo/features/settings/play_games_setting.dart';
 import 'package:ludo/features/settings/privacy_setting.dart';
 import 'package:ludo/features/settings/switch_setting.dart';
 import 'package:ludo/features/settings/theme_setting.dart';
@@ -22,6 +23,8 @@ class SettingsScreen extends ConsumerWidget {
       SwitchSetting('Sound', soundProvider),
       SwitchSetting('Vibration', hapticsProvider),
       const PrivacySetting(),
+      if (widgetRef.watch(isPlayGamesSignedInProvider).value case false)
+        const PlayGamesSetting(),
       if (widgetRef.watch(hasProfileProvider).value ?? false)
         const DeleteProfileSetting(),
     ],
