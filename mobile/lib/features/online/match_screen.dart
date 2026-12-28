@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/core/save_or_tell.dart';
-import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
+import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/features/game/game_provider.dart';
 import 'package:ludo/features/online/lobby_view.dart';
 import 'package:ludo/features/online/online_game.dart';
@@ -54,12 +53,7 @@ class MatchScreen extends ConsumerWidget {
     }
     return AppScreen(
       appBar: const BackBar(Text(onlineTitle)),
-      children: [
-        Text(
-          isLost ? reconnectingWords : 'Connecting...',
-          style: headingStyle.copyWith(color: context.colors.muted),
-        ),
-      ],
+      children: [WaitingNote(isLost ? reconnectingWords : 'Connecting...')],
     );
   }
 }

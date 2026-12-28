@@ -3,9 +3,9 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/outlined_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The card of one setting.
-class SettingCard extends StatelessWidget {
-  const SettingCard({required this.child, super.key});
+// An outlined card, as wide as its space.
+class AppCard extends StatelessWidget {
+  const AppCard({required this.child, super.key});
 
   final Widget child;
 

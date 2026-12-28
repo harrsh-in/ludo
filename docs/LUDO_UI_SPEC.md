@@ -236,10 +236,17 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 
 ### Play Online Screen
 - **Top bar:** Back button + `"Play Online"`.
-- **Create Game** button.
-- With Play Games signed in, opening the screen signs in online first. Its buttons are off meanwhile, and a running game of that profile opens.
-- A field for the 6 digit game code (digits only) with a **Join** button, off until 6 digits are typed.
+- Two separate cards, `24dp` apart:
+  - `"Create a new game"` with the **Create Game** button.
+  - `"Join with a code"` with a field for the 6 digit game code (digits only) and a **Join** button, off until 6 digits are typed.
+- While the server is asked, a spinner with a message takes the place of both cards: `"Signing in..."`, `"Making your game..."` or `"Joining the game..."`. If it fails, the cards come back with the typed code.
+- With Play Games signed in, opening the screen signs in online first, and a running game of that profile opens.
 - A link to a game opens this screen with the code filled in, and Back goes Home. Nothing is joined until **Join** is tapped.
+
+### Waiting for the Server
+- A spinner in the accent with a short message. It stands still when the phone asks for no animations.
+- Before a game is on screen: `"Connecting..."`, or `"Reconnecting..."` after the line was lost.
+- In the lobby and the game, a small spinner beside `"Reconnecting..."`. Until the line is back, nothing that needs the server takes a tap, and no arrow or ring asks for one.
 
 ### Lobby Screen
 - **Top bar:** Back button + `"Online Game"`.

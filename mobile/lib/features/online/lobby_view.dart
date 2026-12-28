@@ -15,6 +15,7 @@ import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/color_row.dart';
 import 'package:ludo/core/widgets/color_sheet.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/online/ask_to_leave.dart';
 import 'package:ludo/features/online/ask_to_remove.dart';
@@ -83,7 +84,7 @@ class LobbyView extends ConsumerWidget {
         footer: Column(
           spacing: space8,
           children: [
-            if (isLost) Text(reconnectingWords, style: muted),
+            if (isLost) const WaitingNote(reconnectingWords, isLine: true),
             if (!isHost)
               Text(
                 'Waiting for $hostName to start',
@@ -119,7 +120,8 @@ class LobbyView extends ConsumerWidget {
                 if (person.id == myId && person.color == null)
                   'Tap to pick a color',
               ].join(', '),
-              onTap: person.id == myId
+              // The server has to hear both.
+              onTap: person.id == myId && !isLost
                   ? () => showColorSheet(context, (sheetRef) {
                       final room = sheetRef.watch(roomProvider(matchId));
                       return ColorRow(
@@ -142,7 +144,7 @@ class LobbyView extends ConsumerWidget {
                       );
                     })
                   : null,
-              onRemove: isHost && person.id != myId
+              onRemove: isHost && person.id != myId && !isLost
                   ? () => askToRemove(
                       context,
                       widgetRef,

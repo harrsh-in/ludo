@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/online/session.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
+import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/online/open_seat_row.dart';
 import 'package:ludo/features/online/person_row.dart';
@@ -168,8 +169,12 @@ void main() {
     final server = await openOnline(tester, ready);
     server.socket.fail();
     await tester.pumpAndSettle();
-    expect(find.text('Reconnecting...'), findsOneWidget);
+    expect(find.widgetWithText(WaitingNote, 'Reconnecting...'), findsOneWidget);
+    // Nothing the server has to hear takes a tap.
     expect(canStart(tester), isFalse);
+    expect(find.byTooltip('Remove Rohan'), findsNothing);
+    await tap(tester, find.widgetWithText(PersonRow, 'Kabir'));
+    expect(find.byType(ColorChoice), findsNothing);
     // The server cannot be told to free the seat.
     await tap(tester, find.byTooltip('Back'));
     await tap(tester, find.text('Leave for good'));

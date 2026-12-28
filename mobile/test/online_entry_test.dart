@@ -4,10 +4,13 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/api_client.dart';
 import 'package:ludo/core/online/session.dart';
+import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/online/match_screen.dart';
+import 'package:ludo/features/online/online_card.dart';
 import 'package:ludo/features/online/online_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,7 +96,7 @@ void main() {
 
     await tap(tester, find.text('Return'));
     expect(find.byType(MatchScreen), findsOneWidget);
-    expect(find.text('Connecting...'), findsOneWidget);
+    expect(find.widgetWithText(WaitingNote, 'Connecting...'), findsOneWidget);
     expect(server.socket.address, endsWith('/matches/$matchId/socket'));
     expect(server.socket.address, startsWith('wss://'));
 
@@ -148,6 +151,42 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(server.bodies.last, {'code': '012345'});
+    await closeApp(tester);
+  });
+
+  testWidgets('making a game and joining one are apart, on one screen', (
+    tester,
+  ) async {
+    await openPlayOnline(tester);
+    final create = tester.getRect(
+      find.widgetWithText(OnlineCard, 'Create a new game'),
+    );
+    final join = tester.getRect(
+      find.widgetWithText(OnlineCard, 'Join with a code'),
+    );
+    expect(join.top - create.bottom, space24);
+    expectNoScroll(tester);
+    await closeApp(tester);
+  });
+
+  testWidgets('a typed code is still there after a join that failed', (
+    tester,
+  ) async {
+    await openPlayOnline(tester, secrets: signedIn);
+    server
+      ..refuse('POST /matches/join', 404, 'CODE_NOT_FOUND')
+      ..delays['POST /matches/join'] = const Duration(seconds: 2);
+    await tester.enterText(find.byType(TextField), '000000');
+    await tester.pump();
+    await tester.tap(find.text('Join'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Joining the game...'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(WaitingNote), findsNothing);
+    expect(find.text('000000'), findsOneWidget);
     await closeApp(tester);
   });
 
@@ -270,11 +309,10 @@ void main() {
     server.delays['POST /matches'] = apiTimeLimit * 2;
     await tester.tap(find.text('Create Game'));
     await tester.pump(const Duration(seconds: 1));
-    // Nothing else can be tapped meanwhile.
-    expect(
-      tester.widget<FilledButton>(find.byType(FilledButton).first).enabled,
-      isFalse,
-    );
+    // A spinner stands in place of the buttons and the field.
+    expect(find.byType(WaitingNote), findsOneWidget);
+    expect(find.text('Making your game...'), findsOneWidget);
+    expect(find.byType(OnlineCard), findsNothing);
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
     expect(find.text('No internet. Try again.'), findsOneWidget);

@@ -4,6 +4,7 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/core/text_styles.dart';
+import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/features/online/room_provider.dart';
 import 'package:ludo/features/online/time_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,11 +20,6 @@ class TurnLine extends ConsumerWidget {
     final (game, isLost) = widgetRef.watch(
       roomProvider(matchId).select((room) => (room.game, room.isLost)),
     );
-    final words = switch (game) {
-      _ when isLost => reconnectingWords,
-      TurnMessage(isBotPlaying: true) => 'A bot is playing this turn',
-      _ => null,
-    };
     return Container(
       height: space24,
       padding: const EdgeInsets.symmetric(horizontal: sidePadding),
@@ -32,8 +28,9 @@ class TurnLine extends ConsumerWidget {
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.5,
         child: switch (game) {
-          _ when words != null => Text(
-            words,
+          _ when isLost => const WaitingNote(reconnectingWords, isLine: true),
+          TurnMessage(isBotPlaying: true) => Text(
+            'A bot is playing this turn',
             style: captionStyle.copyWith(color: context.colors.muted),
             maxLines: 1,
           ),

@@ -4,14 +4,14 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/theme_choice.dart';
-import 'package:ludo/features/settings/setting_card.dart';
+import 'package:ludo/core/widgets/app_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ThemeSetting extends ConsumerWidget {
   const ThemeSetting({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef widgetRef) => SettingCard(
+  Widget build(BuildContext context, WidgetRef widgetRef) => AppCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: space8,

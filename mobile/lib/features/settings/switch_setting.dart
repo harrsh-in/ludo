@@ -3,7 +3,7 @@ import 'package:ludo/core/haptics.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/switch_notifier.dart';
 import 'package:ludo/core/text_styles.dart';
-import 'package:ludo/features/settings/setting_card.dart';
+import 'package:ludo/core/widgets/app_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A setting that is on or off.
@@ -14,7 +14,7 @@ class SwitchSetting extends ConsumerWidget {
   final NotifierProvider<SwitchNotifier, bool> provider;
 
   @override
-  Widget build(BuildContext context, WidgetRef widgetRef) => SettingCard(
+  Widget build(BuildContext context, WidgetRef widgetRef) => AppCard(
     // The card is drawn above the Material of the screen, and a tile paints on the nearest one.
     child: Material(
       type: MaterialType.transparency,

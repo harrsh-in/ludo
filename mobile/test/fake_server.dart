@@ -208,7 +208,10 @@ Future<FakeServer> openOnline(
   useStorage(savedName, signedIn);
   await startApp(tester, screen: screen, isStill: isStill);
   await tester.ensureVisible(find.text('Return'));
-  await tap(tester, find.text('Return'));
+  // Not tap, as the spinner of the screen never settles with animations on.
+  await tester.tap(find.text('Return'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
   if (first != null) {
     server.socket.say(first);
     await tester.pump();

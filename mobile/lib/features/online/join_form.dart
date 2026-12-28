@@ -5,6 +5,7 @@ import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/features/online/online_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The code of a game someone else made, and the button that joins it.
@@ -14,8 +15,7 @@ class JoinForm extends StatefulWidget {
   // What the field starts with.
   final String? code;
 
-  // Null while another request runs.
-  final ValueChanged<String>? onJoin;
+  final ValueChanged<String> onJoin;
 
   @override
   State<JoinForm> createState() => _JoinFormState();
@@ -30,16 +30,14 @@ class _JoinFormState extends State<JoinForm> {
     super.dispose();
   }
 
-  VoidCallback? get _join => switch (widget.onJoin) {
-    final onJoin? when _controller.text.length == codeLength => () => onJoin(
-      _controller.text,
-    ),
-    _ => null,
-  };
+  // Null until the code is complete.
+  VoidCallback? get _join => _controller.text.length == codeLength
+      ? () => widget.onJoin(_controller.text)
+      : null;
 
   @override
-  Widget build(BuildContext context) => Column(
-    spacing: space12,
+  Widget build(BuildContext context) => OnlineCard(
+    'Join with a code',
     children: [
       DecoratedBox(
         decoration: outlinedBox(context.colors),
