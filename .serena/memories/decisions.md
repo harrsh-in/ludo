@@ -5,7 +5,7 @@
 - A random player rolls first. A match ends only when one player is left, with no end-on-1st-place option (user choice).
 - Captures and sixes are counted per player for Game Over, and belong in the saved game (user choice).
 - v1 is 100% offline, with no accounts, and is settled. The work now is v2, online multiplayer (user choice).
-- Online play is by guest or by Google login. No email and password login, and as little login code of our own as possible (user choice).
+- Online play is by guest or by Google Play Games sign in. No other login: no Google Sign-In, no email and password, and as little login code of our own as possible (user choice).
 - Online games are private: people join by a link or a 6 digit code, one code per game for everyone. No games with strangers (user choice).
 - Bots fill the empty seats of an online game and are marked as bots (user choice).
 - A player has 20 seconds for a turn. After that a bot plays that turn only, and the next turn waits for the player again (user choice).
@@ -14,7 +14,7 @@
 - v2 keeps the offline game next to the online one. So public text (Play Store name, descriptions, release notes, images, privacy policy, website) never presents the game as offline, and does not mention online play before v2 (user choice).
 - All work and commits are on `master`, with no feature branches (user choice).
 - Android only.
-- The first start asks for the player's name: the profile, kept only on the phone, changed only in Settings (user choice).
+- The first start asks for the player's name: the profile, changed only in Settings (user choice). A player who has not linked Google Play Games is asked to link on that start. Linked then or already before, the field is filled with the Play Games name, which can be changed (user choice).
 - Settings, opened from Home, holds name, theme (Phone, Light, Dark), sound, vibration and the privacy policy. No sound or vibration button on any top bar (user choice).
 - The game sounds are our own, made by script, not downloaded, except the die's roll (user choice).
 - The die's roll is a real recording cut from a Pixabay file, as sounds made by script were too thin and mechanical (user choice). Source and licence: `docs/build-brief.md`.

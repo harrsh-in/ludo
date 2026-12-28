@@ -22,8 +22,8 @@
 
 ## User decisions
 
-- Guest play, and optional Google login. No email and password login.
-- Google login keeps only the profile: same name and running game on a new phone.
+- Guest play, and optional sign in with Google Play Games. No other login.
+- Play Games sign in keeps only the profile: same name and running game on a new phone.
 - Join by link or 6 digit code, one code per game for everyone. No games with strangers.
 - Bots fill empty seats and are marked as bots.
 - 20 seconds to act. After that a bot plays that turn only. The next turn waits for the player again.
@@ -64,7 +64,7 @@
 ### Every request
 
 - Header `X-Ludo-Protocol: 1`. Lower than the server accepts: 426 `UPDATE_REQUIRED`. Not asked on `/live` and `/health`.
-- Header `Authorization: Bearer <token>`, except on `POST /players`. On `POST /sessions/google` it is optional. Missing or wrong: 401 `SIGNED_OUT`.
+- Header `Authorization: Bearer <token>`, except on `POST /players`. On `POST /sessions/play-games` it is optional. Missing or wrong: 401 `SIGNED_OUT`.
 - Errors are `{code, message}` through `AppError`.
 
 ### HTTP
@@ -75,14 +75,14 @@
 | `GET /players/me` | | `{player}` | |
 | `PATCH /players/me` | `{name}` | `{player}` | |
 | `DELETE /players/me` | | 204 | |
-| `POST /sessions/google` | `{idToken, name}` | `{player, token}` | 401 `GOOGLE_REFUSED`, 409 `IN_A_MATCH` |
+| `POST /sessions/play-games` | `{authCode, name}` | `{player, token}` | 401 `PLAY_GAMES_REFUSED`, 409 `IN_A_MATCH` |
 | `DELETE /sessions/current` | | 204 | |
 | `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
 | `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
 | `GET /matches/current` | | `{matchId}`, or `{matchId: null}` | |
 | `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |
 
-- `player` is `{id, name, hasGoogle}`.
+- `player` is `{id, name, hasPlayGames}`.
 - `name`: trimmed, 1 to 14 characters, as `playerNameMaxLength` in `mobile/lib/core/player_name.dart`.
 - `code`: exactly 6 digits, as text, as it can start with 0.
 - A started or unknown code gives the same `CODE_NOT_FOUND`.
@@ -116,7 +116,7 @@
 
 ### Limits
 
-- `POST /players`, `POST /sessions/google`, `POST /matches`, `POST /matches/join`: 10 a minute for each address. All other requests: 60.
+- `POST /players`, `POST /sessions/play-games`, `POST /matches`, `POST /matches/join`: 10 a minute for each address. All other requests: 60.
 - Socket: message size at most 1024 bytes, at most 20 messages in 10 seconds.
 - Ping every 30 seconds. No pong until the next ping: the server ends the socket.
 
@@ -124,7 +124,7 @@
 
 | Table | Columns |
 | --- | --- |
-| `players` | `id` uuid, `name`, `google_subject` (unique, null for a guest), `created_at` |
+| `players` | `id` uuid, `name`, `play_games_id` (unique, null for a guest), `created_at` |
 | `sessions` | `token_hash` (primary key), `player_id` (cascade), `created_at`, `last_used_at` |
 | `matches` | `id` uuid, `code` (unique, null once started), `status` (`lobby`, `playing`, `finished`), `host_id`, `state` jsonb (null in the lobby), `version`, `last_active_at` |
 | `match_players` | `match_id` + `player_id` (primary key, both cascade), `color` (null until picked), `joined_at`, `removed_at` |
@@ -265,11 +265,11 @@
 - Widget tests with a fake server: lobby, a turn that is mine, a turn that is not, time over, reconnect, removed, game over.
 - The user plays a game on two phones against the local server.
 
-## Phase 5: link and Google login
+## Phase 5: link and Play Games sign in
 
 **Ask the user first for**
 
-- The OAuth client ID of type web, from Google Cloud. Also Android clients with the SHA-1 of the upload key and of the app signing key.
+- From Play Console, Play Games Services: the project ID, the client ID and secret of the game server credential, and Android credentials with the SHA-1 of the upload key and of the app signing key.
 - The SHA-256 of the app signing key: Play Console, Release > Setup > App signing.
 
 **Link** `https://ludo.harrsh.com/join/123456`
@@ -282,27 +282,17 @@
 - `web/public/join.html`: the code, "Open the link again after installing", and a Play Store button. No JavaScript.
 - `api/nginx/ludo.conf`: a location for `/join/` and 6 digits that serves `join.html` and puts the code in with `ssi`. Page is not indexed by search engines.
 
-**Google login**
-
-- Server: `POST /sessions/google` in `sessions.service.ts`. Use `jose` (`createRemoteJWKSet` with its time limit, `jwtVerify`), as `google-auth-library` documents no time limit. Keys: `https://www.googleapis.com/oauth2/v3/certs` (check). Check signature, `aud`, `iss` (`accounts.google.com` or `https://accounts.google.com`) and `exp`. Store only `sub`, no email.
-- `GOOGLE_CLIENT_ID` in `api/src/config.ts`, `api/docker-compose.yml` and the README. It is not a secret.
-- What happens:
-  - `sub` is new, with a guest session: this profile gets the `sub`.
-  - `sub` is new, no session: new profile with the sent name.
-  - `sub` is known: new session for that profile. The guest profile of this phone is deleted. If that guest is in an open game: 409 `IN_A_MATCH`.
-- App: `google_sign_in` 7. `initialize(serverClientId:)` once, then `authenticate()`, then `account.authentication.idToken`. A cancel throws `GoogleSignInException` with code `canceled`: show nothing.
-- Settings: "Sign in with Google" or "Sign out", and "Delete online profile" with a question first.
-- Google login stays optional everywhere.
+**Play Games sign in** (`docs/ONLINE.md`)
 
 **Done when**
 
-- Server tests with own keys: good token, wrong `aud`, wrong `iss`, expired, wrong signature, and each case above.
+- Server tests with a fake Google: each case of `docs/ONLINE.md`, and a refused code.
 - Router tests: a good link, a bad link, a link on the first start.
-- The user tests on a phone: link with the app installed, link without it, login, reinstall and login again, delete profile.
+- The user tests on a phone: link with the app installed, link without it, sign in, reinstall and sign in again, delete profile.
 
 ## Phase 6: release
 
-- `web/public/privacy.html`: today it says the game collects nothing. New: name, Google id, game data, IP address in logs, how long each is kept, how to delete. New change date.
+- `web/public/privacy.html`: today it says the game collects nothing. New: the Play Games SDK, name, Play Games player ID, game data, IP address in logs, how long each is kept, how to delete. New change date.
 - `web/public/delete-profile.html`: how to delete in the app, and by email. Google Play needs this page.
 - `docs/store/listing.md`: online play in the text, Data safety, login, deletion page, audience 13+, players share names with each other. Then tell the user which Play Console forms to fill.
 - `mobile/pubspec.yaml`: new version. `docs/store/release-notes/<version>.md`.
@@ -334,6 +324,6 @@
 ## Sources
 
 - [@fastify/websocket](https://github.com/fastify/fastify-websocket), [ws heartbeat](https://github.com/websockets/ws), [nginx WebSocket](https://nginx.org/en/docs/http/websocket.html), [Cloudflare WebSockets](https://developers.cloudflare.com/network/websockets/)
-- [OWASP WebSocket security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html), [Google ID token check](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [google_sign_in](https://pub.dev/packages/google_sign_in)
+- [OWASP WebSocket security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html), [Play Games server access](https://developer.android.com/games/pgs/android/server-access), [games_services](https://pub.dev/packages/games_services)
 - [Android app links](https://developer.android.com/training/app-links/configure-assetlinks), [Flutter app links](https://docs.flutter.dev/cookbook/navigation/set-up-app-links)
 - [Account deletion rule](https://support.google.com/googleplay/android-developer/answer/13327111), [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335)

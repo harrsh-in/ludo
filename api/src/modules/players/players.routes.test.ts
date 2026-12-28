@@ -16,7 +16,7 @@ describe('a profile', () => {
   it('is made, read, renamed and deleted', async () => {
     const { player, token } = await api.signUp('  Kiara  ');
     expect(player).toEqual({
-      hasGoogle: false,
+      hasPlayGames: false,
       id: player.id,
       name: 'Kiara',
     });

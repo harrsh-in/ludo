@@ -44,6 +44,8 @@ Local work reads the Infisical environment `dev`, the server only `prod`.
 | `RESTIC_PASSWORD`                                  | From `openssl rand -hex 32`. Keep a copy in a password manager: without it no backup can be read |
 | `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` | The R2 token                                                                                     |
 
+For Play Games sign in also `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential in Play Console. Without them people play as guests.
+
 `POSTGRES_USER` and `POSTGRES_DB` are needed too. The optional ones are in the [README](../README.md#setup), and their defaults are fine.
 
 ### Step 3: nginx

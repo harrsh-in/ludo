@@ -4,8 +4,8 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 
 ## User decisions
 
-- Guest play, and optional Google login. No email and password login.
-- Google login keeps only the profile: same name and running game on a new phone.
+- Guest play, and optional sign in with Google Play Games. No other login: no Google Sign-In, no email and password.
+- Play Games sign in keeps only the profile: same name and running game on a new phone.
 - Join by link or 6 digit code, one code per game for everyone. No games with strangers.
 - Bots fill empty seats and are marked as bots.
 - 20 seconds to act. After that a bot plays that turn only. The next turn waits for the player again.
@@ -44,10 +44,22 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 - Only `/join/` with exactly 6 digits opens a screen. Every other address from outside opens Home.
 - Android opens the app for the link only if `web/public/.well-known/assetlinks.json` has the SHA-256 of the key the app is signed with: the upload key for builds made here, the app signing key for installs from Google Play.
 
+### Play Games sign in
+
+- Play Games signs a player in by itself when the app starts. The app has no sign out: that is in the settings of the phone.
+- On the first start, a player who has not linked Play Games is asked to. Linked then or already before, the name screen comes filled with the Play Games name, cut to 14 letters (user choice). It can be changed, and nothing reaches the server.
+- The profile reaches the server only when Play Online is opened, never from the offline game. With no sign in, a refused code or no answer, the person plays as a guest.
+- The server swaps the one time code of the app for the player ID at Google, and keeps only that ID. It needs `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential in Play Console.
+- A new player ID: a guest's profile takes it, and with no guest a new profile is made.
+- A known player ID: its profile is used, and the guest profile of the phone is deleted. A guest in an open game: 409 `IN_A_MATCH`, and nothing changes.
+- The app then takes the name of the profile, and opens its running game.
+- Settings has "Delete online profile", with a question first.
+- In the app: the project ID in `res/values/strings.xml`, the client ID in `lib/core/online/play_games.dart`. Neither is a secret.
+
 ### Every request
 
 - Header `X-Ludo-Protocol: 1`. Lower than the server accepts: 426 `UPDATE_REQUIRED`. Not asked on `/live` and `/health`.
-- Header `Authorization: Bearer <token>`, except on `POST /players`. On `POST /sessions/google` it is optional. Missing or wrong: 401 `SIGNED_OUT`.
+- Header `Authorization: Bearer <token>`, except on `POST /players`. On `POST /sessions/play-games` it is optional. Missing or wrong: 401 `SIGNED_OUT`.
 - Errors are `{code, message}` through `AppError`. Over a limit: 429 `TOO_MANY_REQUESTS`.
 
 ### HTTP
@@ -58,14 +70,14 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 | `GET /players/me` | | `{player}` | |
 | `PATCH /players/me` | `{name}` | `{player}` | |
 | `DELETE /players/me` | | 204 | |
-| `POST /sessions/google` | `{idToken, name}` | `{player, token}` | 401 `GOOGLE_REFUSED`, 409 `IN_A_MATCH` |
+| `POST /sessions/play-games` | `{authCode, name}` | `{player, token}` | 401 `PLAY_GAMES_REFUSED`, 409 `IN_A_MATCH` |
 | `DELETE /sessions/current` | | 204 | |
 | `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
 | `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
 | `GET /matches/current` | | `{matchId}`, or `{matchId: null}` | |
 | `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |
 
-- `player` is `{id, name, hasGoogle}`.
+- `player` is `{id, name, hasPlayGames}`.
 - `name`: trimmed, 1 to 14 letters as a person sees them (at most 100 characters), no control characters. 14 is `playerNameMaxLength` in `mobile/lib/core/player_name.dart`.
 - `code`: exactly 6 digits, as text, as it can start with 0.
 - A started or unknown code gives the same `CODE_NOT_FOUND`.
@@ -101,7 +113,7 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 
 ### Limits
 
-- `POST /players`, `POST /sessions/google`, `POST /matches`, `POST /matches/join`: 10 a minute for each address. All other requests: 60.
+- `POST /players`, `POST /sessions/play-games`, `POST /matches`, `POST /matches/join`: 10 a minute for each address. All other requests: 60.
 - Socket: message size at most 1024 bytes, at most 20 messages in 10 seconds.
 - Ping every 30 seconds. No pong until the next ping: the server ends the socket.
 
@@ -109,7 +121,7 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 
 | Table | Columns |
 | --- | --- |
-| `players` | `id` uuid, `name`, `google_subject` (unique, null for a guest), `created_at` |
+| `players` | `id` uuid, `name`, `play_games_id` (unique, null for a guest), `created_at` |
 | `sessions` | `token_hash` (primary key), `player_id` (cascade), `created_at`, `last_used_at` |
 | `matches` | `id` uuid, `code` (unique, null once started), `status` (`lobby`, `playing`, `finished`), `host_id`, `state` jsonb (null in the lobby), `version`, `last_active_at` |
 | `match_players` | `match_id` + `player_id` (primary key, both cascade), `color` (null until picked), `joined_at`, `removed_at` |

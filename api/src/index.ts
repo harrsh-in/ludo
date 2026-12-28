@@ -13,11 +13,19 @@ const logger = createLogger(env);
 const { database, pool } = createDatabase(env, logger);
 const redis = createRedis(env.REDIS_URL, logger);
 const liveMatches = createLiveMatches(database, logger);
+const {
+  PLAY_GAMES_CLIENT_ID: clientId,
+  PLAY_GAMES_CLIENT_SECRET: clientSecret,
+} = env;
 const app = buildApp({
   database,
   liveMatches,
   pingRedis: async () => redis.ping(),
   logger,
+  playGames:
+    clientId !== undefined && clientSecret !== undefined
+      ? { clientId, clientSecret }
+      : undefined,
 });
 
 app.addHook('onReady', async () => {

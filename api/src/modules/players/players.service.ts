@@ -11,15 +11,19 @@ import { joinedBy, openMatchId } from '../matches/open-match';
 import { createSession } from '../sessions/sessions.service';
 import { toPlayer } from './player';
 
-// A new guest, signed in.
+// A new profile, signed in. A guest, unless it is of a Play Games player.
 export async function createPlayer(
   database: Database,
   name: string,
+  playGamesId?: string,
 ): Promise<{ player: Player; token: string }> {
   return database.transaction(async (transaction) => {
     const player = toPlayer(
       savedRecord(
-        await transaction.insert(players).values({ name }).returning(),
+        await transaction
+          .insert(players)
+          .values({ name, playGamesId })
+          .returning(),
       ),
     );
     return { player, token: await createSession(transaction, player.id) };

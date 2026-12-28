@@ -4,17 +4,17 @@ import { z } from 'zod';
 
 // What a person may know of their own profile.
 export interface Player {
-  hasGoogle: boolean;
+  hasPlayGames: boolean;
   id: string;
   name: string;
 }
 
 export const toPlayer = ({
-  googleSubject,
+  playGamesId,
   id,
   name,
 }: typeof players.$inferSelect): Player => ({
-  hasGoogle: googleSubject !== null,
+  hasPlayGames: playGamesId !== null,
   id,
   name,
 });

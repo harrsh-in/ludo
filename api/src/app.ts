@@ -1,5 +1,6 @@
 import type { Database } from './db';
 import type { LiveMatches } from './modules/matches/live-matches';
+import type { PlayGamesClient } from './modules/sessions/play-games';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 
 import { randomUUID } from 'node:crypto';
@@ -14,7 +15,10 @@ import { healthRoutes, okStatus } from './modules/health/health.routes';
 import { matchSocketRoutes } from './modules/matches/match.socket';
 import { matchesRoutes } from './modules/matches/matches.routes';
 import { playersRoutes, signUpRoutes } from './modules/players/players.routes';
-import { sessionsRoutes } from './modules/sessions/sessions.routes';
+import {
+  playGamesRoutes,
+  sessionsRoutes,
+} from './modules/sessions/sessions.routes';
 import { requireProtocol } from './plugins/protocol';
 import { addSessionGuard } from './plugins/session';
 
@@ -28,6 +32,8 @@ interface AppDependencies {
   liveMatches: LiveMatches;
   pingRedis: () => Promise<unknown>;
   logger: FastifyBaseLogger;
+  // Unset until the Play Games client is set up, and then people play as guests only.
+  playGames?: PlayGamesClient | undefined;
 }
 
 export function buildApp({
@@ -35,6 +41,7 @@ export function buildApp({
   liveMatches,
   pingRedis,
   logger,
+  playGames,
 }: AppDependencies): FastifyInstance {
   const app = Fastify({
     loggerInstance: logger,
@@ -61,6 +68,7 @@ export function buildApp({
     await online.register(rateLimit, perMinute(maxRequestsPerMinute));
     online.addHook('onRequest', requireProtocol);
     online.register(signUpRoutes, { database });
+    online.register(playGamesRoutes, { database, liveMatches, playGames });
     online.register((signedIn, _options, done) => {
       addSessionGuard(signedIn, database);
       signedIn.register(playersRoutes, {

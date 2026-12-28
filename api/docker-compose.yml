@@ -89,6 +89,8 @@ services:
       - DATABASE_STATEMENT_TIMEOUT_MS
       - REDIS_URL=${REDIS_URL:?}
       - REDIS_STARTUP_RETRY_WINDOW_MS
+      - PLAY_GAMES_CLIENT_ID
+      - PLAY_GAMES_CLIENT_SECRET
     # For nginx on the server only (nginx/ludo.conf). Without 127.0.0.1 Docker opens the port to everybody, past the firewall.
     ports:
       - '127.0.0.1:8011:8000'

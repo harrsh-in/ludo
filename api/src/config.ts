@@ -17,6 +17,9 @@ const envSchema = z.object({
     .positive()
     .default(30_000),
   REDIS_URL: z.url(),
+  // The OAuth client of the game server for Play Games sign in (docs/ONLINE.md). Without both, people play as guests only.
+  PLAY_GAMES_CLIENT_ID: z.string().min(1).optional(),
+  PLAY_GAMES_CLIENT_SECRET: z.string().min(1).optional(),
   // How long the API waits for Redis at the start, such as after a reboot of the server.
   REDIS_STARTUP_RETRY_WINDOW_MS: z.coerce
     .number()

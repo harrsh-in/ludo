@@ -23,6 +23,8 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | A route that needs a signed in player | the scope of `addSessionGuard` in `app.ts`, then `request.session` |
 | The app's protocol version | `requireProtocol` |
 | A person's name in a request | `playerName` |
+| The session of a request that may have none | `requestSession` |
+| A Play Games code, which profile it gets | `readPlayGamesId`, `signInWithPlayGames` |
 | The one open game of a person, the matches they are in | `openMatchId`, `requireNoOpenMatch`, `joinedBy` |
 | Any change of a match | `liveMatches.find`, then its `LiveMatch` |
 | Socket messages and close codes | `modules/matches/match-messages.ts` |

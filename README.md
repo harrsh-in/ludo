@@ -22,6 +22,7 @@ An offline Ludo game for Android, for 1 to 4 people, with bots for the empty sea
 - App: Flutter with Dart 3.14.3 or newer, the Android SDK and Java 25. Then `cd mobile && flutter pub get`.
 - API: Node 26 or newer and pnpm. Then `cd api && pnpm install`. Docker and the Infisical CLI are needed for the local Postgres and Redis and for the secrets.
 - Link your own Infisical project with `infisical init`. API secrets, in `dev` for this computer and in `prod` for the server: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `REDIS_PASSWORD`, `REDIS_URL`.
+- For Play Games sign in (without both, people play as guests): `PLAY_GAMES_CLIENT_ID`, `PLAY_GAMES_CLIENT_SECRET` ([online play](docs/ONLINE.md)).
 - Optional: `DATABASE_POOL_MAX` (10), `DATABASE_STATEMENT_TIMEOUT_MS` (30000), `REDIS_MAXMEMORY` (`192mb`, always below the 256 MB of the container), `REDIS_STARTUP_RETRY_WINDOW_MS` (30000), `LOG_LEVEL` (`info`).
 - For the server only: `ORIGIN_CERTIFICATE`, `ORIGIN_KEY`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` ([server release steps](docs/api-release.md)).
 - Run the API: start Docker with `bash scripts/manage.sh`, then `cd api && pnpm dev`.

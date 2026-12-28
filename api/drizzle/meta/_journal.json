@@ -8,6 +8,13 @@
       "when": 1798459756152,
       "tag": "20261228120916_online_play",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798466225764,
+      "tag": "20261228135705_play_games_sign_in",
+      "breakpoints": true
     }
   ]
 }
