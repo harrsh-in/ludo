@@ -1,21 +1,34 @@
 import type { Database } from './db';
+import type { LiveMatches } from './modules/matches/live-matches';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 
 import { randomUUID } from 'node:crypto';
 
+import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
 
 import { handleError } from './lib/errors';
+import { perMinute } from './lib/per-minute';
 import { healthRoutes, okStatus } from './modules/health/health.routes';
+import { matchesRoutes } from './modules/matches/matches.routes';
+import { playersRoutes, signUpRoutes } from './modules/players/players.routes';
+import { sessionsRoutes } from './modules/sessions/sessions.routes';
+import { requireProtocol } from './plugins/protocol';
+import { addSessionGuard } from './plugins/session';
+
+// For each address, over all routes that set no limit of their own (docs/ONLINE.md).
+const maxRequestsPerMinute = 60;
 
 interface AppDependencies {
   database: Database;
+  liveMatches: LiveMatches;
   pingRedis: () => Promise<unknown>;
   logger: FastifyBaseLogger;
 }
 
 export function buildApp({
   database,
+  liveMatches,
   pingRedis,
   logger,
 }: AppDependencies): FastifyInstance {
@@ -33,6 +46,28 @@ export function buildApp({
   app.setErrorHandler(handleError);
   app.get('/live', () => okStatus);
   app.register(healthRoutes, { database, pingRedis });
+
+  // What the game asks. `/live` and `/health` stay outside, as monitors send no header.
+  app.register(async (online) => {
+    await online.register(rateLimit, perMinute(maxRequestsPerMinute));
+    online.addHook('onRequest', requireProtocol);
+    online.register(signUpRoutes, { database });
+    online.register((signedIn, _options, done) => {
+      addSessionGuard(signedIn, database);
+      signedIn.register(playersRoutes, {
+        database,
+        liveMatches,
+        prefix: '/players',
+      });
+      signedIn.register(sessionsRoutes, { database, prefix: '/sessions' });
+      signedIn.register(matchesRoutes, {
+        database,
+        liveMatches,
+        prefix: '/matches',
+      });
+      done();
+    });
+  });
 
   return app;
 }

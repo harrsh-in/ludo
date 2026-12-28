@@ -8,7 +8,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Client } from 'pg';
 
 // Relative to the working directory, which must be the api folder. The folder is the same for `src` and `dist`.
-const migrationsFolder = resolve(process.cwd(), 'drizzle');
+export const migrationsFolder = resolve(process.cwd(), 'drizzle');
 
 // Serialises concurrent runs, such as two replicas or a retried deploy.
 const migrationLockKey = 7_305_201;

@@ -18,13 +18,15 @@ Scope: `api/` only. Never apply to `mobile/`.
 - Env is parsed in `src/config.ts` with zod.
 - One package. No monorepo. Docker, ESLint, Prettier and Drizzle config are in `api/`.
 - Validation: zod schemas with `parseInput` (`src/lib/parse-input.ts`). No Fastify route `schema:` and no type provider.
-- Database: drizzle (`src/db/`), PostgreSQL. No tables yet. Migrations by drizzle-kit into `api/drizzle/`.
+- Database: drizzle (`src/db/`), PostgreSQL. One schema file per table. Migrations by drizzle-kit into `api/drizzle/`.
+- Sign in: a bearer token, of which only the hash is saved (`plugins/session.ts`).
+- Matches: live in the memory of one process and saved before anyone hears of a change (`modules/matches/live-match.ts`). No Redis and no second process for them.
 - Redis: connected and checked by `/health`. Rate limits are counted in memory.
 - Logger: one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
 - Errors: throw `AppError` (`src/lib/errors.ts`). Every error is `{code, message}`.
 - Layout: `modules/<domain>/*.routes.ts` and `*.service.ts`, plus `plugins/` and `lib/`. `engine/` holds the game rules as pure functions, ported from `mobile/` (`docs/ONLINE.md`).
-- Tests: vitest, files next to the code (`*.test.ts`). SQL runs on PGlite, a Postgres inside the test process (`src/test/test-database.ts`).
-- Not built: auth, request schemas, response envelope, database plugin. Add them when a task needs them.
+- Tests: vitest, files next to the code (`*.test.ts`). SQL runs on PGlite, a Postgres inside the test process (`src/test/test-database.ts`), with the migrations applied.
+- Not built: request schemas, response envelope, database plugin. Add them when a task needs them.
 
 ## Rules
 

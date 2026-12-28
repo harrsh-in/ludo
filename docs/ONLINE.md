@@ -40,7 +40,7 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 
 - Header `X-Ludo-Protocol: 1`. Lower than the server accepts: 426 `UPDATE_REQUIRED`. Not asked on `/live` and `/health`.
 - Header `Authorization: Bearer <token>`, except on `POST /players`. On `POST /sessions/google` it is optional. Missing or wrong: 401 `SIGNED_OUT`.
-- Errors are `{code, message}` through `AppError`.
+- Errors are `{code, message}` through `AppError`. Over a limit: 429 `TOO_MANY_REQUESTS`.
 
 ### HTTP
 
@@ -58,9 +58,10 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 | `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |
 
 - `player` is `{id, name, hasGoogle}`.
-- `name`: trimmed, 1 to 14 characters, as `playerNameMaxLength` in `mobile/lib/core/player_name.dart`.
+- `name`: trimmed, 1 to 14 letters as a person sees them (at most 100 characters), no control characters. 14 is `playerNameMaxLength` in `mobile/lib/core/player_name.dart`.
 - `code`: exactly 6 digits, as text, as it can start with 0.
 - A started or unknown code gives the same `CODE_NOT_FOUND`.
+- A join of the lobby the person is already in succeeds again, as after a lost answer or a second tap on the link.
 
 ### Phone to server, on the socket
 

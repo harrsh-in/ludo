@@ -19,8 +19,16 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | Need | Use |
 | --- | --- |
 | An expected error, input of a request | `AppError`, `parseInput` |
-| A rate limit | `perMinute` |
+| A rate limit, the tight one of sign up and join | `perMinute`, `strictLimit` |
+| A route that needs a signed in player | the scope of `addSessionGuard` in `app.ts`, then `request.session` |
+| The app's protocol version | `requireProtocol` |
+| A person's name in a request | `playerName` |
+| The one open game of a person, the matches they are in | `openMatchId`, `requireNoOpenMatch`, `joinedBy` |
+| Any change of a match | `liveMatches.find`, then its `LiveMatch` |
+| The record a write gave back | `savedRecord` |
+| A time column | `moment` |
 | Tests: app, database, quiet logger | `buildTestApp`, `createTestDatabase`, `testLogger` |
+| Tests: HTTP calls as the game makes them, signed in guests | `createTestApi` |
 | Moves, captures, places, turns, a seat given to a bot | `engine/ludo-match.ts` |
 | Board numbers, seat colors, safe squares | `engine/board.ts` |
 | The turn, bot steps and their times | `engine/turn.ts`, `engine/step-times.ts` |
