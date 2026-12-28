@@ -11,7 +11,7 @@
 - A player has 20 seconds for a turn. After that a bot plays that turn only, and the next turn waits for the player again (user choice).
 - The host can remove a player during a game, and a bot then plays that seat to the end (user choice).
 - Online play has no text chat of any kind (user choice).
-- v2 keeps the offline game next to the online one. So public text (Play Store name, descriptions, release notes, images, privacy policy, website) never presents the game as offline, and does not mention online play before v2 (user choice). Exception: the website (home, privacy and delete-profile pages) describes online play before v2 is on Google Play (user choice).
+- v2 keeps the offline game next to the online one. So public text (Play Store name, descriptions, release notes, images, privacy policy, website) never presents the game as offline (user choice).
 - All work and commits are on `master`, with no feature branches (user choice).
 - Android only.
 - The first start asks for the player's name: the profile, changed only in Settings (user choice). A player who has not linked Google Play Games is asked to link on that start. Linked then or already before, the field is filled with the Play Games name, which can be changed (user choice).

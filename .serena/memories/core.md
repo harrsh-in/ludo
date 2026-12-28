@@ -1,6 +1,6 @@
 # Ludo
 
-Ludo game for Android. v1, the offline game, is published on Google Play (1.0.0). v2 adds online play: built, not released yet. Release steps left are in `docs/release.md` and `docs/api-release.md`. Folders: `mobile/` (the game), `api/` (server of online play), `web/` (web pages).
+Ludo game for Android. v2 (2.0.0) is live on Google Play: the offline game (v1) with online play next to it. Folders: `mobile/` (the game), `api/` (server of online play), `web/` (web pages).
 
 - Online play, its decisions, contract and shared rule cases: `docs/ONLINE.md`
 - What the game does and looks like: `docs/LUDO_RULES.md`, `docs/LUDO_UI_SPEC.md`
