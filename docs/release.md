@@ -13,9 +13,10 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 ## 1. Once, before the first release
 
-### App icon
+### App icon and store images
 
-- [ ] Replace the default Flutter icon (`ic_launcher.png` in each `mipmap-*` folder of `android/app/src/main/res/`).
+- [x] Our own icon: the vector layers `android/app/src/main/res/drawable/ic_launcher_*.xml`.
+- [x] Play Store text and images: [store/listing.md](store/listing.md). After a change of the look, write the images again.
 
 ### Upload key
 
@@ -39,8 +40,9 @@ storeFile=/Users/<name>/upload-keystore.jks
 
 ### Privacy policy and Play Console
 
-- [ ] Write the privacy policy in `web/public/` and deploy it ([api-release.md](api-release.md)).
-- [ ] Create the app, then fill every form on the App content page and the store listing.
+- [x] Write the privacy policy: `web/public/privacy.html`.
+- [ ] Deploy it ([api-release.md](api-release.md)) and open <https://ludo.harrsh.com/privacy>.
+- [ ] Create the app, then fill every form on the App content page and the store listing, from [store/listing.md](store/listing.md).
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
 
 ## 2. Every release
