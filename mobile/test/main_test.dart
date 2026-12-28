@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/router.dart';
+import 'package:ludo/core/widgets/banner_ad_slot.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +35,21 @@ void main() {
     router.go('/welcome');
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('draws behind the system bars, and stays clear of them', (
+    tester,
+  ) async {
+    // A phone in light mode with the app in dark, and a navigation bar.
+    useStorage({...savedName, 'theme_mode': 'dark'});
+    await startApp(tester);
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 48);
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(find.byType(BannerAdSlot)).bottom, 640 - 48);
+    final bars = SystemChrome.latestStyle;
+    expect(bars?.statusBarIconBrightness, Brightness.light);
+    expect(bars?.systemNavigationBarIconBrightness, Brightness.light);
   });
 
   testWidgets('fits a small phone with large text', (tester) async {

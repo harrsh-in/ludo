@@ -68,3 +68,8 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    // For enableEdgeToEdge in MainActivity.
+    implementation("androidx.activity:activity:1.13.1")
+}
+

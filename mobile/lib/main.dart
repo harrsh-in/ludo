@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_theme.dart';
@@ -48,6 +49,11 @@ class LudoApp extends ConsumerWidget {
       darkTheme: appTheme(Brightness.dark),
       themeMode: widgetRef.watch(themeChoiceProvider),
       routerConfig: widgetRef.watch(routerProvider),
+      // For the screens with no top bar, which would keep the icons of the phone's theme.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBarsStyle(Theme.of(context).brightness),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

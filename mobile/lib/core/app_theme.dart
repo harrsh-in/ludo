@@ -1,7 +1,22 @@
+import 'package:flutter/services.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+
+// Clear system bars with icons that read on the theme of the app, whatever the phone's own theme is.
+SystemUiOverlayStyle systemBarsStyle(Brightness brightness) {
+  final icons = brightness == Brightness.light
+      ? Brightness.dark
+      : Brightness.light;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarBrightness: brightness,
+    statusBarIconBrightness: icons,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: icons,
+  );
+}
 
 ThemeData appTheme(Brightness brightness) {
   final colors = AppColors.of(brightness);
@@ -53,6 +68,7 @@ ThemeData appTheme(Brightness brightness) {
       backgroundColor: colors.background,
       toolbarHeight: appBarHeight,
       titleSpacing: 0,
+      systemOverlayStyle: systemBarsStyle(brightness),
       titleTextStyle: appBarTitleStyle.copyWith(color: colors.text),
       iconTheme: const IconThemeData(size: mediumIconSize),
     ),
