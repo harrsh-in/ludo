@@ -1,6 +1,6 @@
 # Play Store page
 
-Draft. Paste into Play Console after a last read.
+Draft. Paste into Play Console after a last read. The release notes are in `release-notes/`, one file for each version.
 
 ## Text
 
@@ -49,17 +49,6 @@ EASY TO PLAY
 • Leave any time and continue your game later
 
 Pick your color, roll the die and start playing.
-```
-
-**Release notes of the first version** (500 characters or less)
-
-```
-Welcome to the first version of Ludo!
-
-• Classic Ludo for 1 to 4 players
-• Play with family, friends or bots
-• Leave a game and continue it later
-• Light and dark theme, sound and vibration
 ```
 
 ## Setup in Play Console

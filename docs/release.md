@@ -37,6 +37,13 @@ The key is the one of the Nudge app (user choice). Its file and password are in 
 
 - [ ] All work is committed, and `git status` is clean.
 - [ ] Raise `version` in `pubspec.yaml`. The number after `+` must be higher than in every earlier upload.
+- [ ] Write the release notes in a new file, `docs/store/release-notes/<version>.md`, with the same layout as the one before. Take the commit from the file of the last published version and look at what changed since. Say only what is new for the player. The first release has no earlier commit.
+
+```bash
+git log --oneline <commit>..HEAD
+git diff <commit> -- lib
+```
+
 - [ ] From the root: `bash scripts/check.sh`. Every step must pass.
 - [ ] From the root, with a phone connected: `bash scripts/dev.sh`, and try the app.
 - [ ] Build the bundle:
@@ -52,7 +59,8 @@ keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 ```
 
 - [ ] Copy `build/app/outputs/symbols` to a safe place, in a folder named after the version. The next build overwrites it, and a crash report cannot be read without it.
-- [ ] Upload the bundle to Internal testing, try it on a real phone, then move it to Production.
+- [ ] Upload the bundle to Internal testing and add the release notes. Try it on a real phone, then move it to Production.
+- [ ] Write the commit the bundle was built from and the date in `docs/store/release-notes/<version>.md`.
 
 ## Sources
 
