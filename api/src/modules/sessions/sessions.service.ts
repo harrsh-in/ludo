@@ -19,11 +19,13 @@ const useWriteGapMs = 24 * 60 * 60 * 1000;
 const hashOf = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 
+const drawToken = () => randomBytes(32).toString('base64url');
+
 export async function createSession(
   database: Database,
   playerId: string,
 ): Promise<string> {
-  const token = randomBytes(32).toString('base64url');
+  const token = drawToken();
   await database
     .insert(sessions)
     .values({ playerId, tokenHash: hashOf(token) });
@@ -53,9 +55,13 @@ export async function findSession(
   return { player: toPlayer(found.player), tokenHash };
 }
 
-export async function deleteSession(
+// The record stays, with a token nobody has, so the last use of the profile is still known to the cleanup.
+export async function endSession(
   database: Database,
   tokenHash: string,
 ): Promise<void> {
-  await database.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+  await database
+    .update(sessions)
+    .set({ lastUsedAt: new Date(), tokenHash: hashOf(drawToken()) })
+    .where(eq(sessions.tokenHash, tokenHash));
 }

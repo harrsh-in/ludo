@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 
 import { savedRecord } from '../../db/saved-record';
 import { matchPlayers, players } from '../../db/schemas';
+import { closeCodes } from '../matches/match-messages';
 import { joinedBy, openMatchId } from '../matches/open-match';
 import { createSession } from '../sessions/sessions.service';
 import { toPlayer } from './player';
@@ -59,7 +60,7 @@ export async function deletePlayer(
   await Promise.all(
     joined.map(async ({ matchId }) => {
       const match = await liveMatches.find(matchId);
-      await match?.leave(playerId);
+      await match?.leave(playerId, closeCodes.signedOut);
     }),
   );
   await database.delete(players).where(eq(players.id, playerId));

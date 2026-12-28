@@ -2,14 +2,8 @@ import type { SeatColor } from '../engine/board';
 import type { Match } from '../engine/ludo-match';
 
 import { seatColors } from '../engine/board';
+import { botNames } from '../engine/bot-names';
 import { inYard } from '../engine/ludo-match';
-
-const names = {
-  BLUE: 'Navya',
-  GREEN: 'Rohan',
-  RED: 'Kabir',
-  YELLOW: 'Kiara',
-} as const;
 
 // Every token not named is in its yard.
 export function matchOf({
@@ -30,10 +24,10 @@ export function matchOf({
     consecutiveSixes,
     lastDieValue: die,
     schemaVersion: 1,
-    seats: seatColors.map((color) => ({
+    seats: seatColors.map((color, index) => ({
       captures: 0,
       color,
-      displayName: names[color],
+      displayName: botNames[index] ?? color,
       rank: ranks[color] ?? null,
       sixes: 0,
       tokens: tokens[color] ?? inYard,

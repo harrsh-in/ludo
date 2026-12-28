@@ -5,11 +5,13 @@ import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import { randomUUID } from 'node:crypto';
 
 import rateLimit from '@fastify/rate-limit';
+import websocket from '@fastify/websocket';
 import Fastify from 'fastify';
 
 import { handleError } from './lib/errors';
 import { perMinute } from './lib/per-minute';
 import { healthRoutes, okStatus } from './modules/health/health.routes';
+import { matchSocketRoutes } from './modules/matches/match.socket';
 import { matchesRoutes } from './modules/matches/matches.routes';
 import { playersRoutes, signUpRoutes } from './modules/players/players.routes';
 import { sessionsRoutes } from './modules/sessions/sessions.routes';
@@ -18,6 +20,8 @@ import { addSessionGuard } from './plugins/session';
 
 // For each address, over all routes that set no limit of their own (docs/ONLINE.md).
 const maxRequestsPerMinute = 60;
+// No message of the game is near this big.
+const maxMessageBytes = 1024;
 
 interface AppDependencies {
   database: Database;
@@ -44,6 +48,11 @@ export function buildApp({
   });
 
   app.setErrorHandler(handleError);
+  app.register(websocket, {
+    options: { maxPayload: maxMessageBytes },
+    // The phones hear that the server restarts, and connect again.
+    preClose: async () => liveMatches.stop(),
+  });
   app.get('/live', () => okStatus);
   app.register(healthRoutes, { database, pingRedis });
 
@@ -59,7 +68,15 @@ export function buildApp({
         liveMatches,
         prefix: '/players',
       });
-      signedIn.register(sessionsRoutes, { database, prefix: '/sessions' });
+      signedIn.register(sessionsRoutes, {
+        database,
+        liveMatches,
+        prefix: '/sessions',
+      });
+      signedIn.register(matchSocketRoutes, {
+        liveMatches,
+        prefix: '/matches',
+      });
       signedIn.register(matchesRoutes, {
         database,
         liveMatches,

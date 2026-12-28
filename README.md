@@ -13,7 +13,7 @@ An offline Ludo game for Android, for 1 to 4 people, with bots for the empty sea
 ## Folders
 
 - `mobile/`: the Flutter app (`com.harrsh.ludo`). Riverpod, go_router.
-- `api/`: Fastify, PostgreSQL, Redis, Drizzle. The server of online play: profiles, lobbies and the game rules so far. The offline game does not use it.
+- `api/`: Fastify, PostgreSQL, Redis, Drizzle. The server of online play: profiles, lobbies and live games. The offline game does not use it.
 - `web/`: the pages of <https://ludo.harrsh.com>. Plain HTML and CSS.
 - `scripts/`: the commands below.
 

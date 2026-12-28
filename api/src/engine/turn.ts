@@ -1,9 +1,11 @@
 // The turn state machine of mobile/lib/features/game/game_provider.dart, with no timers: `waitMs` says how long a step lasts.
+import type { SeatColor } from './board';
 import type { Match } from './ludo-match';
 
 import { yardSteps } from './board';
 import {
   activeSeat,
+  giveSeatToBot,
   isOver,
   legalMoves,
   moveToken,
@@ -87,6 +89,29 @@ function chooseMove(match: Match, isBotPlaying: boolean): Turn {
         waitMs: botWaitMs ?? stepTimes.autoMovePause,
       }
     : { ...turn, phase: 'waitingForToken', waitMs: botWaitMs };
+}
+
+// A bot takes over a seat. In that seat's own turn the step starts again as a bot's, and a roll or move under way stays.
+export function giveTurnSeatToBot(
+  turn: Turn,
+  color: SeatColor,
+  botName: string,
+): Turn {
+  const { after, die, match, phase } = turn;
+  const taken = {
+    ...turn,
+    after: after && giveSeatToBot(after, color, botName),
+    match: giveSeatToBot(match, color, botName),
+  };
+  if (activeSeat(match).color !== color) {
+    return taken;
+  }
+  if (phase === 'waitingForRoll') {
+    return awaitRoll(taken.match, die, false);
+  }
+  return phase === 'checkingMoves' || phase === 'waitingForToken'
+    ? chooseMove(taken.match, false)
+    : taken;
 }
 
 // Where a match stands as it is loaded. A saved roll is played, not rolled again.

@@ -13,7 +13,7 @@ import { testLogger } from './test-logger';
 export function buildTestApp(
   database: Database = drizzle.mock(databaseOptions),
 ): { app: FastifyInstance; liveMatches: LiveMatches } {
-  const liveMatches = createLiveMatches(database);
+  const liveMatches = createLiveMatches(database, testLogger);
   return {
     app: buildApp({
       database,

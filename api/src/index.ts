@@ -3,6 +3,7 @@ import { parseEnv } from './config';
 import { createDatabase, isSchemaCurrent } from './db';
 import { createLogger } from './lib/logger';
 import { connectRedis, createRedis } from './lib/redis';
+import { scheduleCleanup } from './modules/matches/cleanup';
 import { createLiveMatches } from './modules/matches/live-matches';
 
 const shutdownTimeoutMs = 10_000;
@@ -11,9 +12,10 @@ const env = parseEnv(process.env);
 const logger = createLogger(env);
 const { database, pool } = createDatabase(env, logger);
 const redis = createRedis(env.REDIS_URL, logger);
+const liveMatches = createLiveMatches(database, logger);
 const app = buildApp({
   database,
-  liveMatches: createLiveMatches(database),
+  liveMatches,
   pingRedis: async () => redis.ping(),
   logger,
 });
@@ -26,6 +28,7 @@ app.addHook('onReady', async () => {
     );
   }
 });
+scheduleCleanup(app, database, liveMatches);
 app.addHook('onClose', async () => {
   redis.disconnect();
   await pool.end();

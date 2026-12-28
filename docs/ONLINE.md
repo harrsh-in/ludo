@@ -23,8 +23,8 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 - One open game (lobby or playing) per person.
 - Closing the screen keeps the seat. Home shows a card to return. "Leave for good" gives the seat to a bot, or frees it in the lobby.
 - A removed player cannot join that game again.
-- A seat that becomes a bot takes a free name of Kabir, Rohan, Kiara, Navya.
-- "Play Again" (host only) brings the people who are online back to the lobby, with a new code.
+- A seat that becomes a bot takes a free name of Kabir, Rohan, Kiara, Navya. A seat that already has its place keeps its name.
+- "Play Again" (host only) brings the people who are online back to the lobby, with a new code. They keep their colors.
 - The last person leaves for good: the game is deleted.
 - A profile unused for 12 months is deleted.
 
@@ -88,7 +88,7 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 - The seat comes from the login, never from the message.
 - `version` goes up by 1 at every save. An action with another version, in a wrong phase, or from the wrong person is ignored, with no error. This covers double taps.
 - A message that does not fit its zod schema: `error`, and nothing changes.
-- Close codes: 1012 server restarts, 1008 too many messages, 4001 opened on another phone, 4002 removed by the host, 4003 left for good, 4004 signed out or profile deleted.
+- Close codes: 1012 server restarts, 1008 too many messages, 4001 opened on another phone, 4002 removed by the host, 4003 left for good, 4004 signed out or profile deleted. A message over 1024 bytes closes with 1009, and the phone connects again.
 - The phone connects again after any other close, and after 1012. Never after 1008, 4001, 4002, 4003 and 4004.
 
 ### Limits
@@ -107,3 +107,4 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 | `match_players` | `match_id` + `player_id` (primary key, both cascade), `color` (null until picked), `joined_at`, `removed_at` |
 
 - `color` is unique in a match among people who are not removed.
+- A logout keeps the session record with a token nobody has, so the last use of a profile is still known to the 12 month cleanup.

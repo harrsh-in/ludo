@@ -1,20 +1,27 @@
 import type { Database } from '../../db';
+import type { LiveMatchContext } from './live-match';
+import type { FastifyBaseLogger } from 'fastify';
 
 import { eq } from 'drizzle-orm';
 
 import { matches, matchPlayers, players } from '../../db/schemas';
+import { resumeTurn } from '../../engine/turn';
 import { LiveMatch } from './live-match';
 
 export interface LiveMatches {
   // Undefined for a match that does not exist.
   find: (matchId: string) => Promise<LiveMatch | undefined>;
+  // Closes the sockets that a session opened.
+  signOut: (tokenHash: string) => Promise<void>;
+  // Closes every socket, as the server stops.
+  stop: () => Promise<void>;
 }
 
 async function load(
-  database: Database,
   matchId: string,
-  onDeleted: () => void,
+  context: LiveMatchContext,
 ): Promise<LiveMatch | undefined> {
+  const { database } = context;
   const [match] = await database
     .select()
     .from(matches)
@@ -33,7 +40,7 @@ async function load(
     .innerJoin(players, eq(players.id, matchPlayers.playerId))
     .where(eq(matchPlayers.matchId, matchId))
     .orderBy(matchPlayers.joinedAt);
-  const { code, hostId, status, version } = match;
+  const { code, hostId, state, status, version } = match;
   return new LiveMatch(
     matchId,
     {
@@ -46,16 +53,29 @@ async function load(
         .filter(({ removedAt }) => removedAt !== null)
         .map(({ playerId }) => playerId),
       status,
+      turn: state && resumeTurn(state),
       version,
     },
-    database,
-    onDeleted,
+    context,
   );
 }
 
 // The one LiveMatch of each match, loaded once even when two ask at the same time.
-export function createLiveMatches(database: Database): LiveMatches {
+export function createLiveMatches(
+  database: Database,
+  logger: FastifyBaseLogger,
+): LiveMatches {
   const loaded = new Map<string, Promise<LiveMatch | undefined>>();
+  const forEachLoaded = async (action: (match: LiveMatch) => unknown) => {
+    await Promise.all(
+      [...loaded.values()].map(async (loading) => {
+        const match = await loading;
+        if (match) {
+          await action(match);
+        }
+      }),
+    );
+  };
   return {
     find: async (matchId) => {
       const known = loaded.get(matchId);
@@ -65,11 +85,16 @@ export function createLiveMatches(database: Database): LiveMatches {
       const forget = () => {
         loaded.delete(matchId);
       };
-      const loading = load(database, matchId, forget);
+      const loading = load(matchId, { database, logger, onDeleted: forget });
       loaded.set(matchId, loading);
       // A match that is missing, or that failed to load, is looked up again the next time.
       void loading.then((match) => match ?? forget(), forget);
       return loading;
     },
+    signOut: async (tokenHash) =>
+      forEachLoaded((match) => {
+        match.signOut(tokenHash);
+      }),
+    stop: async () => forEachLoaded(async (match) => match.stop()),
   };
 }

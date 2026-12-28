@@ -2,10 +2,12 @@ import type { Guest } from '../../test/test-api';
 import type { LiveState } from './live-match';
 
 import { eq } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { matches } from '../../db/schemas';
 import { createTestApi } from '../../test/test-api';
+import { testLink } from '../../test/test-link';
+import { testLogger } from '../../test/test-logger';
 import { createLiveMatches } from './live-matches';
 import { createMatch } from './matches.service';
 
@@ -224,8 +226,8 @@ describe('in the lobby', () => {
 
   it('shows a new name, and tells who listens', async () => {
     const { match } = await lobby(guest);
-    const listener = vi.fn();
-    const stop = match.onChange(listener);
+    const link = testLink();
+    match.connect(host.player.id, link);
     const rename = async (name: string) =>
       api.call({
         method: 'PATCH',
@@ -234,18 +236,17 @@ describe('in the lobby', () => {
         url: '/players/me',
       });
     await rename('Navya');
-    stop();
-    await rename('Kiara');
 
-    expect(listener).toHaveBeenCalledTimes(1);
-    expect(names(match.state)).toEqual(['Kabir', 'Kiara']);
+    expect(link.messages.at(-1)).toMatchObject({
+      people: [{ name: 'Kabir' }, { name: 'Navya' }],
+    });
   });
 
   it('is the same after the server restarts', async () => {
     const { match } = await lobby(guest);
     await match.pickColor(guest.player.id, 'BLUE');
     await match.removePlayer(host.player.id, guest.player.id);
-    const restarted = createLiveMatches(api.database);
+    const restarted = createLiveMatches(api.database, testLogger);
     const [first, second] = await Promise.all([
       restarted.find(match.id),
       restarted.find(match.id),
@@ -257,9 +258,9 @@ describe('in the lobby', () => {
 
   it('changes nothing and tells nobody when a save fails', async () => {
     const { match } = await lobby(guest);
+    const link = testLink();
+    match.connect(host.player.id, link);
     const before = match.state;
-    const listener = vi.fn();
-    match.onChange(listener);
     // Another writer got there first.
     await api.database.update(matches).set({ version: 9 });
 
@@ -267,10 +268,10 @@ describe('in the lobby', () => {
       'nothing was saved',
     );
     expect(match.state).toBe(before);
-    expect(listener).not.toHaveBeenCalled();
+    expect(link.messages).toHaveLength(1);
     // The queue goes on.
     await api.database.update(matches).set({ version: before.version });
     await match.pickColor(host.player.id, 'RED');
-    expect(listener).toHaveBeenCalledTimes(1);
+    expect(link.messages).toHaveLength(2);
   });
 });

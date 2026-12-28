@@ -21,6 +21,7 @@ Scope: `api/` only. Never apply to `mobile/`.
 - Database: drizzle (`src/db/`), PostgreSQL. One schema file per table. Migrations by drizzle-kit into `api/drizzle/`.
 - Sign in: a bearer token, of which only the hash is saved (`plugins/session.ts`).
 - Matches: live in the memory of one process and saved before anyone hears of a change (`modules/matches/live-match.ts`). No Redis and no second process for them.
+- WebSocket: `@fastify/websocket`, one route (`modules/matches/match.socket.ts`). Its guards run before the socket opens.
 - Redis: connected and checked by `/health`. Rate limits are counted in memory.
 - Logger: one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
 - Errors: throw `AppError` (`src/lib/errors.ts`). Every error is `{code, message}`.

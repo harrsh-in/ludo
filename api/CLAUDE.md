@@ -25,10 +25,16 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | A person's name in a request | `playerName` |
 | The one open game of a person, the matches they are in | `openMatchId`, `requireNoOpenMatch`, `joinedBy` |
 | Any change of a match | `liveMatches.find`, then its `LiveMatch` |
+| Socket messages and close codes | `modules/matches/match-messages.ts` |
+| Who of a match is online | `Connections` |
+| A timer that can be started again | `Countdown` |
+| Turn order of people, their seats at a start | `personAfter`, `seatsFor` |
+| A match code, a bot's name | `drawCode`, `freeCode`, `freeBotName` |
 | The record a write gave back | `savedRecord` |
 | A time column | `moment` |
 | Tests: app, database, quiet logger | `buildTestApp`, `createTestDatabase`, `testLogger` |
 | Tests: HTTP calls as the game makes them, signed in guests | `createTestApi` |
+| Tests: a person's socket, waiting for it with fake time, a link with no socket | `openSocket`, `until`, `testLink` |
 | Moves, captures, places, turns, a seat given to a bot | `engine/ludo-match.ts` |
 | Board numbers, seat colors, safe squares | `engine/board.ts` |
 | The turn, bot steps and their times | `engine/turn.ts`, `engine/step-times.ts` |

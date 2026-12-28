@@ -2,16 +2,12 @@ import type { Database } from '../../db';
 import type { Player } from '../players/player';
 import type { LiveMatches } from './live-matches';
 
-import { randomInt } from 'node:crypto';
-
 import { eq } from 'drizzle-orm';
 
 import { matches, matchPlayers } from '../../db/schemas';
 import { codeNotFound } from './live-match';
+import { drawCode } from './match-code';
 import { requireNoOpenMatch } from './open-match';
-
-// Six digits, as text, as it can start with 0.
-const drawCode = () => randomInt(0, 1_000_000).toString().padStart(6, '0');
 
 // A code that another lobby has is drawn again.
 async function insertMatch(

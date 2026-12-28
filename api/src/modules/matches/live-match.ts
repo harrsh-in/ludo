@@ -1,15 +1,39 @@
 import type { Database } from '../../db';
 import type { matchStatus } from '../../db/schemas';
 import type { SeatColor } from '../../engine/board';
+import type { Turn, TurnPhase } from '../../engine/turn';
 import type { Player } from '../players/player';
+import type { Link } from './connections';
+import type { ServerMessage } from './match-messages';
+import type { FastifyBaseLogger } from 'fastify';
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, lt } from 'drizzle-orm';
 
 import { savedRecord } from '../../db/saved-record';
 import { matches, matchPlayers } from '../../db/schemas';
 import { seatColors } from '../../engine/board';
+import { freeBotName } from '../../engine/bot-names';
+import { activeSeat, legalMoves, startMatch } from '../../engine/ludo-match';
+import {
+  giveTurnSeatToBot,
+  nextTurn,
+  resumeTurn,
+  startMove,
+  startRoll,
+} from '../../engine/turn';
 import { AppError } from '../../lib/errors';
-import { requireNoOpenMatch } from './open-match';
+import { Connections } from './connections';
+import { Countdown } from './countdown';
+import { freeCode } from './match-code';
+import { closeCodes } from './match-messages';
+import { inAMatch, lockedBusyPlayers, requireNoOpenMatch } from './open-match';
+import { personAfter, seatsFor } from './seating';
+
+// How long a person has for each tap, then a bot plays that turn.
+const tapTimeMs = 20_000;
+// How long a host may be away before another one online is host.
+const hostGraceMs = 60_000;
+const retryMs = 1000;
 
 export interface Person {
   color: SeatColor | null;
@@ -25,56 +49,81 @@ export interface LiveState {
   people: readonly Person[];
   removedIds: readonly string[];
   status: (typeof matchStatus.enumValues)[number];
+  // Null in the lobby.
+  turn: Turn | null;
   version: number;
+}
+
+export interface LiveMatchContext {
+  database: Database;
+  logger: FastifyBaseLogger;
+  onDeleted: () => void;
 }
 
 // The same answer for a code that is unknown and one of a started match.
 export const codeNotFound = () =>
   new AppError('CODE_NOT_FOUND', 'No game has this code', 404);
 
-// Colors in turn order, then those with none yet.
-const turnOf = ({ color }: Person) =>
-  color === null ? seatColors.length : seatColors.indexOf(color);
-
-function personAfter(people: readonly Person[], playerId: string): string {
-  const order = people.toSorted(
-    (first, second) => turnOf(first) - turnOf(second),
-  );
-  const index = order.findIndex((person) => person.playerId === playerId);
-  return order[(index + 1) % order.length]?.playerId ?? playerId;
-}
-
-// One match in memory. Its actions run one at a time, and each change is saved before anyone hears of it.
+// One match in memory. Its actions run one at a time, and each change is saved before anyone hears of it. Time passes only while a person is online.
 export class LiveMatch {
   readonly id: string;
-  readonly #database: Database;
-  readonly #onDeleted: () => void;
-  readonly #listeners = new Set<(state: LiveState) => void>();
+  readonly #context: LiveMatchContext;
+  readonly #connections = new Connections();
+  readonly #turnCountdown = new Countdown();
+  readonly #hostCountdown = new Countdown();
   #queue: Promise<unknown> = Promise.resolve();
   #state: LiveState;
 
-  constructor(
-    id: string,
-    state: LiveState,
-    database: Database,
-    onDeleted: () => void,
-  ) {
+  constructor(id: string, state: LiveState, context: LiveMatchContext) {
     this.id = id;
     this.#state = state;
-    this.#database = database;
-    this.#onDeleted = onDeleted;
+    this.#context = context;
   }
 
   get state(): LiveState {
     return this.#state;
   }
 
-  // Gives the function that stops listening.
-  onChange(listener: (state: LiveState) => void): () => void {
-    this.#listeners.add(listener);
-    return () => {
-      this.#listeners.delete(listener);
-    };
+  has(playerId: string): boolean {
+    return this.#personOf(playerId) !== undefined;
+  }
+
+  // The person hears of the match at once, and of each change from then on.
+  connect(playerId: string, link: Link): void {
+    if (!this.has(playerId)) {
+      const isRemoved = this.#state.removedIds.includes(playerId);
+      link.close(isRemoved ? closeCodes.removed : closeCodes.left);
+      return;
+    }
+    const wasPaused = !this.#connections.isAnyoneOnline;
+    this.#connections.add(playerId, link);
+    if (wasPaused) {
+      this.#restartStep();
+    }
+    this.#tellAll();
+  }
+
+  disconnect(playerId: string, link: Link): void {
+    if (this.#connections.remove(playerId, link)) {
+      this.#pauseIfEmpty();
+      this.#tellAll();
+    }
+  }
+
+  signOut(tokenHash: string): void {
+    for (const playerId of this.#connections.playersOf(tokenHash)) {
+      this.#drop(playerId, closeCodes.signedOut);
+    }
+  }
+
+  // The server stops. The match goes on from what is saved.
+  async stop(): Promise<void> {
+    if (!this.#connections.isAnyoneOnline) {
+      return;
+    }
+    this.#connections.closeAll(closeCodes.restarting);
+    this.#stopCountdowns();
+    await this.#inTurn(async () => this.#noteActivity());
   }
 
   async join(
@@ -94,21 +143,19 @@ export class LiveMatch {
         );
       }
       // A join sent again, as when its answer was lost.
-      if (this.#personOf(playerId)) {
+      if (this.has(playerId)) {
         return;
       }
       if (people.length >= seatColors.length) {
         throw new AppError('MATCH_FULL', 'This game is full', 409);
       }
-      await this.#save(
-        { people: [...people, { color: null, name, playerId }] },
-        async (transaction) => {
-          await requireNoOpenMatch(transaction, playerId);
-          await transaction
-            .insert(matchPlayers)
-            .values({ matchId: this.id, playerId });
-        },
-      );
+      await this.#save(async (transaction) => {
+        await requireNoOpenMatch(transaction, playerId);
+        await transaction
+          .insert(matchPlayers)
+          .values({ matchId: this.id, playerId });
+        return { people: [...people, { color: null, name, playerId }] };
+      });
     });
   }
 
@@ -120,84 +167,194 @@ export class LiveMatch {
       if (status !== 'lobby' || !person || isTaken) {
         return;
       }
-      await this.#save(
-        {
+      await this.#save(async (transaction) => {
+        await transaction
+          .update(matchPlayers)
+          .set({ color })
+          .where(this.#recordsOf(playerId));
+        return {
           people: people.map((other) =>
             other === person ? { ...other, color } : other,
           ),
-        },
-        async (transaction) => {
-          await transaction
-            .update(matchPlayers)
-            .set({ color })
-            .where(this.#recordOf(playerId));
-        },
-      );
+        };
+      });
+    });
+  }
+
+  async start(playerId: string): Promise<void> {
+    return this.#inTurn(async () => {
+      const { hostId, people, status } = this.#state;
+      const isReady =
+        status === 'lobby' &&
+        playerId === hostId &&
+        people.length >= 2 &&
+        people.every((person) => person.color !== null);
+      if (isReady) {
+        const match = startMatch(seatsFor(people));
+        await this.#advance(resumeTurn(match), { code: null });
+      }
+    });
+  }
+
+  async roll(playerId: string, version: number): Promise<void> {
+    return this.#inTurn(async () => {
+      const turn = this.#turnDue(playerId, version, 'waitingForRoll');
+      if (turn) {
+        await this.#advance(startRoll(turn));
+      }
+    });
+  }
+
+  async move(playerId: string, version: number, token: number): Promise<void> {
+    return this.#inTurn(async () => {
+      const turn = this.#turnDue(playerId, version, 'waitingForToken');
+      if (turn && legalMoves(turn.match).has(token)) {
+        await this.#advance(startMove(turn, token));
+      }
     });
   }
 
   async removePlayer(hostId: string, playerId: string): Promise<void> {
     return this.#inTurn(async () => {
-      const { people, removedIds, status } = this.#state;
+      const { removedIds, status } = this.#state;
+      const person = this.#personOf(playerId);
       const isAllowed =
-        status === 'lobby' &&
+        status !== 'finished' &&
         hostId === this.#state.hostId &&
         hostId !== playerId;
-      if (!isAllowed || !this.#personOf(playerId)) {
+      if (!isAllowed || !person) {
         return;
       }
       await this.#save(
-        {
-          people: people.filter((person) => person.playerId !== playerId),
-          removedIds: [...removedIds, playerId],
-        },
         async (transaction) => {
           await transaction
             .update(matchPlayers)
             .set({ removedAt: new Date() })
-            .where(this.#recordOf(playerId));
+            .where(this.#recordsOf(playerId));
+          return {
+            ...this.#without(person),
+            removedIds: [...removedIds, playerId],
+          };
         },
+        { isNewStep: this.#isTurnOf(person) },
       );
+      this.#drop(playerId, closeCodes.removed);
     });
   }
 
   // For good. The last person to go takes the match with them.
-  async leave(playerId: string): Promise<void> {
+  async leave(
+    playerId: string,
+    closeCode: number = closeCodes.left,
+  ): Promise<void> {
     return this.#inTurn(async () => {
       const { hostId, people } = this.#state;
-      if (!this.#personOf(playerId)) {
+      const person = this.#personOf(playerId);
+      if (!person) {
         return;
       }
-      const staying = people.filter((person) => person.playerId !== playerId);
-      if (staying.length === 0) {
-        await this.#database.delete(matches).where(eq(matches.id, this.id));
-        this.#state = { ...this.#state, code: null, people: staying };
-        this.#onDeleted();
+      if (people.length === 1) {
+        await this.#context.database
+          .delete(matches)
+          .where(eq(matches.id, this.id));
+        this.#connections.closeAll(closeCode);
+        this.#forget();
         return;
       }
       await this.#save(
-        {
-          hostId: hostId === playerId ? personAfter(people, playerId) : hostId,
-          people: staying,
-        },
         async (transaction) => {
           await transaction
             .delete(matchPlayers)
-            .where(this.#recordOf(playerId));
+            .where(this.#recordsOf(playerId));
+          const nextHost =
+            hostId === playerId
+              ? personAfter(people, playerId, (other) =>
+                  this.#connections.has(other),
+                )
+              : undefined;
+          return { ...this.#without(person), hostId: nextHost ?? hostId };
         },
+        { isNewStep: this.#isTurnOf(person) },
       );
+      this.#drop(playerId, closeCode);
+    });
+  }
+
+  // Those online go back to a lobby with a new code. The others are no longer in it.
+  async playAgain(playerId: string): Promise<void> {
+    return this.#inTurn(async () => {
+      const { hostId, people, status } = this.#state;
+      if (status !== 'finished' || playerId !== hostId) {
+        return;
+      }
+      await this.#save(
+        async (transaction) => {
+          const online = people
+            .map((person) => person.playerId)
+            .filter((other) => this.#connections.has(other));
+          const busy = await lockedBusyPlayers(transaction, online);
+          if (busy.includes(hostId)) {
+            throw inAMatch();
+          }
+          const staying = people.filter(
+            (person) =>
+              online.includes(person.playerId) &&
+              !busy.includes(person.playerId),
+          );
+          const leaving = people
+            .filter((person) => !staying.includes(person))
+            .map((person) => person.playerId);
+          await transaction
+            .delete(matchPlayers)
+            .where(
+              and(
+                eq(matchPlayers.matchId, this.id),
+                inArray(matchPlayers.playerId, leaving),
+              ),
+            );
+          return {
+            code: await freeCode(transaction),
+            people: staying,
+            status: 'lobby',
+            turn: null,
+          };
+        },
+        { isNewStep: true },
+      );
+      for (const person of people) {
+        if (!this.has(person.playerId)) {
+          this.#drop(person.playerId, closeCodes.left);
+        }
+      }
     });
   }
 
   // The new name is already saved with the profile.
   async rename(playerId: string, name: string): Promise<void> {
     return this.#inTurn(() => {
-      this.#tell({
+      this.#state = {
         ...this.#state,
         people: this.#state.people.map((person) =>
           person.playerId === playerId ? { ...person, name } : person,
         ),
-      });
+      };
+      this.#tellAll();
+    });
+  }
+
+  // Deletes a match that nobody is in and that had no activity since [before].
+  async expire(before: Date): Promise<void> {
+    return this.#inTurn(async () => {
+      if (this.#connections.isAnyoneOnline) {
+        return;
+      }
+      const deleted = await this.#context.database
+        .delete(matches)
+        .where(and(eq(matches.id, this.id), lt(matches.lastActiveAt, before)))
+        .returning({ id: matches.id });
+      if (deleted.length > 0) {
+        this.#forget();
+      }
     });
   }
 
@@ -212,41 +369,234 @@ export class LiveMatch {
     return this.#state.people.find((person) => person.playerId === playerId);
   }
 
-  #recordOf(playerId: string) {
+  #recordsOf(playerId: string) {
     return and(
       eq(matchPlayers.matchId, this.id),
       eq(matchPlayers.playerId, playerId),
     );
   }
 
-  // Saves [change] together with what [write] does. A failed save changes nothing and tells nobody.
-  async #save(
-    change: Partial<LiveState>,
-    write: (transaction: Database) => Promise<void>,
-  ): Promise<void> {
-    const { version } = this.#state;
-    const next = { ...this.#state, ...change, version: version + 1 };
-    await this.#database.transaction(async (transaction) => {
-      await write(transaction);
-      savedRecord(
-        await transaction
-          .update(matches)
-          .set({
-            hostId: next.hostId,
-            lastActiveAt: new Date(),
-            version: next.version,
-          })
-          .where(and(eq(matches.id, this.id), eq(matches.version, version)))
-          .returning({ id: matches.id }),
-      );
-    });
-    this.#tell(next);
+  // The turn, when it waits for this tap of this person.
+  #turnDue(
+    playerId: string,
+    version: number,
+    phase: TurnPhase,
+  ): Turn | undefined {
+    const { turn } = this.#state;
+    const isDue =
+      version === this.#state.version &&
+      turn?.phase === phase &&
+      turn.waitMs === null &&
+      activeSeat(turn.match).color === this.#personOf(playerId)?.color;
+    return isDue ? turn : undefined;
   }
 
-  #tell(state: LiveState): void {
-    this.#state = state;
-    for (const listener of this.#listeners) {
-      listener(state);
+  #isTurnOf({ color }: Person): boolean {
+    const { status, turn } = this.#state;
+    return (
+      status === 'playing' &&
+      turn !== null &&
+      activeSeat(turn.match).color === color
+    );
+  }
+
+  // The match without [person]. A bot takes their seat, unless it already has its place.
+  #without(person: Person): Pick<LiveState, 'people' | 'turn'> {
+    const { turn } = this.#state;
+    const people = this.#state.people.filter((other) => other !== person);
+    const seats = (turn?.after ?? turn?.match)?.seats ?? [];
+    const seat = seats.find((other) => other.color === person.color);
+    if (!turn || seat?.rank !== null) {
+      return { people, turn };
     }
+    const taken = seats
+      .filter((other) => other !== seat)
+      .map((other) => other.displayName);
+    return {
+      people,
+      turn: giveTurnSeatToBot(turn, seat.color, freeBotName(taken)),
+    };
+  }
+
+  async #advance(turn: Turn, change: Partial<LiveState> = {}): Promise<void> {
+    await this.#save(
+      () => ({
+        ...change,
+        status: turn.phase === 'gameOver' ? 'finished' : 'playing',
+        turn,
+      }),
+      { isNewStep: true },
+    );
+  }
+
+  // [write] saves what else belongs to the change, and gives the change. A failed save changes nothing and tells nobody.
+  async #save(
+    write: (
+      transaction: Database,
+    ) => Partial<LiveState> | Promise<Partial<LiveState>>,
+    { isNewStep = false } = {},
+  ): Promise<void> {
+    const { version } = this.#state;
+    const next = await this.#context.database.transaction(
+      async (transaction) => {
+        const changed = {
+          ...this.#state,
+          ...(await write(transaction)),
+          version: version + 1,
+        };
+        const { code, hostId, status, turn } = changed;
+        savedRecord(
+          await transaction
+            .update(matches)
+            .set({
+              code,
+              hostId,
+              lastActiveAt: new Date(),
+              // A roll or move under way is saved as done, so a restart never gives a new one.
+              state: turn && (turn.after ?? turn.match),
+              status,
+              version: changed.version,
+            })
+            .where(and(eq(matches.id, this.id), eq(matches.version, version)))
+            .returning({ id: matches.id }),
+        );
+        return changed;
+      },
+    );
+    this.#state = next;
+    if (isNewStep) {
+      this.#restartStep();
+    }
+    this.#tellAll();
+  }
+
+  // Gives the step under way, or the person, its full time.
+  #restartStep(): void {
+    const { turn } = this.#state;
+    this.#turnCountdown.stop();
+    if (turn && turn.phase !== 'gameOver' && this.#connections.isAnyoneOnline) {
+      this.#schedule(this.#turnCountdown, turn.waitMs ?? tapTimeMs, async () =>
+        this.#endStep(),
+      );
+    }
+  }
+
+  // The step had its time, or the person theirs.
+  async #endStep(): Promise<void> {
+    const { turn } = this.#state;
+    if (turn) {
+      await this.#advance(
+        nextTurn(turn.waitMs === null ? { ...turn, isBotPlaying: true } : turn),
+      );
+    }
+  }
+
+  #watchHost(): void {
+    const isAway =
+      this.#connections.isAnyoneOnline &&
+      !this.#connections.has(this.#state.hostId);
+    if (!isAway) {
+      this.#hostCountdown.stop();
+    } else if (!this.#hostCountdown.isRunning) {
+      this.#schedule(this.#hostCountdown, hostGraceMs, async () =>
+        this.#passHost(),
+      );
+    }
+  }
+
+  async #passHost(): Promise<void> {
+    const { hostId, people } = this.#state;
+    const next = personAfter(people, hostId, (other) =>
+      this.#connections.has(other),
+    );
+    if (next !== undefined) {
+      await this.#save(() => ({ hostId: next }));
+    }
+  }
+
+  // Runs [action] after [ms], in its turn, and again a little later if it fails.
+  #schedule(
+    countdown: Countdown,
+    ms: number,
+    action: () => Promise<void>,
+  ): void {
+    countdown.start(ms, (isCurrent) => {
+      void this.#inTurn(async () => {
+        if (isCurrent()) {
+          await action();
+        }
+      }).catch((error: unknown) => {
+        this.#context.logger.error({ error }, 'A timed step failed');
+        if (isCurrent()) {
+          this.#schedule(countdown, retryMs, action);
+        }
+      });
+    });
+  }
+
+  #drop(playerId: string, closeCode: number): void {
+    this.#connections.drop(playerId, closeCode);
+    this.#pauseIfEmpty();
+    this.#tellAll();
+  }
+
+  // With nobody online the match stands still, and its 24 hours start.
+  #pauseIfEmpty(): void {
+    if (this.#connections.isAnyoneOnline) {
+      return;
+    }
+    this.#stopCountdowns();
+    void this.#inTurn(async () => this.#noteActivity()).catch(
+      (error: unknown) => {
+        this.#context.logger.error({ error }, 'A match was not saved');
+      },
+    );
+  }
+
+  async #noteActivity(): Promise<void> {
+    await this.#context.database
+      .update(matches)
+      .set({ lastActiveAt: new Date() })
+      .where(eq(matches.id, this.id));
+  }
+
+  #stopCountdowns(): void {
+    this.#turnCountdown.stop();
+    this.#hostCountdown.stop();
+  }
+
+  // The match is deleted.
+  #forget(): void {
+    this.#stopCountdowns();
+    this.#state = { ...this.#state, code: null, people: [] };
+    this.#context.onDeleted();
+  }
+
+  #message(): ServerMessage {
+    const { code, hostId, turn, version } = this.#state;
+    const people = this.#state.people.map((person) => ({
+      ...person,
+      isOnline: this.#connections.has(person.playerId),
+    }));
+    if (!turn) {
+      return { code, hostId, people, type: 'lobby' };
+    }
+    const { waitMs, ...shown } = turn;
+    const { leftMs } = this.#turnCountdown;
+    const isTapDue = waitMs === null && turn.phase !== 'gameOver';
+    return {
+      ...shown,
+      hostId,
+      people,
+      timeLeftMs: isTapDue ? leftMs : null,
+      type: 'turn',
+      version,
+      waitMs: waitMs === null ? null : leftMs,
+    };
+  }
+
+  #tellAll(): void {
+    this.#watchHost();
+    this.#connections.send(this.#message());
   }
 }
