@@ -1,14 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
-import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:ludo/engine/ludo_match.dart';
-import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/game/game_board.dart';
-import 'package:ludo/features/game/game_body.dart';
-import 'package:ludo/features/game/player_panel.dart';
-import 'package:ludo/features/game/turn.dart';
 import 'package:ludo/features/game/turn_phase.dart';
 import 'package:ludo/features/game_over/game_over_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
@@ -18,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';
 import 'fake_server.dart';
+import 'game_finders.dart';
 import 'matches.dart';
 
 void main() {
@@ -36,34 +33,10 @@ void main() {
     ranks: {green: 1, yellow: 2, red: 3, blue: 4},
   );
 
-  Finder panel(SeatColor color) => find.byWidgetPredicate(
-    (widget) => widget is PlayerPanel && widget.color == color,
-  );
-  Finder token(SeatColor color, int index) =>
-      find.byKey(ValueKey((color, index)));
-  Finder arrows() => find.byWidgetPredicate(
-    (widget) =>
-        widget is Icon &&
-        (widget.icon == Icons.arrow_left || widget.icon == Icons.arrow_right),
-  );
-  Turn shown(WidgetTester tester) =>
-      tester.widget<GameBody>(find.byType(GameBody)).turn;
-
-  // Animations are off unless given, so the arrow that asks for a tap rests.
-  Future<void> say(
-    WidgetTester tester,
-    FakeServer server,
-    Map<String, Object?> message,
-  ) async {
-    server.socket.say(message);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-  }
-
   testWidgets('the own die takes one tap, and only when it is due', (
     tester,
   ) async {
-    final server = await openOnline(tester, turn(fresh, waitMs: 500));
+    final server = await openOnline(tester, turn(fresh, waitMs: 200));
     expect(arrows(), findsNothing);
     await say(tester, server, turn(fresh, version: 2));
     expect(arrows(), findsOneWidget);
@@ -136,13 +109,13 @@ void main() {
     );
     await say(tester, server, rolling);
     expect(playedSounds, [Sound.roll]);
-    expect(shown(tester).rollTime, const Duration(milliseconds: 800));
+    expect(shownTurn(tester).rollTime, const Duration(milliseconds: 800));
     await say(tester, server, rolling);
     expect(playedSounds, [Sound.roll]);
 
     // An older state than the one on screen is dropped.
     await say(tester, server, turn(fresh, version: 1));
-    expect(shown(tester).phase, TurnPhase.rolling);
+    expect(shownTurn(tester).phase, TurnPhase.rolling);
 
     await tester.pump(const Duration(seconds: 2));
     await say(
@@ -157,6 +130,8 @@ void main() {
       server,
       turn(fresh.roll(3), version: 3, phase: TurnPhase.checkingMoves),
     );
+    // The word of before has faded out by now.
+    await tester.pump(fadeDuration);
     expect(find.text('No move'), findsNothing);
     await closeApp(tester);
   });
@@ -349,13 +324,7 @@ void main() {
   testWidgets('the die shows a roll that was missed', (tester) async {
     final server = await openOnline(tester, turn(fresh, die: 2));
     await say(tester, server, turn(fresh, version: 2, die: 5));
-    final paint = tester.widget<CustomPaint>(
-      find.descendant(
-        of: find.byType(DieView),
-        matching: find.byType(CustomPaint),
-      ),
-    );
-    expect((paint.painter as DiePainter).die.frontAt(1), 5);
+    expect(diePainter(tester).die.frontAt(1), 5);
     await closeApp(tester);
   });
 
@@ -391,8 +360,8 @@ void main() {
   testWidgets('a match the app cannot read is left out', (tester) async {
     final server = await openOnline(tester, turn(fresh));
     await say(tester, server, {...turn(fresh, version: 2), 'phase': 'dancing'});
-    expect(shown(tester).phase, TurnPhase.waitingForRoll);
-    expect(shown(tester).match, isA<LudoMatch>());
+    expect(shownTurn(tester).phase, TurnPhase.waitingForRoll);
+    expect(shownTurn(tester).match, isA<LudoMatch>());
     await closeApp(tester);
   });
 }

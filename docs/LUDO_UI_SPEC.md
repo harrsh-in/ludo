@@ -262,6 +262,8 @@ The Game Board Screen (screen 3), with:
 - A wifi-off mark beside the name of a person who is away, on their yard.
 - For the host, a **Remove a player** button in the top bar: pick the player, then a question.
 - Only the own die takes taps.
+- Every roll and move is shown in full and in order, also when the network is slow. A phone more than 3 seconds behind jumps to the newest step.
+- A tap shows at once: the own die lifts until the server tells the number, and the own token starts to move.
 
 ### Back in an Online Game
 `"Leave the game?"` with **Leave** (the seat stays), **Leave for good** (a bot takes it, or in the lobby the seat is free again) and **Cancel**.

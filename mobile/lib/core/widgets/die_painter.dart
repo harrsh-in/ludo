@@ -21,16 +21,20 @@ class DiePainter extends CustomPainter {
     required this.die,
     required this.progress,
     this.angled = false,
+    this.held = 0,
   }) : super(repaint: progress);
 
   final DieThrow die;
   final Animation<double> progress;
   final bool angled;
+  // How much higher than its throw the die is, in die edges.
+  final double held;
 
   @override
   void paint(Canvas canvas, Size size) {
     final half = size.shortestSide / 2;
-    final (turn: thrown, :lift) = die.at(progress.value);
+    final (turn: thrown, lift: thrownLift) = die.at(progress.value);
+    final lift = thrownLift + held;
     final view = angled ? cornerView() : Matrix4.identity();
     final turn = view.multiplied(thrown);
     canvas.translate(size.width / 2, size.height / 2);
@@ -200,6 +204,7 @@ class DiePainter extends CustomPainter {
 
   // coverage:ignore-start
   @override
-  bool shouldRepaint(DiePainter oldDelegate) => oldDelegate.die != die;
+  bool shouldRepaint(DiePainter oldDelegate) =>
+      oldDelegate.die != die || oldDelegate.held != held;
   // coverage:ignore-end
 }

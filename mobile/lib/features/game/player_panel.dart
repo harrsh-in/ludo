@@ -66,6 +66,7 @@ class PlayerPanel extends ConsumerWidget {
                   ? DieView(
                       value: die,
                       rollTime: rollTime,
+                      isHeld: turn.isRollAsked,
                       size: isCompact ? compactDieSize : dieSize,
                     )
                   : null,

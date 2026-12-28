@@ -5,6 +5,7 @@
 - A random player rolls first. A match ends only when one player is left, with no end-on-1st-place option (user choice).
 - Captures and sixes are counted per player for Game Over, and belong in the saved game (user choice).
 - The offline game is 100% offline, with no accounts. Online play sits next to it (user choice).
+- Players in different countries must be able to play online without effort, also on slow or far networks (user choice).
 - Online play is by guest or by Google Play Games sign in. No other login: no Google Sign-In, no email and password, and as little login code of our own as possible (user choice).
 - Online games are private: people join by a link or a 6 digit code, one code per game for everyone. No games with strangers (user choice).
 - Bots fill the empty seats of an online game and are marked as bots (user choice).

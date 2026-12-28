@@ -8,6 +8,7 @@ import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/core/online/session.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/online/room.dart';
+import 'package:ludo/features/online/turn_queue.dart';
 
 // Listens to one game, and sends it what the player does (docs/ONLINE.md). The line closes with its last screen.
 class RoomNotifier extends Notifier<Room> {
@@ -17,10 +18,16 @@ class RoomNotifier extends Notifier<Room> {
   MatchSocket? _socket;
   var _version = 0;
   var _isLeaving = false;
+  late final _turns = TurnQueue(
+    (turn) => state = state.copyWith(game: turn, isLost: false),
+  );
 
   @override
   Room build() {
-    ref.onDispose(() => _socket?.close());
+    ref.onDispose(() {
+      _turns.clear();
+      _socket?.close();
+    });
     unawaited(_open());
     return const Room();
   }
@@ -58,6 +65,7 @@ class RoomNotifier extends Notifier<Room> {
       onMessage: _hear,
       onLost: () {
         _isLeaving = false;
+        _turns.clear();
         state = state.copyWith(isLost: true);
       },
       onEnd: _end,
@@ -74,13 +82,17 @@ class RoomNotifier extends Notifier<Room> {
       // An older state than the one on screen.
       case TurnMessage(:final version) when version < _version:
         return;
-      case GameMessage():
-        if (message case TurnMessage(:final version)) _version = version;
+      case TurnMessage(:final version):
+        _version = version;
+        _turns.add(message);
+      case LobbyMessage():
+        _turns.clear();
         state = state.copyWith(game: message, isLost: false);
     }
   }
 
   void _end(String code) {
+    _turns.clear();
     _socket?.close();
     _socket = null;
     if (code == ApiError.signedOut) unawaited(clearSession());

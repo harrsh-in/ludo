@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/layout.dart';
-import 'package:ludo/engine/board.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/roll_outcome.dart';
 import 'package:ludo/engine/secure_rng.dart';
@@ -38,7 +37,7 @@ class LocalGame extends GameNotifier {
 
   @override
   void chooseToken(int token) {
-    if (state.canChoose(token)) _enter(_move(token));
+    if (state.canChoose(token)) _enter(state.startMove(token));
   }
 
   void hold() {
@@ -72,12 +71,11 @@ class LocalGame extends GameNotifier {
       // The word on screen has had its time, so the die takes a tap.
       TurnPhase.waitingForRoll => Turn(match, phase, die: die),
       TurnPhase.rolling => _choose(latest),
-      TurnPhase.checkingMoves when outcome == RollOutcome.canMove => _move(
-        match.legalMoves.keys.single,
-      ),
+      TurnPhase.checkingMoves when outcome == RollOutcome.canMove =>
+        state.startMove(match.legalMoves.keys.single),
       TurnPhase.checkingMoves => _awaitRoll(match.passTurn(), die),
       // Only a bot waits with a timer at the choice of a token.
-      TurnPhase.waitingForToken => _move(
+      TurnPhase.waitingForToken => state.startMove(
         SecureGameRng.pickOne(match.legalMoves.keys),
       ),
       TurnPhase.moving || TurnPhase.gameOver => _awaitRoll(latest, die),
@@ -121,23 +119,5 @@ class LocalGame extends GameNotifier {
       _ => (TurnPhase.waitingForToken, botWait),
     };
     return Turn(match, phase, die: match.die, wait: wait);
-  }
-
-  Turn _move(int token) {
-    final Turn(:match, :die) = state;
-    final after = match.move(token);
-    final from = match.activeSeat.tokens[token];
-    // Leaving the yard is one step.
-    final squares = from == yardSteps
-        ? 1
-        : after.seats[match.activeSeatIndex].tokens[token] - from;
-    return Turn(
-      match,
-      TurnPhase.moving,
-      after: after,
-      token: token,
-      die: die,
-      wait: stepDuration * squares,
-    );
   }
 }

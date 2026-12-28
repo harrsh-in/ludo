@@ -1,4 +1,5 @@
 import 'package:ludo/core/die_throw.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,7 @@ class DieView extends StatefulWidget {
     required this.rollTime,
     required this.size,
     this.angled = false,
+    this.isHeld = false,
     super.key,
   });
 
@@ -17,6 +19,8 @@ class DieView extends StatefulWidget {
   final Duration? rollTime;
   final double size;
   final bool angled;
+  // Lifted off the floor of its box, while the number is still to be told.
+  final bool isHeld;
 
   @override
   State<DieView> createState() => _DieViewState();
@@ -27,16 +31,32 @@ class _DieViewState extends State<DieView> with SingleTickerProviderStateMixin {
   late var _die = DieThrow.still(widget.value ?? 1);
 
   @override
+  void initState() {
+    super.initState();
+    // Online, a game can be opened in the middle of a roll.
+    _throw(null);
+  }
+
+  // Throws from the face [from] to the value of the widget, when a roll is under way.
+  void _throw(int? from) {
+    if ((widget.value, widget.rollTime) case (final value?, final rollTime?)) {
+      _die = DieThrow(from ?? 1, value);
+      _roll
+        ..duration = rollTime
+        ..forward(from: 0);
+    }
+  }
+
+  @override
   void didUpdateWidget(DieView oldWidget) {
     super.didUpdateWidget(oldWidget);
     final value = widget.value;
     if (value == null) return;
-    if (widget.rollTime case final rollTime?) {
-      if (oldWidget.rollTime != null) return;
-      _die = DieThrow(oldWidget.value ?? 1, value);
-      _roll
-        ..duration = rollTime
-        ..forward(from: 0);
+    if (widget.rollTime != null) {
+      // Online, steps can be skipped, so a new number during a roll is thrown too.
+      if (oldWidget.rollTime == null || value != oldWidget.value) {
+        _throw(oldWidget.value);
+      }
     } else if (value != oldWidget.value) {
       // Online, the roll can be missed while the line is down.
       _die = DieThrow.still(value);
@@ -50,8 +70,17 @@ class _DieViewState extends State<DieView> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(widget.size),
-    painter: DiePainter(die: _die, progress: _roll, angled: widget.angled),
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween<double>(end: widget.isHeld ? heldDieLift : 0),
+    duration: fadeDuration,
+    builder: (_, held, _) => CustomPaint(
+      size: Size.square(widget.size),
+      painter: DiePainter(
+        die: _die,
+        progress: _roll,
+        held: held,
+        angled: widget.angled,
+      ),
+    ),
   );
 }

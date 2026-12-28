@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
+import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/widgets/haptic_icon_button.dart';
 import 'package:ludo/core/widgets/how_to_play_sheet.dart';
 import 'package:ludo/features/game/game_provider.dart';
@@ -20,10 +21,13 @@ class OnlineGameView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    final (isHost, hasOthers) = widgetRef.watch(
+    final (isHost, hasOthers, isLost) = widgetRef.watch(
       roomProvider(matchId).select(
-        (room) =>
-            (room.isHost, room.people.any((person) => person.id != room.myId)),
+        (room) => (
+          room.isHost,
+          room.people.any((person) => person.id != room.myId),
+          room.isLost,
+        ),
       ),
     );
     final isOver = widgetRef.watch(
@@ -40,13 +44,18 @@ class OnlineGameView extends ConsumerWidget {
                   'Leave keeps your seat. With Leave for good, a bot takes it.',
             ),
       onRules: () => showHowToPlay(context),
-      onPlayAgain: isHost
+      onPlayAgain: isHost && !isLost
           ? widgetRef.read(roomProvider(matchId).notifier).playAgain
           : null,
-      playAgainNote: isHost ? null : 'The host can start again.',
+      // The result covers the line under the top bar, so it says itself that the line is down.
+      playAgainNote: isLost
+          ? reconnectingWords
+          : isHost
+          ? null
+          : 'The host can start again.',
       header: TurnLine(matchId),
       actions: [
-        if (isHost && hasOthers)
+        if (isHost && hasOthers && !isLost)
           HapticIconButton(
             icon: Icons.person_remove_outlined,
             tooltip: removePlayerTitle,

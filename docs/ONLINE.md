@@ -108,6 +108,8 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - The seat comes from the login, never from the message.
 - `version` goes up by 1 at every save. An action with another version, in a wrong phase, or from the wrong person is ignored, with no error. This covers double taps.
 - A message that does not fit its zod schema: `error`, and nothing changes.
+- The phone shows each step for its `waitMs` before the next one, and jumps to the newest when more than 3 seconds behind.
+- A tapped token moves on the phone at once. The next message of the server is always right.
 - Close codes: 1012 server restarts, 1008 too many messages, 4001 opened on another phone, 4002 removed by the host, 4003 left for good, 4004 profile deleted. A message over 1024 bytes closes with 1009, and the phone connects again.
 - The phone connects again after any other close, and after 1012. Never after 1008, 4001, 4002, 4003 and 4004.
 

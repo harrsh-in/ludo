@@ -46,7 +46,10 @@ Before new UI or logic, check this table, then `lib/`.
 | An on/off choice that is saved       | `SavedSwitch`, `SwitchNotifier`         |
 | Saving that can fail                 | `saveOrTell`                            |
 | A message in a snackbar              | `tell`                                  |
-| A card or a row of a setting         | `features/settings/setting_card.dart`, `setting_row.dart` |
+| An outlined card                     | `AppCard`                               |
+| A row of a setting                   | `features/settings/setting_row.dart`    |
+| Waiting for the server, its spinner  | `WaitingNote`                           |
+| The steps of an online game in time  | `TurnQueue`                             |
 | The player's name, its limits        | `playerNameProvider`, `NameForm`, `fitName` |
 | A field for a person's name          | `NameField`                             |
 | The bar with back and a title        | `BackBar`                               |
@@ -78,6 +81,7 @@ Before new UI or logic, check this table, then `lib/`.
 | Back in an online game, removing     | `askToLeave`, `askToRemove`             |
 | A person of an online game           | `PersonRow`                             |
 | Tests: the server, an open game      | `test/fake_server.dart`                 |
+| Tests: the die, tokens, what is said | `test/game_finders.dart`                |
 | Moves, captures, places, turns       | `LudoMatch`                             |
 | Board numbers and safe squares       | `engine/board.dart`, `SeatColor.cellAt` |
 

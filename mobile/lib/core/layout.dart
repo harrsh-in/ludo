@@ -41,6 +41,8 @@ const dieBoxSize = 60.0;
 const compactDieBoxSize = 48.0;
 const dieSize = 40.0;
 const compactDieSize = 32.0;
+// How high a tapped die is held, in die edges, until the server tells its number.
+const heldDieLift = 0.6;
 
 // The only corner of the app (user choice). Flutter makes it smaller on a shape that is too small for it.
 const _corner = Radius.circular(16);
@@ -66,6 +68,8 @@ const threeSixesPause = Duration(milliseconds: 1500);
 const autoMovePause = Duration(milliseconds: 350);
 // For each square a token moves.
 const stepDuration = Duration(milliseconds: 150);
+// Online, a phone this far behind the server jumps to the newest step (docs/ONLINE.md).
+const maxStepLag = Duration(seconds: 3);
 // Online, what a person has for each tap (docs/ONLINE.md). The server counts it, and the app only draws it.
 const tapTime = Duration(seconds: 20);
 

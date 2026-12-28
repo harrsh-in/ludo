@@ -26,4 +26,19 @@ final class TurnMessage extends GameMessage {
   // What is left of the time for that tap.
   final Duration? timeLeft;
   final bool isBotPlaying;
+
+  // This step with another time left for it, or for a tap.
+  TurnMessage copyWith({Duration? wait, Duration? timeLeft}) => TurnMessage(
+    version: version,
+    phase: phase,
+    match: match,
+    after: after,
+    token: token,
+    die: die,
+    wait: wait ?? this.wait,
+    timeLeft: timeLeft ?? this.timeLeft,
+    isBotPlaying: isBotPlaying,
+    hostId: hostId,
+    people: people,
+  );
 }

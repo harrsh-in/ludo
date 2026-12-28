@@ -49,6 +49,8 @@ class _BoardTokenState extends State<BoardToken>
   void initState() {
     super.initState();
     _motion.addListener(_soundLanding);
+    // Online, a game can be opened in the middle of a move.
+    _setOff(isCaptured: false);
   }
 
   void _soundLanding() {
@@ -63,14 +65,20 @@ class _BoardTokenState extends State<BoardToken>
   @override
   void didUpdateWidget(BoardToken oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final BoardToken(:walk, :walkTime, :spot, :steps) = widget;
+    _setOff(
+      isCaptured: oldWidget.steps != yardSteps && widget.steps == yardSteps,
+    );
+  }
+
+  // Goes from where the token is now along its walk, or to its spot, when that is somewhere new.
+  void _setOff({required bool isCaptured}) {
+    final BoardToken(:walk, :walkTime, :spot) = widget;
     final end = walk.isEmpty ? spot : walk.last;
     if (end == _way.last) return;
     final (rect, _) = _now;
     _way = [rect, if (walk.isEmpty) end else ...walk];
     _isHopping = walk.isNotEmpty;
     _landed = 0;
-    final isCaptured = oldWidget.steps != yardSteps && steps == yardSteps;
     _motion
       ..duration = _isHopping
           ? walkTime

@@ -23,7 +23,7 @@ class GameBoard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final Turn(:match, :phase, :token, :wait) = turn;
     final active = match.activeSeat;
-    final isChoosing = phase == TurnPhase.waitingForToken;
+    final isChoosing = phase == TurnPhase.waitingForToken && !turn.isLost;
     final canChoose = isChoosing && turn.isMine;
     final spots = tokenSpots(match);
     final legal = {
