@@ -15,7 +15,10 @@ import 'package:material_ui/material_ui.dart';
 
 // Play Online: make a game, or join one by its code (docs/LUDO_UI_SPEC.md section 8).
 class OnlineScreen extends ConsumerStatefulWidget {
-  const OnlineScreen({super.key});
+  const OnlineScreen({this.code, super.key});
+
+  // The code of the link that opened this screen.
+  final String? code;
 
   @override
   ConsumerState<OnlineScreen> createState() => _OnlineScreenState();
@@ -52,6 +55,9 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
         onPressed: _isBusy ? null : () => _open(createMatch),
       ),
       JoinForm(
+        // A second link fills the field anew.
+        key: ValueKey(widget.code),
+        code: widget.code,
         onJoin: _isBusy
             ? null
             : (code) => _open((name) => joinMatch(name, code)),

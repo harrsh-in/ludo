@@ -36,6 +36,14 @@ The one source of truth for online play (v2). The game rules are in [LUDO_RULES.
 
 ## Contract
 
+### Link
+
+- `https://ludo.harrsh.com/join/<code>`, shared from the lobby with the code.
+- App installed: opens Play Online with the code filled in. It joins only after a tap on "Join". On the first start the code waits behind the name screen.
+- Not installed: `web/public/join.html` shows the code, "Open the link again after installing" and a Play Store button. No JavaScript.
+- Only `/join/` with exactly 6 digits opens a screen. Every other address from outside opens Home.
+- Android opens the app for the link only if `web/public/.well-known/assetlinks.json` has the SHA-256 of the key the app is signed with: the upload key for builds made here, the app signing key for installs from Google Play.
+
 ### Every request
 
 - Header `X-Ludo-Protocol: 1`. Lower than the server accepts: 426 `UPDATE_REQUIRED`. Not asked on `/live` and `/health`.

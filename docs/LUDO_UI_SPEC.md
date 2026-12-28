@@ -235,11 +235,12 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 - **Top bar:** Back button + `"Play Online"`.
 - **Create Game** button.
 - A field for the 6 digit game code (digits only) with a **Join** button, off until 6 digits are typed.
+- A link to a game opens this screen with the code filled in, and Back goes Home. Nothing is joined until **Join** is tapped.
 
 ### Lobby Screen
 - **Top bar:** Back button + `"Online Game"`.
 - **The game code in six flat ivory tiles**, one digit each, in the die colors (`dieFace`, `dieShade`, `dicePip`). The one thing that stands out on this screen.
-- **Share** button (secondary), which opens the share sheet of the phone with the code.
+- **Share** button (secondary), which opens the share sheet of the phone with the link and the code.
 - One row for each person: seat token, name, and `"Host"`, `"You"` or `"Away"`. A tap on the own row opens the color sheet of screen 2. The host can remove another person, after a question.
 - Each empty seat is a quiet row: `"A bot joins at start"`.
 - Under the rows, for the host: **Start Game**, and while it is off the reason (`"Wait for a friend to join."` or `"Every player needs a color to start."`). The others read `"Waiting for <host> to start"`.

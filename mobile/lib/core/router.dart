@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
+import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
@@ -9,20 +10,38 @@ import 'package:ludo/features/online/match_screen.dart';
 import 'package:ludo/features/online/online_screen.dart';
 import 'package:ludo/features/settings/settings_screen.dart';
 import 'package:ludo/features/welcome/welcome_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+// The address that waits behind the name screen.
+const _from = 'from';
 
 final routerProvider = Provider<GoRouter>((providerRef) {
+  final start = Uri.parse(
+    WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+  );
   final router = GoRouter(
-    initialLocation: AppRoute.home.path,
-    // Another app can start this one with an address of its choice. The app always opens on Home, and an address it does not know goes there too.
+    // Another app can start this one with an address of its choice. The app opens on Home, unless the address is a full one, as a link is: the redirect checks that one.
+    initialLocation: start.hasScheme ? '$start' : AppRoute.home.path,
     overridePlatformDefaultLocation: true,
     onException: (_, _, router) => router.go(AppRoute.home.path),
-    // Nothing opens before the profile has a name.
     redirect: (_, state) {
-      if (providerRef.read(playerNameProvider) == null) {
-        return AppRoute.welcome.path;
+      // Of the full addresses, only a link to a game gets past.
+      final code = state.pathParameters[codeParameter];
+      if (code == null ? state.uri.hasScheme : !isGameCode(code)) {
+        return AppRoute.home.path;
       }
-      return state.matchedLocation == AppRoute.welcome.path
-          ? AppRoute.home.path
+      final isWelcome = state.matchedLocation == AppRoute.welcome.path;
+      // Nothing opens before the profile has a name. A link waits for it.
+      if (providerRef.read(playerNameProvider) == null) {
+        return isWelcome
+            ? null
+            : state.namedLocation(
+                AppRoute.welcome.name,
+                queryParameters: {_from: state.matchedLocation},
+              );
+      }
+      return isWelcome
+          ? state.uri.queryParameters[_from] ?? AppRoute.home.path
           : null;
     },
     routes: [
@@ -30,6 +49,15 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         path: AppRoute.home.path,
         name: AppRoute.home.name,
         builder: (context, state) => const HomeScreen(),
+        // Under Home, so Back from a link goes there.
+        routes: [
+          GoRoute(
+            path: AppRoute.join.path,
+            name: AppRoute.join.name,
+            builder: (context, state) =>
+                OnlineScreen(code: state.pathParameters[codeParameter]),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoute.welcome.path,

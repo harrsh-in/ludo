@@ -2,7 +2,7 @@
 
 Ludo for Android. The game is played offline, and online play (v2, `../docs/ONLINE.md`) is being built. Dart package `ludo`, application id `com.harrsh.ludo`.
 
-Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings, the sounds, and online play with a game code (not yet the link and Google login). `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
+Read `../docs/build-brief.md`, `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` before any plan or code. Built: the name on first start, Home, New Game, the rule engine, the match state with bots, the saved game and the Resume Match card, the Game screen, Game Over, Settings, the sounds, and online play with a game code or a link (not yet sign in). `tool/` writes the sounds, the app icon, the Play Store images and the rule cases shared with the server (`../docs/engine-cases.json`).
 
 ## Always enforced
 
@@ -31,6 +31,7 @@ Before new UI or logic, check this table, then `lib/`.
 | Spacing, corners, icon sizes, motion | `core/layout.dart`                      |
 | Text style                           | `core/text_styles.dart`                 |
 | A screen address                     | `AppRoute`                              |
+| The website, the code of a game      | `core/web_address.dart`, `core/online/game_code.dart` |
 | A screen with the banner slot        | `AppScreen`                             |
 | An outlined field or card            | `outlinedBox`                           |
 | Light, shade and the thin lip        | `core/shade.dart`                       |
@@ -100,7 +101,7 @@ Before new UI or logic, check this table, then `lib/`.
 - What `main` awaits before `runApp` must not throw, or the app opens on a blank screen.
 - A saved game that cannot be read must not stop the app from opening.
 - Addresses live only in `AppRoute`. Never write an address by hand in `lib/`.
-- `MainActivity` is exported, so another app can send it anything. Deep links stay off in the manifest.
+- `MainActivity` is exported, so another app can send it anything. From outside, only `/join/` with 6 digits opens a screen (`core/router.dart`), and every other address opens Home.
 - No secrets in code.
 - Heavy work stays off the UI isolate. Prefer `const` constructors.
 

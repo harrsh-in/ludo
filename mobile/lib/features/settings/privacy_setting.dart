@@ -1,12 +1,13 @@
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/save_or_tell.dart';
+import 'package:ludo/core/web_address.dart';
 import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/features/settings/setting_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // The page of web/public/privacy.html. Google Play asks for a way to it from inside the app.
-final privacyPolicyPage = Uri.https('ludo.harrsh.com', '/privacy');
+final privacyPolicyPage = Uri.https(webHost, '/privacy');
 const openFailedMessage = 'Could not open the page.';
 
 class PrivacySetting extends StatelessWidget {

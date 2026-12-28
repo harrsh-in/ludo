@@ -1,16 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/main_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _codeLength = 6;
-
 // The code of a game someone else made, and the button that joins it.
 class JoinForm extends StatefulWidget {
-  const JoinForm({required this.onJoin, super.key});
+  const JoinForm({required this.onJoin, this.code, super.key});
+
+  // What the field starts with.
+  final String? code;
 
   // Null while another request runs.
   final ValueChanged<String>? onJoin;
@@ -20,7 +22,7 @@ class JoinForm extends StatefulWidget {
 }
 
 class _JoinFormState extends State<JoinForm> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.code);
 
   @override
   void dispose() {
@@ -29,7 +31,7 @@ class _JoinFormState extends State<JoinForm> {
   }
 
   VoidCallback? get _join => switch (widget.onJoin) {
-    final onJoin? when _controller.text.length == _codeLength => () => onJoin(
+    final onJoin? when _controller.text.length == codeLength => () => onJoin(
       _controller.text,
     ),
     _ => null,
@@ -48,7 +50,7 @@ class _JoinFormState extends State<JoinForm> {
             keyboardType: TextInputType.number,
             textInputAction: TextInputAction.done,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            maxLength: _codeLength,
+            maxLength: codeLength,
             textAlign: TextAlign.center,
             style: titleStyle,
             decoration: const InputDecoration(

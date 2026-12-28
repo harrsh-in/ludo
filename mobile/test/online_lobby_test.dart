@@ -104,7 +104,7 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('Share sends the code', (tester) async {
+  testWidgets('Share sends the link and the code', (tester) async {
     final shared = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('dev.fluttercommunity.plus/share'),
@@ -115,7 +115,9 @@ void main() {
     );
     await openOnline(tester, ready);
     await tap(tester, find.text('Share'));
-    expect(shared, ['Join my Ludo game. Code: 012345']);
+    expect(shared, [
+      'Join my Ludo game: https://ludo.harrsh.com/join/012345\nCode: 012345',
+    ]);
     await closeApp(tester);
   });
 

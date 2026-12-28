@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_colors.dart';
+import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/core/text_styles.dart';
+import 'package:ludo/core/web_address.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/color_row.dart';
@@ -82,9 +86,18 @@ class LobbyView extends ConsumerWidget {
           MainButton(
             'Share',
             secondary: true,
-            onPressed: () => SharePlus.instance.share(
-              ShareParams(text: 'Join my Ludo game. Code: $code'),
-            ),
+            onPressed: () {
+              final path = context.namedLocation(
+                AppRoute.join.name,
+                pathParameters: {codeParameter: code},
+              );
+              SharePlus.instance.share(
+                ShareParams(
+                  text:
+                      'Join my Ludo game: ${Uri.https(webHost, path)}\nCode: $code',
+                ),
+              );
+            },
           ),
           for (final person in people)
             PersonRow(

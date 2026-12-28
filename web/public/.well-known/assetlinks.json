@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.harrsh.ludo",
+      "sha256_cert_fingerprints": [
+        "89:A6:8D:E8:4C:0A:E2:3F:8F:66:71:04:42:97:06:89:F4:D2:E5:D7:77:D9:AA:F5:3F:39:A4:0C:20:00:BF:75"
+      ]
+    }
+  }
+]

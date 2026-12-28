@@ -26,3 +26,33 @@ h2 {
 main {
   max-width: 42rem;
 }
+
+/* The page of a link to a game, centered for a phone. */
+.join {
+  max-width: 22rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* The code, in the die colors of the app as in its lobby. The indent evens out the space after the last digit. */
+.code {
+  padding: 16px;
+  border: 2px solid #8c7b68;
+  border-radius: 16px;
+  background: #f8f3ea;
+  color: #1e1a1b;
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+}
+
+.button {
+  display: block;
+  padding: 14px;
+  border-radius: 16px;
+  background: #1f6feb;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}

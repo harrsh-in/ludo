@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_colors.dart';
-import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
@@ -25,7 +24,8 @@ class WelcomeScreen extends ConsumerWidget {
     final router = GoRouter.of(context);
     final notifier = widgetRef.read(playerNameProvider.notifier);
     if (await saveOrTell(messenger, () => notifier.save(name))) {
-      router.goNamed(AppRoute.home.name);
+      // The router leaves this screen, for Home or for the link that opened the app.
+      router.refresh();
     }
   }
 

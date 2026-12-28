@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Join a game | Ludo</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <!-- A link to a game opens this page on a phone without it. nginx puts the code of the link in (api/nginx/ludo.conf). -->
+    <main class="join">
+      <h1>Join a Ludo game</h1>
+      <p>Game code</p>
+      <p class="code"><!--# echo var="ludo_code" --></p>
+      <p>Open the link again after installing.</p>
+      <p><a class="button" href="https://play.google.com/store/apps/details?id=com.harrsh.ludo">Get Ludo on Google Play</a></p>
+    </main>
+  </body>
+</html>
