@@ -6,6 +6,7 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/online/server_message.dart';
+import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/web_address.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
@@ -29,6 +30,25 @@ class LobbyView extends ConsumerWidget {
 
   final String matchId;
   final LobbyMessage lobby;
+
+  // The link and the code, into the share sheet of the phone.
+  Future<void> _share(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final path = context.namedLocation(
+      AppRoute.join.name,
+      pathParameters: {codeParameter: lobby.code},
+    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text:
+              'Join my Ludo game: ${Uri.https(webHost, path)}\nCode: ${lobby.code}',
+        ),
+      );
+    } on Exception catch (error) {
+      tell(messenger, failureWords(error));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
@@ -86,18 +106,7 @@ class LobbyView extends ConsumerWidget {
           MainButton(
             'Share',
             secondary: true,
-            onPressed: () {
-              final path = context.namedLocation(
-                AppRoute.join.name,
-                pathParameters: {codeParameter: code},
-              );
-              SharePlus.instance.share(
-                ShareParams(
-                  text:
-                      'Join my Ludo game: ${Uri.https(webHost, path)}\nCode: $code',
-                ),
-              );
-            },
+            onPressed: () => _share(context),
           ),
           for (final person in people)
             PersonRow(

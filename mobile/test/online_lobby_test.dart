@@ -121,6 +121,17 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('a share sheet that does not open is told', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dev.fluttercommunity.plus/share'),
+      (call) => throw PlatformException(code: 'share'),
+    );
+    await openOnline(tester, ready);
+    await tap(tester, find.text('Share'));
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    await closeApp(tester);
+  });
+
   testWidgets('back asks whether to keep the seat', (tester) async {
     var server = await openOnline(tester, ready);
     await tap(tester, find.byTooltip('Back'));
