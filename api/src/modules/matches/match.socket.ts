@@ -127,9 +127,13 @@ function serve(socket: WebSocket, request: FastifyRequest): void {
     }
     void receive(Buffer.isBuffer(payload) ? payload.toString() : '');
   });
-  socket.on('close', () => {
+  // Ids only, as names and codes are what people typed.
+  const ids = { matchId: liveMatch.id, playerId: player.id };
+  socket.on('close', (closeCode) => {
+    log.info({ ...ids, closeCode }, 'A socket closed');
     liveMatch.disconnect(player.id, link);
   });
+  log.info(ids, 'A socket opened');
   keepAlive(socket);
   liveMatch.connect(player.id, link);
 }

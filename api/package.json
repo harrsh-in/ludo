@@ -16,6 +16,7 @@
     "lint:markdown": "eslint -c eslint.markdown.config.mjs . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
+    "load-test": "tsx scripts/load-test.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "migration:generate": "infisical run --env=dev -- drizzle-kit generate",

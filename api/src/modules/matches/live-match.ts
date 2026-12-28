@@ -192,6 +192,7 @@ export class LiveMatch {
       if (isReady) {
         const match = startMatch(seatsFor(people));
         await this.#advance(resumeTurn(match), { code: null });
+        this.#context.logger.info({ matchId: this.id }, 'A match started');
       }
     });
   }
@@ -419,14 +420,18 @@ export class LiveMatch {
   }
 
   async #advance(turn: Turn, change: Partial<LiveState> = {}): Promise<void> {
+    const isOver = turn.phase === 'gameOver';
     await this.#save(
       () => ({
         ...change,
-        status: turn.phase === 'gameOver' ? 'finished' : 'playing',
+        status: isOver ? 'finished' : 'playing',
         turn,
       }),
       { isNewStep: true },
     );
+    if (isOver) {
+      this.#context.logger.info({ matchId: this.id }, 'A match ended');
+    }
   }
 
   // [write] saves what else belongs to the change, and gives the change. A failed save changes nothing and tells nobody.

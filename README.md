@@ -1,6 +1,6 @@
 # Ludo
 
-An offline Ludo game for Android, for 1 to 4 people, with bots for the empty seats. The game is built and is being prepared for Google Play. [Online multiplayer](docs/ONLINE.md) (v2) is being built.
+A Ludo game for Android, for 1 to 4 people, with bots for the empty seats. It is played on one phone, or [online with friends](docs/ONLINE.md).
 
 ## Docs
 
@@ -34,6 +34,23 @@ An offline Ludo game for Android, for 1 to 4 people, with bots for the empty sea
 - `bash scripts/manage.sh`: menu for the local Postgres and Redis, migrations and reset of the API, and the deploy to the server. Asks before it deletes or deploys anything.
 - `cd mobile && dart run tool/make_sounds.dart`: write the made game sounds again (the die's roll is a recording).
 - `npx serve web/public`: open the web pages on this computer, <http://localhost:3000>.
+
+## Online play on this computer
+
+1. `bash scripts/manage.sh`, "Start Docker services".
+2. `cd api && pnpm run migration:apply && pnpm dev`. The API listens on port 8000.
+3. With a phone on USB: `bash scripts/dev.sh --local-api`.
+
+## Load test
+
+It plays many games at once and reports answer times, CPU and memory. It runs against this computer only. The API runs in Docker, as in production, so the fake players can have an address each. Do steps 1 and 2 above first, then from the root:
+
+```bash
+docker build -t ludo-api:load api
+infisical run --env=dev --silent -- docker run -d --name ludo-load-api --network ludo-local-data --memory 512m --memory-swap 512m --cpus 1 -e NODE_ENV=production -e HOST=0.0.0.0 -e DATABASE_URL -e REDIS_URL -p 127.0.0.1:8011:8000 ludo-api:load
+(cd api && pnpm run load-test --matches=500 --seconds=90)
+docker rm -f ludo-load-api
+```
 
 ## License
 
