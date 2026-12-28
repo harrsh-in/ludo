@@ -1,0 +1,33 @@
+{
+  "model": "opusplan",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-grep.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__serena__serena_repl",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-serena-repl.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": ["mcp__serena__serena_repl"]
+  },
+  "enabledPlugins": {
+    "figma@claude-plugins-official": false,
+    "posthog@anthropic-plugin-directory": false
+  },
+  "autoMemoryEnabled": false
+}

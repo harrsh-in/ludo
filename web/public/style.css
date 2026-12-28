@@ -1,0 +1,22 @@
+/* The colors of the app (mobile/lib/core/app_colors.dart): light, then dark. */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: light-dark(#f3f4f6, #18191c);
+  color: light-dark(#17181c, #f5f6f8);
+  font:
+    1.125rem / 1.6 system-ui,
+    sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+h1 {
+  font-weight: 400;
+}

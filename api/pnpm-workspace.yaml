@@ -1,0 +1,5 @@
+# Settings only. This folder is a single package, not a workspace.
+allowBuilds:
+  esbuild: true
+minimumReleaseAge: 2880
+minimumReleaseAgeStrict: true

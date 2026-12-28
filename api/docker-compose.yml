@@ -1,0 +1,146 @@
+# Everything that runs on the server. Deploy it with `bash scripts/manage.sh`.
+name: ludo
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  # Each service reads only its own variables from the temporary Infisical env file via compose interpolation.
+  postgres:
+    <<: *hardening
+    image: &postgres-image postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    container_name: ludo-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:?}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?}
+      - POSTGRES_DB=${POSTGRES_DB:?}
+    # The entrypoint needs these to own the data directory and then drop to the postgres user.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    networks:
+      - data
+    logging: *default-logging
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1.0
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Holds codes, rate limits and a copy of the sessions. All of it can be lost, so nothing is written to disk.
+  redis:
+    <<: *hardening
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    container_name: ludo-redis
+    restart: unless-stopped
+    user: redis
+    environment:
+      # Read by redis-cli in the health check.
+      - REDISCLI_AUTH=${REDIS_PASSWORD:?}
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDISCLI_AUTH" --save "" --maxmemory ${REDIS_MAXMEMORY:-192mb} --maxmemory-policy volatile-lru
+    networks:
+      - data
+    logging: *default-logging
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    <<: *hardening
+    build: .
+    image: ludo-api
+    container_name: ludo-api
+    restart: unless-stopped
+    # A name without a value comes from Infisical, or keeps the default of src/config.ts.
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - LOG_LEVEL
+      - DATABASE_URL=${DATABASE_URL:?}
+      - DATABASE_POOL_MAX
+      - DATABASE_STATEMENT_TIMEOUT_MS
+      - REDIS_URL=${REDIS_URL:?}
+      - REDIS_STARTUP_RETRY_WINDOW_MS
+    # For nginx on the server only (nginx/ludo.conf). Without 127.0.0.1 Docker opens the port to everybody, past the firewall.
+    ports:
+      - '127.0.0.1:8011:8000'
+    networks:
+      - data
+      - edge
+    logging: *default-logging
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8000/live']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One backup at the start and then one each day.
+  backup:
+    <<: *hardening
+    build:
+      context: backup
+      args:
+        POSTGRES_IMAGE: *postgres-image
+    image: ludo-backup
+    container_name: ludo-backup
+    restart: unless-stopped
+    environment:
+      - PGHOST=postgres
+      - PGUSER=${POSTGRES_USER:?}
+      - PGPASSWORD=${POSTGRES_PASSWORD:?}
+      - PGDATABASE=${POSTGRES_DB:?}
+      - RESTIC_REPOSITORY=${RESTIC_REPOSITORY:?}
+      - RESTIC_PASSWORD=${RESTIC_PASSWORD:?}
+      - RESTIC_CACHE_DIR=/tmp/restic
+      - AWS_ACCESS_KEY_ID=${BACKUP_ACCESS_KEY_ID:?}
+      - AWS_SECRET_ACCESS_KEY=${BACKUP_SECRET_ACCESS_KEY:?}
+    networks:
+      - data
+      - edge
+    logging: *default-logging
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 0.5
+
+networks:
+  data:
+    name: ludo-data
+    internal: true
+  # Has internet, which the ports, the backup and the services the API calls need.
+  edge:
+    name: ludo-edge
+
+volumes:
+  postgres-data:
+    name: ludo-postgres-data

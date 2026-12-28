@@ -1,0 +1,10 @@
+# Only what the Dockerfile copies.
+*
+!drizzle
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!scripts
+!src
+!tsconfig.json
+!tsup.config.ts

@@ -1,0 +1,33 @@
+# Postgres and Redis for local development; the API runs on the host with `pnpm dev`.
+# Run through `bash scripts/manage.sh`, which loads the variables from Infisical.
+# Services extend docker-compose.yml, so images and settings stay in one place; only host access differs.
+# Names use lowercase words joined by hyphens, and every volume and network has an explicit name, so compose adds no underscores.
+name: ludo-local
+
+services:
+  postgres:
+    extends:
+      file: docker-compose.yml
+      service: postgres
+    container_name: ludo-local-postgres
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  redis:
+    extends:
+      file: docker-compose.yml
+      service: redis
+    container_name: ludo-local-redis
+    ports:
+      - '127.0.0.1:6379:6379'
+
+# Replaces the internal server network, because an internal network cannot publish ports.
+networks:
+  data:
+    name: ludo-local-data
+
+volumes:
+  postgres-data:
+    name: ludo-local-postgres-data
