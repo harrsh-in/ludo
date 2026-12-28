@@ -1,7 +1,8 @@
+import 'dart:math';
+
 import 'package:ludo/core/die_throw.dart';
 import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/engine/board.dart';
-import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' show Vector3;
 
@@ -10,7 +11,9 @@ const _perspective = 0.001;
 // From the top left, and from the side of the player.
 final _light = Vector3(-0.35, -0.45, -0.82)..normalize();
 // How round the edges are, in halves of a face.
-const _round = 0.22;
+const _round = 0.44;
+// The thin dark line around the die.
+const _outline = 0.75;
 
 // The die at one moment of a throw, seen straight from above, so at rest only its top face shows: a cube with round edges, lit from the top left, over its shadow. It grows and its shadow fades as it rises.
 class DiePainter extends CustomPainter {
@@ -44,7 +47,7 @@ class DiePainter extends CustomPainter {
       ..scale(1 + lift / 6);
 
     // The faces turned to the viewer, never more than three.
-    final faces = <(int, Matrix4, double)>[];
+    final faces = <(int, Matrix4, double, double)>[];
     for (var value = 1; value <= dieSides; value++) {
       final solid = turn.multiplied(faceOf(value));
       final normal = solid.rotated3(Vector3(0, 0, -1));
@@ -54,47 +57,76 @@ class DiePainter extends CustomPainter {
         ..setEntry(3, 2, _perspective)
         ..multiply(solid)
         ..translateByDouble(0, 0, -half, 1);
-      faces.add((value, placed, normal.dot(_light).clamp(0, 1).toDouble()));
+      final light = normal.dot(_light).clamp(0, 1).toDouble();
+      faces.add((value, placed, light, min(1, -normal.z)));
     }
 
-    // The body first: each face pulled in and drawn with a wide round line, which rounds the edges of the cube.
-    final inner = half * (1 - _round);
-    for (final (_, placed, light) in faces) {
-      final body = Path()
-        ..addPolygon([
+    // The body first: the faces of a smaller cube inside, drawn with a wide round line. This rounds the edges and leaves no hole where three faces meet.
+    final round = half * _round;
+    final inner = half - round;
+    final bodies = [
+      for (final (_, placed, _, _) in faces)
+        Path()..addPolygon([
           for (final corner in [
             Offset(-inner, -inner),
             Offset(inner, -inner),
             Offset(inner, inner),
             Offset(-inner, inner),
           ])
-            MatrixUtils.transformPoint(placed, corner),
-        ], true);
-      final paint = Paint()
-        ..color = _shade(diceBevel, light)
-        ..strokeWidth = 2 * half * _round
-        ..strokeJoin = StrokeJoin.round;
+            _project(placed, corner, round),
+        ], true),
+    ];
+    final line = Paint()
+      ..color = boardBorder
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * (round + _outline)
+      ..strokeJoin = StrokeJoin.round;
+    for (final body in bodies) {
+      canvas.drawPath(body, line);
+    }
+    final side = Paint()..color = _shade(boardSurface, 0.4);
+    for (final body in bodies) {
       canvas
-        ..drawPath(body, paint)
-        ..drawPath(body, paint..style = PaintingStyle.stroke);
+        ..drawPath(body, side..style = PaintingStyle.fill)
+        ..drawPath(
+          body,
+          side
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2 * round
+            ..strokeJoin = StrokeJoin.round,
+        );
     }
 
-    for (final (value, placed, light) in faces) {
-      canvas
-        ..save()
-        ..transform(placed.storage)
-        ..drawRRect(
+    for (final (value, placed, light, facing) in faces) {
+      // A face pulls in as it turns away, or it would stick out past the round edge.
+      final reach = (1 - sqrt(1 - facing * facing)) / facing;
+      final flat = Path()
+        ..addRRect(
           RRect.fromRectAndRadius(
-            Rect.fromCircle(center: Offset.zero, radius: half * 0.95),
-            Radius.circular(half * _round * 1.3),
+            Rect.fromCircle(
+              center: Offset.zero,
+              radius: (inner + round * reach) * 0.98,
+            ),
+            Radius.circular(round),
           ),
-          Paint()
-            ..color =
-                Color.lerp(diceBevel, boardSurface, light) ?? boardSurface,
         );
+      canvas
+        ..drawPath(
+          flat.transform(placed.storage),
+          Paint()..color = _shade(boardSurface, light),
+        )
+        ..save()
+        ..transform(placed.storage);
       _drawPips(canvas, value, half);
       canvas.restore();
     }
+  }
+
+  Offset _project(Matrix4 placed, Offset corner, double depth) {
+    final point = placed.perspectiveTransform(
+      Vector3(corner.dx, corner.dy, depth),
+    );
+    return Offset(point.x, point.y);
   }
 
   Color _shade(Color color, double light) =>
@@ -108,20 +140,11 @@ class DiePainter extends CustomPainter {
       if (value > 3) ...const [Offset(1, -1), Offset(-1, 1)],
       if (value == 6) ...const [Offset(-1, 0), Offset(1, 0)],
     ];
-    // The 1 has one big red pip, like the dice of India.
-    final isOne = value == 1;
-    final ink = Paint()..color = isOne ? SeatColor.red.paint : dicePip;
-    final radius = half * (isOne ? 0.24 : 0.16);
+    final ink = Paint()..color = dicePip;
+    // The 1 has one big pip, like the dice of India.
+    final radius = half * (value == 1 ? 0.24 : 0.16);
     for (final pip in pips) {
-      final center = pip * half * 0.5;
-      // A light lip below and to the right makes each pip look pressed in.
-      canvas
-        ..drawCircle(
-          center + Offset(radius, radius) * 0.18,
-          radius,
-          Paint()..color = boardSurface,
-        )
-        ..drawCircle(center, radius, ink);
+      canvas.drawCircle(pip * half * 0.5, radius, ink);
     }
   }
 

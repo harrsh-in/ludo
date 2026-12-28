@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 // The board and its tokens look the same in both themes, like a cardboard board (docs/LUDO_UI_SPEC.md section 2).
 const boardSurface = Color(0xFFFFFFFF);
 const boardBorder = Color(0xFF2B2B2B);
-const diceBevel = Color(0xFFD1D5DB);
+const starGrey = Color(0xFFD1D5DB);
 const dicePip = Color(0xFF1F2937);
 
 extension SeatPaint on SeatColor {

@@ -66,7 +66,7 @@ class StoreBackdrop extends CustomPainter {
           ..drawRect(square, line);
         // A safe square on each side of the arm.
         if ((column, row) case (-4, 0) || (3, 2)) {
-          _drawStar(canvas, square.center, 14, Paint()..color = diceBevel);
+          _drawStar(canvas, square.center, 14, Paint()..color = starGrey);
         }
       }
     }

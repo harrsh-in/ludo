@@ -7,6 +7,7 @@ The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user h
 - App icon: the four seat color yards, the white track cross and the die showing six (user choice).
 - Colors stay the light and dark `nudge` palette with the blue accent, not one wine palette for both modes (user choice).
 - The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
+- The die should look like a real one: no thick grey rim, and a plain white face with no grey lower part (user choice).
 - A roll tumbles on all 3 axes, shows all 6 faces and never turns back on any axis: always forward, leaning left or right. The whole path is fixed from the number before the roll starts. A roll takes 0.7 to 0.9 s and must not ease to a stop or pause at the end, as both felt slow (user choice).
 - The Game screen follows the layout of Ludo King: full width board, small die in the corner of the player to play, pin tokens, names on the yards. Drawn by us, never its artwork (user choice).
 - Game text uses simple everyday words, for all ages (user choice). Words on screen, the harder word in brackets: game (match), cut (capture), pick (choose a token), Continue (resume), Delete (discard), "No move" (no legal moves), "Roll again!" (bonus roll), "Turn lost" (forfeited). Code names may keep the rule words.

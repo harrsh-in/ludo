@@ -31,8 +31,8 @@ All text is in **Baloo 2** (OFL), bundled in the app: bold (700) for titles, nam
 | `seatGreen` | `#428A24` | Green yard, start tile, home column, tokens, active border |
 | `seatYellow` | `#F8DF4B` | Yellow yard, start tile, home column, tokens, active border |
 | `seatBlue` | `#4A97E8` | Blue yard, start tile, home column, tokens, active border |
-| `diceFace` | `#FFFFFF` | 3D die cube face with subtle bevel border (`#D1D5DB`) |
-| `dicePip` | `#1F2937` | High-contrast dark pips (the red of `seatRed` for face `1`) |
+| `diceFace` | `#FFFFFF` | Plain white 3D die face with very round corners and a thin dark edge (`boardBorder`) |
+| `dicePip` | `#1F2937` | High-contrast dark pips on every face, one bigger pip for face `1` |
 | `adSlotBg` | `#ECEEF2` | Neutral placeholder strip for future always-on banner ad |
 
 *Note on Yellow readability:* When rendering text on Yellow surfaces (or highlighting Yellow's active chip), use dark text (`#1A1D21`) rather than white text so contrast stays crisp.

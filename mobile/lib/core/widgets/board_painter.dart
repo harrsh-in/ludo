@@ -91,7 +91,7 @@ class BoardPainter extends CustomPainter {
               ..strokeWidth = 0.11
               ..color = color,
           )
-          ..drawPath(star, Paint()..color = diceBevel)
+          ..drawPath(star, Paint()..color = starGrey)
           ..drawPath(star, line);
       }
       canvas.restore();
