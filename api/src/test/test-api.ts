@@ -21,7 +21,7 @@ export interface Guest {
 // The app on a database of its own, called as the game calls it.
 export async function createTestApi(playGames?: PlayGamesClient) {
   const { client, database } = await createTestDatabase();
-  const { app, liveMatches } = buildTestApp(database, playGames);
+  const { app, liveMatches } = buildTestApp({ database, playGames });
   let guests = 0;
 
   const call = async ({ headers, token, ...options }: Call) =>

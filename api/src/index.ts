@@ -22,6 +22,7 @@ const app = buildApp({
   liveMatches,
   pingRedis: async () => redis.ping(),
   logger,
+  rateLimitRedis: redis,
   playGames:
     clientId !== undefined && clientSecret !== undefined
       ? { clientId, clientSecret }

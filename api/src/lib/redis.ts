@@ -6,8 +6,9 @@ export function createRedis(
   redisUrl: string,
   logger: FastifyBaseLogger,
 ): Redis {
-  // One retry, so a request fails fast while Redis is down instead of waiting for it.
+  // One retry and a time limit, so a request fails fast while Redis is down or stuck instead of waiting for it.
   const redis = new Redis(redisUrl, {
+    commandTimeout: 1000,
     lazyConnect: true,
     maxRetriesPerRequest: 1,
   });

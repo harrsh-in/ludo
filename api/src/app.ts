@@ -2,6 +2,7 @@ import type { Database } from './db';
 import type { LiveMatches } from './modules/matches/live-matches';
 import type { PlayGamesClient } from './modules/sessions/play-games';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
+import type { Redis } from 'ioredis';
 
 import { randomUUID } from 'node:crypto';
 
@@ -10,7 +11,7 @@ import websocket from '@fastify/websocket';
 import Fastify from 'fastify';
 
 import { handleError } from './lib/errors';
-import { perMinute } from './lib/per-minute';
+import { scopeLimit } from './lib/per-minute';
 import { healthRoutes, okStatus } from './modules/health/health.routes';
 import { matchSocketRoutes } from './modules/matches/match.socket';
 import { matchesRoutes } from './modules/matches/matches.routes';
@@ -29,6 +30,8 @@ interface AppDependencies {
   liveMatches: LiveMatches;
   pingRedis: () => Promise<unknown>;
   logger: FastifyBaseLogger;
+  // Where the rate limits are counted. Unset in tests, which count in memory.
+  rateLimitRedis?: Redis | undefined;
   // Unset until the Play Games client is set up, and then people play as guests only.
   playGames?: PlayGamesClient | undefined;
 }
@@ -39,6 +42,7 @@ export function buildApp({
   pingRedis,
   logger,
   playGames,
+  rateLimitRedis,
 }: AppDependencies): FastifyInstance {
   const app = Fastify({
     loggerInstance: logger,
@@ -58,11 +62,14 @@ export function buildApp({
     preClose: async () => liveMatches.stop(),
   });
   app.get('/live', () => okStatus);
-  app.register(healthRoutes, { database, pingRedis });
+  app.register(healthRoutes, { database, pingRedis, rateLimitRedis });
 
   // What the game asks. `/live` and `/health` stay outside, as monitors send no header.
   app.register(async (online) => {
-    await online.register(rateLimit, perMinute(maxRequestsPerMinute));
+    await online.register(
+      rateLimit,
+      scopeLimit(maxRequestsPerMinute, 'game', rateLimitRedis),
+    );
     online.addHook('onRequest', requireProtocol);
     online.register(signUpRoutes, { database });
     online.register(playGamesRoutes, { database, liveMatches, playGames });

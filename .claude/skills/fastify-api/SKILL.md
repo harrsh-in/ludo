@@ -22,7 +22,7 @@ Scope: `api/` only. Never apply to `mobile/`.
 - Sign in: a bearer token, of which only the hash is saved (`plugins/session.ts`).
 - Matches: live in the memory of one process and saved before anyone hears of a change (`modules/matches/live-match.ts`). No Redis and no second process for them.
 - WebSocket: `@fastify/websocket`, one route (`modules/matches/match.socket.ts`). Its guards run before the socket opens.
-- Redis: connected and checked by `/health`. Rate limits are counted in memory.
+- Redis: what lives for a short time, now the rate limit counts (`scopeLimit`). Requests pass while it is down, and `/health` fails.
 - Logger: one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
 - Errors: throw `AppError` (`src/lib/errors.ts`). Every error is `{code, message}`.
 - Layout: `modules/<domain>/*.routes.ts` and `*.service.ts`, plus `plugins/` and `lib/`. `engine/` holds the game rules as pure functions, ported from `mobile/` (`docs/ONLINE.md`).

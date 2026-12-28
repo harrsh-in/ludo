@@ -45,7 +45,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Holds codes, rate limits and a copy of the sessions. All of it can be lost, so nothing is written to disk.
+  # Holds what lives for a short time: the counts of the rate limits. All of it can be lost, so nothing is written to disk.
   redis:
     <<: *hardening
     image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2

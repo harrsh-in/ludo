@@ -20,7 +20,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | Need | Use |
 | --- | --- |
 | An expected error, input of a request | `AppError`, `parseInput` |
-| A rate limit, the tight one of sign up and join | `perMinute`, `strictLimit` |
+| A rate limit, the one of a scope, the tight one of sign up and join | `perMinute`, `scopeLimit`, `strictLimit` |
 | A route that needs a signed in player | the scope of `addSessionGuard` in `app.ts`, then `request.session` |
 | The app's protocol version | `requireProtocol` |
 | A person's name in a request | `playerName` |
