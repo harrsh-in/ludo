@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:ludo/core/layout.dart';
@@ -17,6 +18,12 @@ class SoundPlayer {
   Future<void> load() async {
     try {
       await SoLoud.instance.init();
+      // A speaker that is off takes a moment to start, so a sound comes late. It stays on while the app is in sight.
+      SoLoud.instance.setAudioDeviceIdleTimeout(null);
+      AppLifecycleListener(
+        onHide: () => SoLoud.instance.setAudioDeviceIdleTimeout(Duration.zero),
+        onShow: () => SoLoud.instance.setAudioDeviceIdleTimeout(null),
+      );
       for (final sound in Sound.values) {
         _clips[sound] = await SoLoud.instance.loadAsset(
           'assets/sounds/${sound.name}.wav',

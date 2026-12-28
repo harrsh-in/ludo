@@ -70,7 +70,7 @@ Next: the release on Google Play ([release.md](release.md)).
 - Text in the game uses simple words, for players of all ages (user choice).
 - Sound and vibration are two switches in Settings, with no button for them on any top bar (user choice).
 - The sounds are our own, written by `mobile/tool/make_sounds.dart`, except the die's roll (user choice).
-- The die's roll (`mobile/assets/sounds/roll.wav`) is a real recording (user choice): 3.06 s to 3.98 s of `freesound_community-diceeee-99427.mp3` from Pixabay, mono 22050 Hz, short fade in and out. [Pixabay Content License](https://pixabay.com/en/service/license/): use in an app is allowed, sharing the sound on its own is not.
+- The die's roll (`mobile/assets/sounds/roll.wav`) is a real recording (user choice): 3.17 s to 3.98 s of `freesound_community-diceeee-99427.mp3` from Pixabay, mono 22050 Hz, short fade in and out. [Pixabay Content License](https://pixabay.com/en/service/license/): use in an app is allowed, sharing the sound on its own is not.
 - A tune loops before a game and stops at the first die roll; no music in Settings (user choice). The rule is in `LUDO_UI_SPEC.md`, under Sounds.
 - The tune (`mobile/assets/sounds/music.wav`) is `ncone-gentle-melody-loop-643935.mp3` from Pixabay, same license. It is a 16 bit 44.1 kHz stereo WAV with the silence cut off both ends, as an MP3 leaves a gap in every loop.
 - Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).
