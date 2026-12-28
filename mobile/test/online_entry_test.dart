@@ -15,10 +15,16 @@ import 'app_harness.dart';
 import 'fake_server.dart';
 import 'matches.dart';
 
-// Secure storage that fails, as after the keys of the phone changed.
+// Secure storage that fails, as after the keys of the phone changed. Only [_readable] can still be read.
 class _BrokenSecrets extends MapBase<String, String> {
+  _BrokenSecrets([this._readable]);
+
+  final Map<String, String>? _readable;
+
   @override
-  String? operator [](Object? key) => throw PlatformException(code: 'keys');
+  String? operator [](Object? key) => _readable == null
+      ? throw PlatformException(code: 'keys')
+      : _readable[key];
 
   @override
   void operator []=(String key, String value) =>
@@ -192,6 +198,21 @@ void main() {
     server.isDown = true;
     await rename('Navya');
     expect((await readSession())?.name, 'Kiara');
+    await closeApp(tester);
+  });
+
+  testWidgets('a sent name that cannot be noted raises nothing', (
+    tester,
+  ) async {
+    await open(tester, secrets: signedIn);
+    FlutterSecureStorage.setMockInitialValues(_BrokenSecrets(signedIn));
+    await tap(tester, find.byTooltip('Settings'));
+    server.requests.clear();
+    await tap(tester, find.text('Your name'));
+    await tester.enterText(find.byType(TextField), 'Kiara');
+    await tester.pump();
+    await tap(tester, find.text('Save name'));
+    expect(server.requests, ['PATCH /players/me']);
     await closeApp(tester);
   });
 

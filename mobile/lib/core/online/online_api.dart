@@ -65,8 +65,8 @@ Future<void> sendNewName(String name) async {
   if (session == null) return;
   try {
     await _rename(session, name);
-  } on ApiError {
-    // Sent again by the next game made or joined, as the saved name still differs.
+  } on Exception {
+    // The server or the storage failed. Sent again by the next game made or joined, as the saved name still differs.
   }
 }
 
