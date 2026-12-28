@@ -68,19 +68,6 @@ describe('a session', () => {
     expect(response.json()).toMatchObject({ code: 'SIGNED_OUT' });
   });
 
-  it('ends with a logout', async () => {
-    const { token } = await api.signUp();
-    const left = await api.call({
-      method: 'DELETE',
-      token,
-      url: '/sessions/current',
-    });
-
-    expect(left.statusCode).toBe(204);
-    const next = await api.call({ token, url: '/players/me' });
-    expect(next.statusCode).toBe(401);
-  });
-
   it('keeps a hash of the token, and notes its use once a day', async () => {
     const { token } = await api.signUp();
     const lastUse = async () => {

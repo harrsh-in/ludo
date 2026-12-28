@@ -110,12 +110,6 @@ export class LiveMatch {
     }
   }
 
-  signOut(tokenHash: string): void {
-    for (const playerId of this.#connections.playersOf(tokenHash)) {
-      this.#drop(playerId, closeCodes.signedOut);
-    }
-  }
-
   // The server stops. The match goes on from what is saved.
   async stop(): Promise<void> {
     if (!this.#connections.isAnyoneOnline) {

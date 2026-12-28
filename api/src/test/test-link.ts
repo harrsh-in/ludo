@@ -2,7 +2,7 @@ import type { Link } from '../modules/matches/connections';
 import type { ServerMessage } from '../modules/matches/match-messages';
 
 // A socket that keeps what it is told.
-export function testLink(tokenHash = '') {
+export function testLink() {
   const messages: ServerMessage[] = [];
   const closedWith: number[] = [];
   return {
@@ -14,6 +14,5 @@ export function testLink(tokenHash = '') {
     send: (message) => {
       messages.push(message);
     },
-    tokenHash,
   } satisfies Link & Record<string, unknown>;
 }

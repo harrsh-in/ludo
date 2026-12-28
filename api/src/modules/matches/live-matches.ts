@@ -11,8 +11,6 @@ import { LiveMatch } from './live-match';
 export interface LiveMatches {
   // Undefined for a match that does not exist.
   find: (matchId: string) => Promise<LiveMatch | undefined>;
-  // Closes the sockets that a session opened.
-  signOut: (tokenHash: string) => Promise<void>;
   // Closes every socket, as the server stops.
   stop: () => Promise<void>;
 }
@@ -66,16 +64,6 @@ export function createLiveMatches(
   logger: FastifyBaseLogger,
 ): LiveMatches {
   const loaded = new Map<string, Promise<LiveMatch | undefined>>();
-  const forEachLoaded = async (action: (match: LiveMatch) => unknown) => {
-    await Promise.all(
-      [...loaded.values()].map(async (loading) => {
-        const match = await loading;
-        if (match) {
-          await action(match);
-        }
-      }),
-    );
-  };
   return {
     find: async (matchId) => {
       const known = loaded.get(matchId);
@@ -91,10 +79,10 @@ export function createLiveMatches(
       void loading.then((match) => match ?? forget(), forget);
       return loading;
     },
-    signOut: async (tokenHash) =>
-      forEachLoaded((match) => {
-        match.signOut(tokenHash);
-      }),
-    stop: async () => forEachLoaded(async (match) => match.stop()),
+    stop: async () => {
+      await Promise.all(
+        [...loaded.values()].map(async (loading) => (await loading)?.stop()),
+      );
+    },
   };
 }

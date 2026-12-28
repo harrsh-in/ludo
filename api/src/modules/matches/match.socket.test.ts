@@ -395,16 +395,17 @@ describe('people', () => {
     expect(first.closedWith).toEqual([4001]);
   });
 
-  it.each([{ path: '/sessions/current' }, { path: '/players/me' }])(
-    'who $path lose their socket',
-    async ({ path }) => {
-      const { rohan } = await seated(await running());
-      await api.call({ method: 'DELETE', token: guest.token, url: path });
-      await until(() => rohan.closedWith.length > 0);
+  it('who delete their profile lose their socket', async () => {
+    const { rohan } = await seated(await running());
+    await api.call({
+      method: 'DELETE',
+      token: guest.token,
+      url: '/players/me',
+    });
+    await until(() => rohan.closedWith.length > 0);
 
-      expect(rohan.closedWith).toEqual([4004]);
-    },
-  );
+    expect(rohan.closedWith).toEqual([4004]);
+  });
 
   it('get no socket for a match they are not in', async () => {
     const matchId = await running();

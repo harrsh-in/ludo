@@ -10,7 +10,6 @@ import { toPlayer } from '../players/player';
 
 export interface Session {
   player: Player;
-  tokenHash: string;
 }
 
 // How often the last use of a session is written down.
@@ -52,16 +51,5 @@ export async function findSession(
       .set({ lastUsedAt: new Date() })
       .where(isThisSession);
   }
-  return { player: toPlayer(found.player), tokenHash };
-}
-
-// The record stays, with a token nobody has, so the last use of the profile is still known to the cleanup.
-export async function endSession(
-  database: Database,
-  tokenHash: string,
-): Promise<void> {
-  await database
-    .update(sessions)
-    .set({ lastUsedAt: new Date(), tokenHash: hashOf(drawToken()) })
-    .where(eq(sessions.tokenHash, tokenHash));
+  return { player: toPlayer(found.player) };
 }

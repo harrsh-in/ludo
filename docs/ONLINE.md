@@ -72,7 +72,6 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 | `PATCH /players/me` | `{name}` | `{player}` | |
 | `DELETE /players/me` | | 204 | |
 | `POST /sessions/play-games` | `{authCode, name}` | `{player, token}` | 401 `PLAY_GAMES_REFUSED`, 409 `IN_A_MATCH` |
-| `DELETE /sessions/current` | | 204 | |
 | `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
 | `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
 | `GET /matches/current` | | `{matchId}`, or `{matchId: null}` | |
@@ -109,7 +108,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - The seat comes from the login, never from the message.
 - `version` goes up by 1 at every save. An action with another version, in a wrong phase, or from the wrong person is ignored, with no error. This covers double taps.
 - A message that does not fit its zod schema: `error`, and nothing changes.
-- Close codes: 1012 server restarts, 1008 too many messages, 4001 opened on another phone, 4002 removed by the host, 4003 left for good, 4004 signed out or profile deleted. A message over 1024 bytes closes with 1009, and the phone connects again.
+- Close codes: 1012 server restarts, 1008 too many messages, 4001 opened on another phone, 4002 removed by the host, 4003 left for good, 4004 profile deleted. A message over 1024 bytes closes with 1009, and the phone connects again.
 - The phone connects again after any other close, and after 1012. Never after 1008, 4001, 4002, 4003 and 4004.
 
 ### Limits
@@ -128,4 +127,3 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 | `match_players` | `match_id` + `player_id` (primary key, both cascade), `color` (null until picked), `joined_at`, `removed_at` |
 
 - `color` is unique in a match among people who are not removed.
-- A logout keeps the session record with a token nobody has, so the last use of a profile is still known to the 12 month cleanup.

@@ -15,10 +15,7 @@ import { healthRoutes, okStatus } from './modules/health/health.routes';
 import { matchSocketRoutes } from './modules/matches/match.socket';
 import { matchesRoutes } from './modules/matches/matches.routes';
 import { playersRoutes, signUpRoutes } from './modules/players/players.routes';
-import {
-  playGamesRoutes,
-  sessionsRoutes,
-} from './modules/sessions/sessions.routes';
+import { playGamesRoutes } from './modules/sessions/sessions.routes';
 import { requireProtocol } from './plugins/protocol';
 import { addSessionGuard } from './plugins/session';
 
@@ -75,11 +72,6 @@ export function buildApp({
         database,
         liveMatches,
         prefix: '/players',
-      });
-      signedIn.register(sessionsRoutes, {
-        database,
-        liveMatches,
-        prefix: '/sessions',
       });
       signedIn.register(matchSocketRoutes, {
         liveMatches,

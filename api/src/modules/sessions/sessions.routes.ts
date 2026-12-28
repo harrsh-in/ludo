@@ -10,7 +10,6 @@ import { strictLimit } from '../../lib/per-minute';
 import { requestSession } from '../../plugins/session';
 import { playerName } from '../players/player';
 import { playGamesRefused, readPlayGamesId } from './play-games';
-import { endSession } from './sessions.service';
 import { signInWithPlayGames } from './sign-in';
 
 const playGamesBody = z.object({
@@ -36,19 +35,6 @@ export const playGamesRoutes: FastifyPluginCallback<{
       playGamesId,
       session,
     });
-  });
-  done();
-};
-
-export const sessionsRoutes: FastifyPluginCallback<{
-  database: Database;
-  liveMatches: LiveMatches;
-}> = (fastify, { database, liveMatches }, done) => {
-  fastify.delete('/current', async (request, reply) => {
-    const { tokenHash } = request.session;
-    await endSession(database, tokenHash);
-    await liveMatches.signOut(tokenHash);
-    return reply.code(204).send();
   });
   done();
 };

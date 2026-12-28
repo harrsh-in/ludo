@@ -6,8 +6,6 @@ import { closeCodes } from './match-messages';
 export interface Link {
   close: (code: number) => void;
   send: (message: ServerMessage) => void;
-  // Of the session that opened it, to close it at its logout.
-  tokenHash: string;
 }
 
 // Who of a match is online, one socket for each person.
@@ -44,12 +42,6 @@ export class Connections {
     for (const playerId of this.#links.keys()) {
       this.drop(playerId, code);
     }
-  }
-
-  playersOf(tokenHash: string): string[] {
-    return [...this.#links]
-      .filter(([, link]) => link.tokenHash === tokenHash)
-      .map(([playerId]) => playerId);
   }
 
   send(message: ServerMessage): void {

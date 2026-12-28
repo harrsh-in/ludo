@@ -88,7 +88,7 @@ function serve(socket: WebSocket, request: FastifyRequest): void {
   const {
     liveMatch,
     log,
-    session: { player, tokenHash },
+    session: { player },
   } = request;
   const send = (message: ServerMessage) => {
     socket.send(JSON.stringify(message));
@@ -98,7 +98,6 @@ function serve(socket: WebSocket, request: FastifyRequest): void {
       socket.close(code);
     },
     send,
-    tokenHash,
   };
   const receive = async (text: string) => {
     try {
