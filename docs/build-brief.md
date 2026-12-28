@@ -20,9 +20,9 @@ The scope of the game, taken from the co-developer's prompt, and the decisions o
 
 This scope is v1.
 
-## v2, later
+## v2
 
-Online multiplayer, once v1 is settled (user choice). Nothing is built for it now.
+Online multiplayer next to the offline game, being built (user choice). See [ONLINE.md](ONLINE.md).
 
 ## Must hold
 
@@ -57,7 +57,7 @@ Next: the release on Google Play ([release.md](release.md)).
 ## Decisions so far
 
 - Riverpod and go_router stay (user choice).
-- `api/` and `web/` stay, but v1 does not use them (user choice). `api/` is the base for v2.
+- `api/` and `web/` stay, though v1 does not use them (user choice). `api/` is the server of v2.
 - Android only.
 - Layout of `mobile/lib/`: `engine/` for the pure Dart rules, `core/` for what screens share, `features/<screen>/` for each screen, with the state of the match in `features/game/`.
 - The first start asks for the player's name. It is saved on the phone and changed only in Settings (user choice).

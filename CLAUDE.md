@@ -2,11 +2,12 @@
 
 ## The game
 
-Ludo, an Android game in Flutter. v1 is offline. Online multiplayer is v2, later: build nothing for it now. Before any plan or code of the game, read:
+Ludo, an Android game in Flutter. v1 is offline. v2, being built, adds online multiplayer next to the offline game. Before any plan or code of the game, read:
 
 - `docs/LUDO_RULES.md`: what the game does.
 - `docs/LUDO_UI_SPEC.md`: how it looks.
 - `docs/build-brief.md`: scope, build order and project decisions.
+- `docs/ONLINE.md`: online play, its decisions and the contract of the server.
 
 Do not edit the two specs without the user. A spec that is unclear or wrong: ask, do not guess.
 
@@ -16,7 +17,7 @@ Best practices and industry standards decide the architecture, packages and code
 
 - Three folders, not a monorepo. Before any plan or edit in `api/` or `mobile/`, open its `CLAUDE.md` with the built-in Read tool. A read with Serena does not count: it loads neither those rules nor the `fastify-api` skill.
 - `mobile/`: the game, Flutter for Android. Own lints in `mobile/analysis_options.yaml`.
-- `api/`: an empty Fastify API (TypeScript), one pnpm package with its own Docker, ESLint, Prettier, TypeScript and Drizzle config. v1 of the game does not use it, it is the base for v2. Skill: `fastify-api`.
+- `api/`: the Fastify API (TypeScript) of online play, one pnpm package with its own Docker, ESLint, Prettier, TypeScript and Drizzle config. The offline game does not use it. Skill: `fastify-api`.
 - `web/`: the pages of `https://ludo.harrsh.com`. Plain HTML and CSS in `web/public/`, no framework and no JavaScript. The nginx of the server serves them (`api/nginx/ludo.conf`), and a deploy copies them there.
 - Run the app (release build): `bash scripts/dev.sh`. Hot reload (debug build): `bash scripts/dev.sh --hot`.
 - Full gate for the API and Flutter: `bash scripts/check.sh`.

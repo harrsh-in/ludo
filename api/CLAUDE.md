@@ -2,7 +2,7 @@
 
 Ignore `mobile/`. It is the Flutter app.
 
-v1 of the game is offline and does not use this API. It is an empty server with health checks, kept for online multiplayer in v2 (user choice). Change it only when the user asks.
+The server of online play (v2, `../docs/ONLINE.md`). The offline game does not use it. Change it only when the user asks.
 
 ## Always enforced
 
@@ -21,3 +21,8 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | An expected error, input of a request | `AppError`, `parseInput` |
 | A rate limit | `perMinute` |
 | Tests: app, database, quiet logger | `buildTestApp`, `createTestDatabase`, `testLogger` |
+| Moves, captures, places, turns, a seat given to a bot | `engine/ludo-match.ts` |
+| Board numbers, seat colors, safe squares | `engine/board.ts` |
+| The turn, bot steps and their times | `engine/turn.ts`, `engine/step-times.ts` |
+| Randomness of a match | `engine/secure-random.ts` |
+| Tests: a match, the cases shared with the app | `matchOf`, `engineCases` |

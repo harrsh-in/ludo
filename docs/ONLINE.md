@@ -1,0 +1,108 @@
+# Online play
+
+The one source of truth for online play (v2). The game rules are in [LUDO_RULES.md](LUDO_RULES.md). One word per thing: `match` in code, tables and addresses, "game" in text for players.
+
+## User decisions
+
+- Guest play, and optional Google login. No email and password login.
+- Google login keeps only the profile: same name and running game on a new phone.
+- Join by link or 6 digit code, one code per game for everyone. No games with strangers.
+- Bots fill empty seats and are marked as bots.
+- 20 seconds to act. After that a bot plays that turn only. The next turn waits for the player again.
+- The host can remove a player during a game. A bot then plays that seat to the end.
+- Host away for 60 seconds: the next online player becomes host and stays host.
+- Everyone away: the game pauses, and is deleted after 24 hours.
+- No chat of any kind, emojis included.
+- Play Store audience: 13 and above.
+
+## Smaller choices
+
+- The 20 seconds count for each tap needed (a roll, or a token pick). When they run out, the bot plays the rest of that turn, bonus rolls included.
+- A game needs at least 2 people and has at most 4. Each picks a free color in the lobby, as no color is preset. Bots take the rest.
+- The code works only in the lobby. It is removed when the game starts.
+- One open game (lobby or playing) per person.
+- Closing the screen keeps the seat. Home shows a card to return. "Leave for good" gives the seat to a bot, or frees it in the lobby.
+- A removed player cannot join that game again.
+- A seat that becomes a bot takes a free name of Kabir, Rohan, Kiara, Navya.
+- "Play Again" (host only) brings the people who are online back to the lobby, with a new code.
+- The last person leaves for good: the game is deleted.
+- A profile unused for 12 months is deleted.
+
+## Rules in two places
+
+- The offline game plays by the Dart rules (`mobile/lib/engine`), the server by their TypeScript port (`api/src/engine`).
+- [engine-cases.json](engine-cases.json) holds the step times and the test cases that must pass in both.
+- After a change of the rules or a step time: `cd mobile && flutter test tool/engine_cases_test.dart`, then `bash scripts/check.sh`.
+
+## Contract
+
+### Every request
+
+- Header `X-Ludo-Protocol: 1`. Lower than the server accepts: 426 `UPDATE_REQUIRED`. Not asked on `/live` and `/health`.
+- Header `Authorization: Bearer <token>`, except on `POST /players`. On `POST /sessions/google` it is optional. Missing or wrong: 401 `SIGNED_OUT`.
+- Errors are `{code, message}` through `AppError`.
+
+### HTTP
+
+| Request | Body | Answer | Errors |
+| --- | --- | --- | --- |
+| `POST /players` | `{name}` | 201 `{player, token}` | |
+| `GET /players/me` | | `{player}` | |
+| `PATCH /players/me` | `{name}` | `{player}` | |
+| `DELETE /players/me` | | 204 | |
+| `POST /sessions/google` | `{idToken, name}` | `{player, token}` | 401 `GOOGLE_REFUSED`, 409 `IN_A_MATCH` |
+| `DELETE /sessions/current` | | 204 | |
+| `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
+| `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
+| `GET /matches/current` | | `{matchId}`, or `{matchId: null}` | |
+| `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |
+
+- `player` is `{id, name, hasGoogle}`.
+- `name`: trimmed, 1 to 14 characters, as `playerNameMaxLength` in `mobile/lib/core/player_name.dart`.
+- `code`: exactly 6 digits, as text, as it can start with 0.
+- A started or unknown code gives the same `CODE_NOT_FOUND`.
+
+### Phone to server, on the socket
+
+- Lobby: `{type: "pickColor", color}`, `{type: "start"}` (host).
+- Game: `{type: "roll", version}`, `{type: "move", version, token}`.
+- Both: `{type: "removePlayer", playerId}` (host), `{type: "leave"}`.
+- After the end: `{type: "playAgain"}` (host).
+
+### Server to phone, on the socket
+
+- `{type: "lobby", code, hostId, people}`
+- `{type: "turn", version, phase, match, after, token, die, waitMs, timeLeftMs, isBotPlaying, hostId, people}`
+- `{type: "error", code, message}`
+- `people`: `[{playerId, name, color, isOnline}]`. `color` is null until picked.
+- A color is `RED`, `GREEN`, `YELLOW` or `BLUE`, as in the saved form.
+- `phase`: the names of `TurnPhase` in `mobile/lib/features/game/turn_phase.dart`.
+- `match` and `after`: the saved form of [LUDO_RULES.md](LUDO_RULES.md) section 9. `after` is null unless a roll or move is under way.
+- `waitMs`: what is left of this step, or null while it waits for a tap. `timeLeftMs`: what is left of the 20 seconds, or null.
+- `isBotPlaying`: the 20 seconds ran out, and a bot plays this turn for the person.
+- On connect, the server sends one `lobby` or `turn` message at once.
+
+### Rules of the socket
+
+- The seat comes from the login, never from the message.
+- `version` goes up by 1 at every save. An action with another version, in a wrong phase, or from the wrong person is ignored, with no error. This covers double taps.
+- A message that does not fit its zod schema: `error`, and nothing changes.
+- Close codes: 1012 server restarts, 1008 too many messages, 4001 opened on another phone, 4002 removed by the host, 4003 left for good, 4004 signed out or profile deleted.
+- The phone connects again after any other close, and after 1012. Never after 1008, 4001, 4002, 4003 and 4004.
+
+### Limits
+
+- `POST /players`, `POST /sessions/google`, `POST /matches`, `POST /matches/join`: 10 a minute for each address. All other requests: 60.
+- Socket: message size at most 1024 bytes, at most 20 messages in 10 seconds.
+- Ping every 30 seconds. No pong until the next ping: the server ends the socket.
+
+### Tables
+
+| Table | Columns |
+| --- | --- |
+| `players` | `id` uuid, `name`, `google_subject` (unique, null for a guest), `created_at` |
+| `sessions` | `token_hash` (primary key), `player_id` (cascade), `created_at`, `last_used_at` |
+| `matches` | `id` uuid, `code` (unique, null once started), `status` (`lobby`, `playing`, `finished`), `host_id`, `state` jsonb (null in the lobby), `version`, `last_active_at` |
+| `match_players` | `match_id` + `player_id` (primary key, both cascade), `color` (null until picked), `joined_at`, `removed_at` |
+
+- `color` is unique in a match among people who are not removed.

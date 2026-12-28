@@ -1,7 +1,8 @@
 # Ludo
 
-Offline Ludo game for Android. Built, with Settings, sounds, our own icon and the Play Store text and images. Next is the release on Google Play. Folders: `mobile/` (the game), `api/` and `web/` (kept, not used by v1; `api/` is the base for v2).
+Ludo game for Android. v1, the offline game, is built, with Settings, sounds, our own icon and the Play Store text and images; its release on Google Play is next. v2, online play, is being built in phases. Folders: `mobile/` (the game), `api/` (server of online play), `web/` (web pages).
 
+- Online play, its decisions, contract and shared rule cases: `docs/ONLINE.md`
 - What the game does and looks like: `docs/LUDO_RULES.md`, `docs/LUDO_UI_SPEC.md`
 - Scope, build order, open points: `docs/build-brief.md`
 - Project, git and names: `mem:decisions`

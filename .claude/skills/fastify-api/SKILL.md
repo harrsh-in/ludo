@@ -22,7 +22,7 @@ Scope: `api/` only. Never apply to `mobile/`.
 - Redis: connected and checked by `/health`. Rate limits are counted in memory.
 - Logger: one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
 - Errors: throw `AppError` (`src/lib/errors.ts`). Every error is `{code, message}`.
-- Layout: `modules/<domain>/*.routes.ts` and `*.service.ts`, plus `plugins/` and `lib/`.
+- Layout: `modules/<domain>/*.routes.ts` and `*.service.ts`, plus `plugins/` and `lib/`. `engine/` holds the game rules as pure functions, ported from `mobile/` (`docs/ONLINE.md`).
 - Tests: vitest, files next to the code (`*.test.ts`). SQL runs on PGlite, a Postgres inside the test process (`src/test/test-database.ts`).
 - Not built: auth, request schemas, response envelope, database plugin. Add them when a task needs them.
 
