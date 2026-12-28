@@ -1,34 +1,7 @@
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/new_game/bot_names.dart';
-
-// One player of the game being set up.
-class Player {
-  const Player({
-    required this.defaultName,
-    required this.name,
-    this.botName = '',
-    this.isBot = false,
-    this.color,
-  });
-
-  // Used when the name is left blank.
-  final String defaultName;
-  final String name;
-  final String botName;
-  final bool isBot;
-  // What a person picked. A bot holds none: see NewGame.colorOf.
-  final SeatColor? color;
-
-  Player copyWith({required SeatColor? color, String? name, bool? isBot}) =>
-      Player(
-        defaultName: defaultName,
-        name: name ?? this.name,
-        botName: botName,
-        isBot: isBot ?? this.isBot,
-        color: color,
-      );
-}
+import 'package:ludo/features/new_game/player.dart';
 
 // Who plays, before the game starts. The first player is the one of this phone and is never a bot.
 class NewGame {
@@ -38,12 +11,8 @@ class NewGame {
   factory NewGame.start(String playerName, List<String> botNames) => NewGame([
     Player(defaultName: playerName, name: playerName),
     for (final (index, botName) in botNames.indexed)
-      Player(
-        defaultName: 'Player ${index + 2}',
-        name: 'Player ${index + 2}',
-        botName: botName,
-        isBot: true,
-      ),
+      if ('Player ${index + 2}' case final name)
+        Player(defaultName: name, name: name, botName: botName, isBot: true),
   ]);
 
   final List<Player> players;

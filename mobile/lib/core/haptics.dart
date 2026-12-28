@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/saved_switch.dart';
+import 'package:ludo/core/switch_notifier.dart';
 
 final hapticsSwitch = SavedSwitch('haptic_feedback');
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/haptics.dart';
 import 'package:ludo/core/save_or_tell.dart';
-import 'package:ludo/core/saved_switch.dart';
+import 'package:ludo/core/switch_notifier.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/features/settings/setting_card.dart';
 import 'package:material_ui/material_ui.dart';
