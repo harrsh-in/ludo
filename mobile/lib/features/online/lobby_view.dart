@@ -7,6 +7,7 @@ import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/core/save_or_tell.dart';
+import 'package:ludo/core/start_words.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/web_address.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
@@ -63,7 +64,7 @@ class LobbyView extends ConsumerWidget {
     final reason = people.length < 2
         ? 'Wait for a friend to join.'
         : people.any((person) => person.color == null)
-        ? 'Every player needs a color to start.'
+        ? colorNeededWords
         : null;
     final muted = captionStyle.copyWith(color: context.colors.muted);
     return PopScope<Object?>(
@@ -93,7 +94,7 @@ class LobbyView extends ConsumerWidget {
               if (reason != null)
                 Text(reason, style: muted, textAlign: TextAlign.center),
               MainButton(
-                'Start Game',
+                startGameLabel,
                 onPressed: reason == null && !isLost
                     ? widgetRef.read(roomProvider(matchId).notifier).start
                     : null,

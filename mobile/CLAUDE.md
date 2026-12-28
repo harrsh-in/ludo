@@ -59,6 +59,7 @@ Before new UI or logic, check this table, then `lib/`.
 | Words of a turn, a token's place     | `features/game/turn_text.dart`          |
 | A finished player's place            | `RankBadge`                             |
 | The rules button                     | `HowToPlayButton`, `showHowToPlay`      |
+| Words that two screens show          | `core/start_words.dart`, `core/online/online_words.dart`, else a constant of the screen or sheet they name |
 | A screen that fits with no scrolling | `AppScreen.fixed`                       |
 | Randomness                           | `SecureGameRng`                         |
 | A question before leaving or losing  | `askToConfirm`, `askToChoose`           |

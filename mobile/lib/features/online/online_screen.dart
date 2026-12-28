@@ -64,7 +64,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
 
   @override
   Widget build(BuildContext context) => AppScreen(
-    appBar: const BackBar(Text('Play Online')),
+    appBar: const BackBar(Text(playOnlineTitle)),
     children: [
       MainButton(
         'Create Game',

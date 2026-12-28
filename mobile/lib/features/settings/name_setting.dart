@@ -9,6 +9,8 @@ import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/features/settings/setting_row.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _changeName = 'Change name';
+
 // The name of the profile. A tap changes it.
 class NameSetting extends ConsumerWidget {
   const NameSetting({super.key});
@@ -19,7 +21,7 @@ class NameSetting extends ConsumerWidget {
     final name = widgetRef.read(playerNameProvider);
     showAppSheet(
       context,
-      title: 'Change name',
+      title: _changeName,
       builder: (sheetContext) => NameForm(
         initialName: name,
         onSave: (newName) async {
@@ -42,7 +44,7 @@ class NameSetting extends ConsumerWidget {
       trailing: const Icon(
         Icons.edit_outlined,
         size: smallIconSize,
-        semanticLabel: 'Change name',
+        semanticLabel: _changeName,
       ),
     ),
   );

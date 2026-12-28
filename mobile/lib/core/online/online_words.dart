@@ -2,6 +2,7 @@ import 'package:ludo/core/online/api_error.dart';
 
 // Words that more than one online screen shows.
 const onlineTitle = 'Online Game';
+const playOnlineTitle = 'Play Online';
 const reconnectingWords = 'Reconnecting...';
 const awayWord = 'Away';
 

@@ -4,6 +4,7 @@ import 'package:ludo/features/game/turn.dart';
 import 'package:ludo/features/game/turn_phase.dart';
 
 // The words of a turn (docs/LUDO_UI_SPEC.md, screen 3).
+const gameOverTitle = 'Game Over';
 const _noMoves = 'No move';
 const _threeSixes = 'Three 6s! Turn lost';
 
@@ -27,7 +28,7 @@ String promptOf(Turn turn) {
     TurnPhase.checkingMoves || TurnPhase.moving => 'Moving...',
     TurnPhase.waitingForToken when active.isBot => '${active.name} picking...',
     TurnPhase.waitingForToken => 'Pick a token',
-    TurnPhase.gameOver => 'Game Over',
+    TurnPhase.gameOver => gameOverTitle,
   };
 }
 

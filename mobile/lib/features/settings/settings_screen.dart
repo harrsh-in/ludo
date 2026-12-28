@@ -11,12 +11,14 @@ import 'package:ludo/features/settings/switch_setting.dart';
 import 'package:ludo/features/settings/theme_setting.dart';
 import 'package:material_ui/material_ui.dart';
 
+const settingsTitle = 'Settings';
+
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) => AppScreen(
-    appBar: const BackBar(Text('Settings')),
+    appBar: const BackBar(Text(settingsTitle)),
     children: [
       const NameSetting(),
       const ThemeSetting(),

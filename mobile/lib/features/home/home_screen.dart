@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
@@ -16,6 +17,7 @@ import 'package:ludo/features/home/home_die.dart';
 import 'package:ludo/features/home/online_card.dart';
 import 'package:ludo/features/home/resume_card.dart';
 import 'package:ludo/features/online/my_match_provider.dart';
+import 'package:ludo/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -35,7 +37,7 @@ class HomeScreen extends ConsumerWidget {
         OnlineCard(online)
       else
         MainButton(
-          'Play Online',
+          playOnlineTitle,
           secondary: true,
           onPressed: () => context.pushNamed(AppRoute.online.name),
         ),
@@ -45,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           HapticIconButton(
             icon: Icons.settings_outlined,
-            tooltip: 'Settings',
+            tooltip: settingsTitle,
             onPressed: () => context.pushNamed(AppRoute.settings.name),
           ),
           HowToPlayButton(onPressed: () => showHowToPlay(context)),

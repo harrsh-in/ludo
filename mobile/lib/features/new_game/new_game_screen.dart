@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/start_words.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
@@ -30,12 +31,12 @@ class NewGameScreen extends ConsumerWidget {
         children: [
           if (!canStart)
             Text(
-              'Every player needs a color to start.',
+              colorNeededWords,
               style: captionStyle.copyWith(color: context.colors.muted),
               textAlign: TextAlign.center,
             ),
           MainButton(
-            'Start Game',
+            startGameLabel,
             onPressed: canStart ? () => _start(context, widgetRef) : null,
           ),
         ],

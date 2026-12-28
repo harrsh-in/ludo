@@ -14,9 +14,11 @@ const _rules = [
   'Get all 4 tokens Home to win. The others play on for 2nd and 3rd.',
 ];
 
+const howToPlayTitle = 'How to play';
+
 Future<void> showHowToPlay(BuildContext context) => showAppSheet(
   context,
-  title: 'How to play',
+  title: howToPlayTitle,
   builder: (_) => const _HowToPlay(),
 );
 

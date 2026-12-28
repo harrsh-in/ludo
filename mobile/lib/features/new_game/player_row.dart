@@ -97,7 +97,7 @@ class _PlayerRowState extends ConsumerState<PlayerRow> {
                   ),
                 Text(
                   seatColor?.label ??
-                      (player.isBot ? 'Takes a free color' : 'Pick a color'),
+                      (player.isBot ? 'Takes a free color' : pickColorWords),
                   style: captionStyle.copyWith(color: colors.muted),
                 ),
               ],

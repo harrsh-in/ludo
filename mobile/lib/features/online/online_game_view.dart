@@ -49,7 +49,7 @@ class OnlineGameView extends ConsumerWidget {
         if (isHost && hasOthers)
           HapticIconButton(
             icon: Icons.person_remove_outlined,
-            tooltip: 'Remove a player',
+            tooltip: removePlayerTitle,
             onPressed: () => showRemovePlayerSheet(context, widgetRef, matchId),
           ),
       ],

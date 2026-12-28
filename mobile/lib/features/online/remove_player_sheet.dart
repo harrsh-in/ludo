@@ -7,6 +7,8 @@ import 'package:ludo/features/online/person_row.dart';
 import 'package:ludo/features/online/room_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
+const removePlayerTitle = 'Remove a player';
+
 // The host picks the player to remove from a game under way. [pageRef] is of the game screen, which asks once the sheet is closed.
 Future<void> showRemovePlayerSheet(
   BuildContext context,
@@ -14,7 +16,7 @@ Future<void> showRemovePlayerSheet(
   String matchId,
 ) => showAppSheet(
   context,
-  title: 'Remove a player',
+  title: removePlayerTitle,
   builder: (sheetContext) => Consumer(
     builder: (_, widgetRef, _) {
       final room = widgetRef.watch(roomProvider(matchId));
