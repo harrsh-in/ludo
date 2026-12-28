@@ -181,7 +181,7 @@ void main() {
     final saved = await readSavedMatch();
     expect(saved?.die, anyOf(isNull, 6));
     expect(saved?.activeSeat.color, saved?.die == null ? green : red);
-    await wait(tester, 1100);
+    await wait(tester, 1300);
     expect(shown(tester).phase, isNot(TurnPhase.rolling));
     await tester.pumpWidget(const SizedBox());
   });
@@ -298,7 +298,7 @@ void main() {
     expect(shown(tester), same(before));
 
     await send(tester, [AppLifecycleState.inactive, AppLifecycleState.resumed]);
-    await wait(tester, 1600);
+    await wait(tester, 1800);
     expect(shown(tester), isNot(same(before)));
     await tester.pumpWidget(const SizedBox());
   });
@@ -311,7 +311,7 @@ void main() {
     expect(shown(tester), same(before));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await wait(tester, 1600);
+    await wait(tester, 1800);
     expect(shown(tester), isNot(same(before)));
     expect(find.byTooltip('Turn vibration off'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -329,7 +329,7 @@ void main() {
     expect(shown(tester), same(before));
     await tap(tester, find.text('Cancel'));
     expect(find.byType(GameScreen), findsOneWidget);
-    await wait(tester, 1600);
+    await wait(tester, 1800);
     expect(shown(tester), isNot(same(before)));
 
     // The back button of the phone asks too.

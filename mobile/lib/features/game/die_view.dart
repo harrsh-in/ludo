@@ -1,8 +1,8 @@
-import 'package:ludo/features/game/die_painter.dart';
-import 'package:ludo/features/game/die_spin.dart';
+import 'package:ludo/core/die_throw.dart';
+import 'package:ludo/core/widgets/die_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The die, resting on [value]. It tumbles to it when a roll starts, over [rollTime].
+// The die in its box, resting on [value]. It is thrown to it where it stands when a roll starts, over [rollTime].
 class DieView extends StatefulWidget {
   const DieView({
     required this.value,
@@ -22,14 +22,14 @@ class DieView extends StatefulWidget {
 
 class _DieViewState extends State<DieView> with SingleTickerProviderStateMixin {
   late final _roll = AnimationController(vsync: this, value: 1);
-  late var _spin = DieSpin.still(widget.value ?? 1);
+  late var _die = DieThrow.still(widget.value ?? 1);
 
   @override
   void didUpdateWidget(DieView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if ((widget.value, widget.rollTime) case (final value?, final rollTime?)
         when oldWidget.rollTime == null) {
-      _spin = DieSpin.roll(oldWidget.value ?? 1, value);
+      _die = DieThrow(oldWidget.value ?? 1, value);
       _roll
         ..duration = rollTime
         ..forward(from: 0);
@@ -45,6 +45,6 @@ class _DieViewState extends State<DieView> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(widget.size),
-    painter: DiePainter(spin: _spin, roll: _roll),
+    painter: DiePainter(die: _die, progress: _roll),
   );
 }

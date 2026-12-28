@@ -44,6 +44,7 @@ Before new UI or logic, check this table, then `lib/`.
 | A token as a pin                     | `PinPainter`, `pinBox`                  |
 | What swings to ask for attention     | `features/game/swinging.dart`           |
 | The board drawing, its small icon    | `BoardPainter`, `BoardMark`             |
+| A die: its throw, its drawing        | `DieThrow`, `DiePainter`                |
 | A place on the board                 | `core/board_places.dart`                |
 | Tokens on a square, a tap on them    | `features/game/token_spots.dart`        |
 | Words of a turn, a token's place     | `features/game/turn_text.dart`          |

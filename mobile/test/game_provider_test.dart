@@ -45,7 +45,7 @@ void main() {
     game().roll();
     expect(turn().phase, TurnPhase.rolling);
     expect(turn().die, 3);
-    expect(turn().wait, between(1000, 1600));
+    expect(turn().wait, between(700, 900));
     // The result is decided, but not shown yet.
     expect(turn().match.activeSeat.color, red);
     expect(turn().latest.activeSeat.color, green);

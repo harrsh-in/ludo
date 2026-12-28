@@ -8,7 +8,7 @@ This document defines the complete visual design, screen flow, responsive layout
 
 1. **Classic Indian Cardboard Board First:** The 15×15 board looks like the nostalgic white Ludo board every Indian grew up with—crisp white track squares, bold primary Red/Green/Yellow/Blue yards, thin dark borders, and classic star icons on safe cells. No neon, no clutter, no heavy gradients.
 2. **Minimal Surrounding Chrome:** Keep headers, chips, and buttons calm, flat, and lightweight so the board and the shared dice are the undisputed focal points.
-3. **The layout of the popular Ludo games:** The board is as wide as the phone. A small **3D tumbling die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
+3. **The layout of the popular Ludo games:** The board is as wide as the phone. A small **3D die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
 4. **Always-On Bottom Banner Ad Safety:** Reserve a dedicated, isolated banner slot pinned to the very bottom edge of the screen with clean spacing (`>= 12dp`) separating it from the dice tap zone to prevent accidental taps.
 5. **Simple words:** people of all ages play. Use short, everyday words.
 
@@ -130,7 +130,7 @@ Designed strictly for portrait phones so **every element is visible at once with
   - `"<bot name> is rolling..."`, for example `"Alice is rolling..."` (subtle)
 
 #### 3D Die Box
-- Only the box of the player to play holds the **3D animated cube** (`~40dp`), tinted and framed in that color. The other boxes are empty.
+- Only the box of the player to play holds the **3D cube** (`~40dp`), tinted and framed in that color. The other boxes are empty. A roll throws the die inside that box (section 5).
 - When a person has to roll, an arrow bounces beside the box. A tap on the corner rolls. Bot turns take no tap.
 - No prompt text on screen. A screen reader hears it, for example `"Player 1 • Tap to roll"`.
 
@@ -145,22 +145,18 @@ Minimal celebratory summary card:
 
 ---
 
-## 5. Pure Flutter 3D Tumbling Dice Specification
+## 5. 3D Dice Throw Specification
 
-Build a **real 6-sided 3D cube** using pure Flutter `Transform` + `Matrix4` with perspective (`setEntry(3, 2, 0.001)`) — **zero external animation packages required**.
+A **real 6-sided 3D cube** with round edges, drawn in pure Flutter with perspective (`setEntry(3, 2, 0.001)`), seen straight from above and lit from the top left. **No animation package.**
 
 ### Animation Behavior
-1. **Truth first:** Before starting the animation, call `SecureGameRng.rollDice()` to obtain the exact `targetValue` (`1..6`).
-2. **Smooth start from previous face:** Start rotation from the cube's **previous resting angle** (`lastValue`).
-3. **Random multi-axis spin path (all 6 faces visible):** Using `Random.secure()`, add:
-   - `2` to `4` full `360°` rotations on **X** (random sign `+` or `-`)
-   - `2` to `4` full `360°` rotations on **Y** (random sign `+` or `-`)
-   - `1` to `2` full `360°` rotations on **Z** (random sign `+` or `-`)
-   - Plus the exact final `(targetX, targetY, 0)` orientation required to bring `targetValue` flat to the front.
-4. **Duration & Strictly Non-Overshooting Curve:** `1.0` to `1.6` seconds (randomized via `SecureGameRng.range(1000, 1600)` ms) using a **strictly monotonic decelerating curve** (`Curves.easeOutCubic` or `Curves.easeOutQuart`). **Never** use overshooting/elastic curves (like `Curves.easeOutBack` or `Curves.elasticOut`) on rotation angles, and **never** cycle random 2D faces.
-5. **Clean Final Approach (No Target-Face Flicker):** Ensure the final quarter-turn rotates continuously from an adjacent face directly into `targetValue` and locks flush on the front. The winning face must **never** flash briefly as the second-to-last face and then reappear as the final result.
-6. **Depth Sorting (Painter's Algorithm):** Compute each face's transformed Z coordinate from the current `Matrix4` and render faces back-to-front so back faces never bleed through front faces.
-7. **Bounce on Scale Only, Never Angle:** Scale cube `1.0 → 1.22 → 1.0` along a sine/parabolic arc during the roll, with a soft shadow below that slightly shrinks and fades at the peak of the hop. Any subtle landing settle bounce must apply strictly to `scale`/shadow—never to X/Y/Z rotation angles.
+1. **Truth first:** Before the throw starts, `SecureGameRng.rollDice()` gives the exact `targetValue` (`1..6`).
+2. **Stays in its corner:** The die is thrown inside its box and never goes onto the board. At rest it shows only its top face.
+3. **Path fixed before the roll:** The whole throw is worked out from the face shown and `targetValue` before it starts, and always stops flat on `targetValue`.
+4. **All 3 axes, never back:** A spin of `2` turns about one tilted axis, with the way to the new face blended in. It always rolls **forward** (up the screen) with the same twist, and leans left or right. No axis ever turns back during the roll.
+5. **All 6 faces** are seen during the throw, and `targetValue` never comes on top just before the end, leaves and comes back.
+6. **Motion:** A toss and a small bounce. It slows only a little and lands flat still moving, with no slow crawl and no pause at the end. `0.7` to `0.9` seconds, random (`SecureGameRng`).
+7. **Height:** A higher die looks bigger, with a wider and softer shadow. No corner ever goes into the floor of its box.
 
 ### Exact Final Resting Orientations
 

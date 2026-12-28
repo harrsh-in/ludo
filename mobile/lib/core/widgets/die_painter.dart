@@ -1,0 +1,132 @@
+import 'package:ludo/core/die_throw.dart';
+import 'package:ludo/core/seat_colors.dart';
+import 'package:ludo/engine/board.dart';
+import 'package:ludo/engine/seat_color.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vector_math/vector_math_64.dart' show Vector3;
+
+// How fast far things shrink: the eye is 1 / this away.
+const _perspective = 0.001;
+// From the top left, and from the side of the player.
+final _light = Vector3(-0.35, -0.45, -0.82)..normalize();
+// How round the edges are, in halves of a face.
+const _round = 0.22;
+
+// The die at one moment of a throw, seen straight from above, so at rest only its top face shows: a cube with round edges, lit from the top left, over its shadow. It grows and its shadow fades as it rises.
+class DiePainter extends CustomPainter {
+  const DiePainter({required this.die, required this.progress})
+    : super(repaint: progress);
+
+  final DieThrow die;
+  final Animation<double> progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final edge = size.shortestSide;
+    final half = edge / 2;
+    final (:turn, :lift) = die.at(progress.value);
+    final spread = 1 + lift / 2;
+    canvas
+      ..translate(size.width / 2, size.height / 2)
+      ..drawOval(
+        Rect.fromCenter(
+          center: Offset(lift * half * 0.25, half * (0.75 + lift * 0.3)),
+          width: edge * 0.95 * spread,
+          height: edge * 0.55 * spread,
+        ),
+        Paint()
+          ..color = boardBorder.withValues(alpha: 0.4 / spread)
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            half * (0.12 + lift * 0.2),
+          ),
+      )
+      ..scale(1 + lift / 6);
+
+    // The faces turned to the viewer, never more than three.
+    final faces = <(int, Matrix4, double)>[];
+    for (var value = 1; value <= dieSides; value++) {
+      final solid = turn.multiplied(faceOf(value));
+      final normal = solid.rotated3(Vector3(0, 0, -1));
+      // With perspective, a face seen edge on is already out of sight.
+      if (normal.z >= -half * _perspective) continue;
+      final placed = Matrix4.identity()
+        ..setEntry(3, 2, _perspective)
+        ..multiply(solid)
+        ..translateByDouble(0, 0, -half, 1);
+      faces.add((value, placed, normal.dot(_light).clamp(0, 1).toDouble()));
+    }
+
+    // The body first: each face pulled in and drawn with a wide round line, which rounds the edges of the cube.
+    final inner = half * (1 - _round);
+    for (final (_, placed, light) in faces) {
+      final body = Path()
+        ..addPolygon([
+          for (final corner in [
+            Offset(-inner, -inner),
+            Offset(inner, -inner),
+            Offset(inner, inner),
+            Offset(-inner, inner),
+          ])
+            MatrixUtils.transformPoint(placed, corner),
+        ], true);
+      final paint = Paint()
+        ..color = _shade(diceBevel, light)
+        ..strokeWidth = 2 * half * _round
+        ..strokeJoin = StrokeJoin.round;
+      canvas
+        ..drawPath(body, paint)
+        ..drawPath(body, paint..style = PaintingStyle.stroke);
+    }
+
+    for (final (value, placed, light) in faces) {
+      canvas
+        ..save()
+        ..transform(placed.storage)
+        ..drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCircle(center: Offset.zero, radius: half * 0.95),
+            Radius.circular(half * _round * 1.3),
+          ),
+          Paint()
+            ..color =
+                Color.lerp(diceBevel, boardSurface, light) ?? boardSurface,
+        );
+      _drawPips(canvas, value, half);
+      canvas.restore();
+    }
+  }
+
+  Color _shade(Color color, double light) =>
+      Color.lerp(color, boardBorder, 0.3 * (1 - light)) ?? color;
+
+  void _drawPips(Canvas canvas, int value, double half) {
+    // In halves of a face.
+    final pips = [
+      if (value.isOdd) Offset.zero,
+      if (value > 1) ...const [Offset(-1, -1), Offset(1, 1)],
+      if (value > 3) ...const [Offset(1, -1), Offset(-1, 1)],
+      if (value == 6) ...const [Offset(-1, 0), Offset(1, 0)],
+    ];
+    // The 1 has one big red pip, like the dice of India.
+    final isOne = value == 1;
+    final ink = Paint()..color = isOne ? SeatColor.red.paint : dicePip;
+    final radius = half * (isOne ? 0.24 : 0.16);
+    for (final pip in pips) {
+      final center = pip * half * 0.5;
+      // A light lip below and to the right makes each pip look pressed in.
+      canvas
+        ..drawCircle(
+          center + Offset(radius, radius) * 0.18,
+          radius,
+          Paint()..color = boardSurface,
+        )
+        ..drawCircle(center, radius, ink);
+    }
+  }
+
+  // coverage:ignore-start
+  @override
+  bool shouldRepaint(DiePainter oldDelegate) => oldDelegate.die != die;
+  // coverage:ignore-end
+}

@@ -61,6 +61,7 @@ Done: setup, the name on first start, Home and New Game.
 - The first start asks for the player's name. It is saved on the phone and can be changed from Home (user choice).
 - Colors around the board: the light and dark palette of `nudge` (user choice).
 - The Game screen follows the layout of Ludo King: a full width board, a small die in the corner of the player to play, pin tokens. All drawn by us, with no artwork of another game (user choice).
+- The die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - Text in the game uses simple words, for players of all ages (user choice).
 - The Sound / Haptics button switches vibration now. Sound joins the same switch when there are sound files (user choice).
 - Home has one **Play Now** button. The Bot switches on New Game decide the mode (user choice).

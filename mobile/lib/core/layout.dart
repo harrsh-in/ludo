@@ -52,7 +52,7 @@ const motionCurve = Curves.easeOutCubic;
 // The steps of a turn (docs/LUDO_RULES.md sections 5 and 8). A range is in milliseconds, and each time is drawn from it anew.
 const botRollWait = (400, 1100);
 const botMoveWait = (350, 900);
-const rollTime = (1000, 1600);
+const rollTime = (700, 900);
 const noMovesPause = Duration(milliseconds: 700);
 const threeSixesPause = Duration(milliseconds: 1100);
 const autoMovePause = Duration(milliseconds: 350);
