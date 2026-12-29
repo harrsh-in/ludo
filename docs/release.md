@@ -23,12 +23,13 @@ Done once, and needed again only if it is lost or changes.
 - **App links:** `web/public/.well-known/assetlinks.json` holds the SHA-256 of the upload key and of the app signing keys of Google, shown under **Test and release > Setup > App signing**, or **Protected with Play > Play Store distribution > Manage Play app signing**. A new key goes into this file, then deploy the web pages ([api-release.md](api-release.md)).
 - **Play Integrity** ([online play](ONLINE.md#proof-of-google-play)): the API is on in `harrsh-ludo`, and Infisical `prod` has the JSON key of a service account with no role as `PLAY_INTEGRITY_SERVICE_ACCOUNT`. Play Console must link this project (**Protected with Play** > Play Integrity API).
   - A new key: Google Cloud Console > **IAM and Admin** > **Service Accounts** > **Keys** > **Add key** > **JSON**, then delete the file once it is in Infisical.
-  - Keep every response on (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, Play Protect status or app access risk.
+  - Keep every response on (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, device attributes, Play Protect status or app access risk. Profile delete also needs the strong device integrity label (`MEETS_STRONG_INTEGRITY`).
   - A new app signing key (**App signing** page) goes into `api/src/modules/integrity/verdict.ts` and `assetlinks.json`.
 
 Still open:
 
 - [ ] Trader status ([store/listing.md](store/listing.md#the-other-forms)).
+- [ ] Before the next server deploy: under **Change responses** of the Play Integrity API, turn on device attributes and `MEETS_STRONG_INTEGRITY`. Without the first, no one can sign up, sign in or delete. Without the second, profile delete is refused on Android 13 and newer.
 - [ ] Play Integrity: with the app installed from Google Play, make an online game and delete the profile. Only this shows that the Cloud project is linked.
 - [ ] **Policy and programs** > **App content** > **Data safety**: add what Play Integrity collects ([store/listing.md](store/listing.md#data-safety)).
 

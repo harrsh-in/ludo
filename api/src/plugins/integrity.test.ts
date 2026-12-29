@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildTestApp } from '../test/build-test-app';
+import { fakeRedis } from '../test/fake-redis';
 import { testLogger } from '../test/test-logger';
 import { goodVerdict } from '../test/verdict';
 
@@ -31,7 +32,7 @@ async function send(
 ) {
   const { app } = buildTestApp({ decodeToken });
   const answers = await Promise.all(
-    Array.from({ length: times }, async () =>
+    [...Array.from({ length: times }).keys()].map(async (count) =>
       app.inject({
         ...options,
         headers: {
@@ -39,7 +40,8 @@ async function send(
           ...(options.payload !== undefined && {
             'content-type': 'application/json',
           }),
-          'x-integrity-token': 'token',
+          // A new one each time, as a token works once.
+          'x-integrity-token': `token ${count}`,
           ...headers,
         },
       }),
@@ -114,7 +116,7 @@ describe('the proof of Google Play', () => {
     ],
     [
       403,
-      'RISKY_APP',
+      'PLAY_PROTECT',
       {
         environmentDetails: {
           ...environmentDetails,
@@ -123,8 +125,28 @@ describe('the proof of Google Play', () => {
       },
     ],
     [
+      403,
+      'RISKY_APP',
+      {
+        environmentDetails: {
+          ...environmentDetails,
+          appAccessRiskVerdict: { appsDetected: ['UNKNOWN_CONTROLLING'] },
+        },
+      },
+    ],
+    [
+      403,
+      'OVERLAY_APP',
+      {
+        environmentDetails: {
+          ...environmentDetails,
+          appAccessRiskVerdict: { appsDetected: ['UNKNOWN_OVERLAYS'] },
+        },
+      },
+    ],
+    [
       429,
-      'TOO_MANY_REQUESTS',
+      'TOO_MANY_CHECKS',
       {
         deviceIntegrity: {
           ...deviceIntegrity,
@@ -159,6 +181,84 @@ describe('the proof of Google Play', () => {
       { route: '/players', ip: '127.0.0.1', reason: 'Error: quota' },
       'Integrity check could not run',
     );
+  });
+
+  it('needs strong integrity to delete a profile, not to make one', async () => {
+    const oldPhone = async (requestHash: string) =>
+      send(
+        async () =>
+          Promise.resolve({
+            ...goodVerdict(requestHash),
+            deviceIntegrity: {
+              ...deviceIntegrity,
+              deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY'],
+            },
+          }),
+        { method: 'DELETE', url: '/players/me' },
+      );
+    const response = await oldPhone(hashOf('DELETE\n/players/me\n'));
+
+    expect(response?.json()).toMatchObject({ code: 'OLD_SECURITY_UPDATE' });
+  });
+
+  it('takes each token once, and asks Google 200 times a day for an address', async () => {
+    const decodeToken = vi.fn<DecodeToken>(unknownToken);
+    const { app } = buildTestApp({ decodeToken });
+    // Another route each time would pass the rate limit of a minute, so the clock moves on instead.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const ask = async (token: string) => {
+      vi.advanceTimersByTime(61_000);
+      const response = await app.inject({
+        method: 'POST',
+        url: '/players',
+        payload: '{}',
+        headers: {
+          'x-ludo-protocol': '1',
+          'content-type': 'application/json',
+          'x-integrity-token': token,
+        },
+      });
+      return response.json<{ code: string }>().code;
+    };
+
+    expect(await ask('first')).toBe('INTEGRITY_FAILED');
+    await ask('first');
+    expect(decodeToken).toHaveBeenCalledTimes(1);
+    // One after another, as each moves the clock.
+    const askTimes = async (count: number): Promise<void> => {
+      if (count > 0) {
+        await ask(`token ${count}`);
+        await askTimes(count - 1);
+      }
+    };
+    await askTimes(199);
+
+    expect(await ask('one more')).toBe('TOO_MANY_CHECKS');
+    expect(decodeToken).toHaveBeenCalledTimes(200);
+    vi.useRealTimers();
+    await app.close();
+  });
+
+  // The rate limits pass while Redis is down, but a proof could then be used again.
+  it('lets nobody pass while Redis is down', async () => {
+    const { redis, state } = fakeRedis();
+    state.isDown = true;
+    const decodeToken = vi.fn<DecodeToken>(reading(signUpHash));
+    const { app } = buildTestApp({ decodeToken, rateLimitRedis: redis });
+    const response = await app.inject({
+      method: 'POST',
+      url: '/players',
+      payload: '{}',
+      headers: {
+        'x-ludo-protocol': '1',
+        'content-type': 'application/json',
+        'x-integrity-token': 'token',
+      },
+    });
+
+    expect(response.json()).toMatchObject({ code: 'INTEGRITY_UNAVAILABLE' });
+    expect(decodeToken).not.toHaveBeenCalled();
+    await app.close();
   });
 
   it.each([

@@ -4,7 +4,7 @@ import type { Redis } from 'ioredis';
 
 import { AppError } from './errors';
 
-export const tooManyRequests = () =>
+const tooManyRequests = () =>
   new AppError('TOO_MANY_REQUESTS', 'Too many tries, wait a minute', 429);
 
 // A rate limit of [max] requests a minute, for @fastify/rate-limit.

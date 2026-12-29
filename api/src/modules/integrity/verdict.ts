@@ -21,14 +21,17 @@ export interface Problem {
   code:
     | 'INTEGRITY_FAILED'
     | 'INTEGRITY_UNAVAILABLE'
+    | 'OLD_SECURITY_UPDATE'
+    | 'OVERLAY_APP'
     | 'PHONE_ONLY'
+    | 'PLAY_PROTECT'
     | 'RISKY_APP'
-    | 'TOO_MANY_REQUESTS';
+    | 'TOO_MANY_CHECKS';
   field: string;
 }
 
 // Longer than a slow request takes, and too short to keep a token for later.
-const maxAgeMs = 5 * 60_000;
+export const maxAgeMs = 5 * 60_000;
 
 // The verdict of a real app, signed by Google Play and installed from it, on a real phone (https://developer.android.com/google/play/integrity/verdicts).
 const verdictSchema = z.object({
@@ -67,6 +70,8 @@ const emulatorSchema = z.object({
 // The optional verdicts, each turned on in Play Console. One that is missing or not evaluated fails this.
 const riskSchema = z.object({
   deviceIntegrity: z.object({
+    deviceRecognitionVerdict: z.array(z.string()),
+    deviceAttributes: z.object({ sdkVersion: z.number() }),
     recentDeviceActivity: z.object({
       deviceActivityLevel: z.enum(['LEVEL_1', 'LEVEL_2', 'LEVEL_3', 'LEVEL_4']),
     }),
@@ -88,9 +93,13 @@ const riskSchema = z.object({
 
 // More than 25 proofs in the last hour, which no person asks for.
 const busyLevels = new Set(['LEVEL_3', 'LEVEL_4']);
-const riskyPlayProtect = new Set(['MEDIUM_RISK', 'HIGH_RISK']);
-// Apps from outside Google Play that can see or control the screen. Those from Google Play or the phone maker pass, such as a screen recorder.
+// Off, or harmful apps found. On with no scan yet passes.
+const riskyPlayProtect = new Set(['POSSIBLE_RISK', 'MEDIUM_RISK', 'HIGH_RISK']);
+// Apps from outside Google Play that can see or control the screen, or draw over it. Those from Google Play or the phone maker pass, such as a screen recorder.
 const riskyScreenApps = new Set(['UNKNOWN_CAPTURING', 'UNKNOWN_CONTROLLING']);
+const overlayApps = 'UNKNOWN_OVERLAYS';
+// From Android 13 on, strong integrity also means a security update within the last year.
+const strongSdkVersion = 33;
 
 const fieldOf = ({ issues }: z.ZodError) => issues[0]?.path.join('.') ?? '';
 
@@ -100,7 +109,7 @@ const failed = (field: string): Problem => ({
 });
 
 // What the optional verdicts say against a real app, or undefined.
-function findRisk(payload: unknown): Problem | undefined {
+function findRisk(payload: unknown, needsStrong: boolean): Problem | undefined {
   const risk = riskSchema.safeParse(payload);
   if (!risk.success) {
     return { code: 'INTEGRITY_UNAVAILABLE', field: fieldOf(risk.error) };
@@ -108,24 +117,34 @@ function findRisk(payload: unknown): Problem | undefined {
   const { deviceIntegrity, environmentDetails } = risk.data;
   const { appAccessRiskVerdict, playProtectVerdict } = environmentDetails;
   if (riskyPlayProtect.has(playProtectVerdict)) {
-    return { code: 'RISKY_APP', field: 'playProtectVerdict' };
+    return { code: 'PLAY_PROTECT', field: 'playProtectVerdict' };
+  }
+  const { appsDetected } = appAccessRiskVerdict;
+  if (appsDetected.some((apps) => riskyScreenApps.has(apps))) {
+    return { code: 'RISKY_APP', field: 'appAccessRiskVerdict' };
+  }
+  if (appsDetected.includes(overlayApps)) {
+    return { code: 'OVERLAY_APP', field: 'appAccessRiskVerdict' };
   }
   if (
-    appAccessRiskVerdict.appsDetected.some((apps) => riskyScreenApps.has(apps))
+    needsStrong &&
+    deviceIntegrity.deviceAttributes.sdkVersion >= strongSdkVersion &&
+    !deviceIntegrity.deviceRecognitionVerdict.includes('MEETS_STRONG_INTEGRITY')
   ) {
-    return { code: 'RISKY_APP', field: 'appAccessRiskVerdict' };
+    return { code: 'OLD_SECURITY_UPDATE', field: 'deviceRecognitionVerdict' };
   }
   return busyLevels.has(
     deviceIntegrity.recentDeviceActivity.deviceActivityLevel,
   )
-    ? { code: 'TOO_MANY_REQUESTS', field: 'recentDeviceActivity' }
+    ? { code: 'TOO_MANY_CHECKS', field: 'recentDeviceActivity' }
     : undefined;
 }
 
-// What is not good in what Google read from a token, or undefined.
+// What is not good in what Google read from a token, or undefined. [needsStrong] is for what erases the profile.
 export function findProblem(
   payload: unknown,
   requestHash: string,
+  needsStrong = false,
 ): Problem | undefined {
   if (emulatorSchema.safeParse(payload).success) {
     return { code: 'PHONE_ONLY', field: 'deviceRecognitionVerdict' };
@@ -141,5 +160,5 @@ export function findProblem(
   }
   return Date.now() - requestDetails.timestampMillis > maxAgeMs
     ? failed('age')
-    : findRisk(payload);
+    : findRisk(payload, needsStrong);
 }

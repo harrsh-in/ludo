@@ -5,7 +5,7 @@ import type { FastifyPluginCallback } from 'fastify';
 import { z } from 'zod';
 
 import { parseInput } from '../../lib/parse-input';
-import { provenLimit } from '../../plugins/integrity';
+import { provenEraseLimit, provenLimit } from '../../plugins/integrity';
 import { playerName } from './player';
 import { createPlayer, deletePlayer, renamePlayer } from './players.service';
 
@@ -36,7 +36,7 @@ export const playersRoutes: FastifyPluginCallback<{
     return { player: await renamePlayer(database, liveMatches, id, name) };
   });
 
-  fastify.delete('/me', provenLimit, async (request, reply) => {
+  fastify.delete('/me', provenEraseLimit, async (request, reply) => {
     await deletePlayer(database, liveMatches, request.session.player.id);
     return reply.code(204).send();
   });

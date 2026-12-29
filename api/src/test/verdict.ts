@@ -17,7 +17,11 @@ export const goodVerdict = (requestHash: string) => ({
     certificateSha256Digest: playSigningFingerprints.map(toKeyHash),
   },
   deviceIntegrity: {
-    deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY'],
+    deviceRecognitionVerdict: [
+      'MEETS_DEVICE_INTEGRITY',
+      'MEETS_STRONG_INTEGRITY',
+    ],
+    deviceAttributes: { sdkVersion: 34 },
     recentDeviceActivity: { deviceActivityLevel: 'LEVEL_1' },
   },
   accountDetails: { appLicensingVerdict: 'LICENSED' },

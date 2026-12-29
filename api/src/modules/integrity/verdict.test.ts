@@ -34,7 +34,11 @@ describe('findProblem', () => {
       ' with a padded certificate',
       withApp({ certificateSha256Digest: [`${playHash}=`] }),
     ],
-    [' with Play Protect off', withPhone({ playProtectVerdict: 'NO_DATA' })],
+    [
+      ' where Play Protect has not scanned yet',
+      withPhone({ playProtectVerdict: 'NO_DATA' }),
+    ],
+    [' with an overlay from Google Play', withScreenApps('KNOWN_OVERLAYS')],
     [' with up to 25 proofs an hour', withActivity('LEVEL_2')],
     [
       ' with a screen recorder from Google Play',
@@ -103,9 +107,24 @@ describe('findProblem', () => {
       'PHONE_ONLY',
     ],
     [
+      'Play Protect turned off',
+      withPhone({ playProtectVerdict: 'POSSIBLE_RISK' }),
+      'PLAY_PROTECT',
+    ],
+    [
       'harmful apps that Play Protect found',
       withPhone({ playProtectVerdict: 'MEDIUM_RISK' }),
-      'RISKY_APP',
+      'PLAY_PROTECT',
+    ],
+    [
+      'an unknown app that covers the screen',
+      withScreenApps('UNKNOWN_OVERLAYS'),
+      'OVERLAY_APP',
+    ],
+    [
+      'no Android version',
+      withDevice({ deviceAttributes: {} }),
+      'INTEGRITY_UNAVAILABLE',
     ],
     [
       'an unknown app that sees the screen',
@@ -117,11 +136,7 @@ describe('findProblem', () => {
       withScreenApps('UNKNOWN_CONTROLLING'),
       'RISKY_APP',
     ],
-    [
-      'more than 25 proofs an hour',
-      withActivity('LEVEL_3'),
-      'TOO_MANY_REQUESTS',
-    ],
+    ['more than 25 proofs an hour', withActivity('LEVEL_3'), 'TOO_MANY_CHECKS'],
     [
       'no count of proofs',
       withActivity('UNEVALUATED'),
@@ -139,6 +154,20 @@ describe('findProblem', () => {
     ],
   ])('answers %s with %s', (_name, payload, code) => {
     expect(findProblem(payload, 'hash')).toMatchObject({ code });
+  });
+
+  const onAndroid = (sdkVersion: number, ...labels: string[]) =>
+    withDevice({
+      deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY', ...labels],
+      deviceAttributes: { sdkVersion },
+    });
+
+  it.each([
+    ['a new phone', onAndroid(33, 'MEETS_STRONG_INTEGRITY'), undefined],
+    ['Android 12, whatever its updates', onAndroid(32), undefined],
+    ['an Android 13 with old updates', onAndroid(33), 'OLD_SECURITY_UPDATE'],
+  ])('asks strong integrity to erase a profile: %s', (_name, payload, code) => {
+    expect(findProblem(payload, 'hash', true)?.code).toBe(code);
   });
 
   it('takes only keys that the app links know too', () => {

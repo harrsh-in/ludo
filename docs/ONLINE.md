@@ -73,10 +73,13 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - No token or a wrong one: 403 `INTEGRITY_FAILED`. Google cannot be asked (error, time limit, quota, wrong key, odd answer): 503 `INTEGRITY_UNAVAILABLE`, and nothing passes.
 - The optional verdicts are all on in Play Console, and enforced (user choice):
   - An emulator of Google Play Games for PC (`MEETS_VIRTUAL_INTEGRITY`): 403 `PHONE_ONLY`.
-  - Play Protect found harmful apps (`MEDIUM_RISK`, `HIGH_RISK`): 403 `RISKY_APP`. Turned off or not yet scanned passes, as Google advises.
-  - An app from outside Google Play can see or control the screen (`UNKNOWN_CAPTURING`, `UNKNOWN_CONTROLLING`): 403 `RISKY_APP`. Apps from Google Play or the phone maker pass, such as a screen recorder, and so does an empty answer, which Google gives where it does not check.
-  - Recent device activity `LEVEL_3` or `LEVEL_4`, more than 25 proofs in an hour: 429 `TOO_MANY_REQUESTS`.
-  - One of these verdicts missing or `UNEVALUATED`: 503 `INTEGRITY_UNAVAILABLE`.
+  - Play Protect turned off (`POSSIBLE_RISK`) or harmful apps found (`MEDIUM_RISK`, `HIGH_RISK`): 403 `PLAY_PROTECT`. On but not yet scanned passes.
+  - An app from outside Google Play can see or control the screen (`UNKNOWN_CAPTURING`, `UNKNOWN_CONTROLLING`): 403 `RISKY_APP`, or draw over it (`UNKNOWN_OVERLAYS`): 403 `OVERLAY_APP`. Apps from Google Play or the phone maker pass, such as a screen recorder, and so does an empty answer, which Google gives where it does not check.
+  - `DELETE /players/me` on Android 13 or newer without `MEETS_STRONG_INTEGRITY`, so without a security update of the last year: 403 `OLD_SECURITY_UPDATE`.
+  - Recent device activity `LEVEL_3` or `LEVEL_4`, more than 25 proofs in an hour: 429 `TOO_MANY_CHECKS`.
+  - One of these verdicts, the Android version included, missing or `UNEVALUATED`: 503 `INTEGRITY_UNAVAILABLE`.
+- Each token works once, and one address gets Google asked 200 times a day (429 `TOO_MANY_CHECKS`), as the daily quota of Google is shared by all. Both are counted with the rate limits in Redis, and while Redis is down nothing passes.
+- Where Google can fix a refusal, the app shows Google's own screen before its words.
 - It is checked after the rate limit and before any database work, so junk cannot use up the daily quota of Google quickly.
 - Checked only with `NODE_ENV=production`, which does not start without `PLAY_INTEGRITY_SERVICE_ACCOUNT`. So the live server refuses a build made on this computer: for online play with one, use `bash scripts/dev.sh --local-api`.
 - The app prepares as Play Online opens, never from the offline game. With no token it still sends the request, and the server decides.
