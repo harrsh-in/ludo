@@ -10,6 +10,7 @@ The API listens on `127.0.0.1:8011` of the server.
 
 - You run one script on your computer. It builds and starts everything on the server over SSH, and puts the web pages and the nginx files there.
 - The server needs Docker with Compose, nginx, rsync, and an SSH login that may use Docker, write to `/var/www` and `/etc/nginx`, and reload nginx. No code of this repository has to be there.
+- Postgres and its backup are shared with other apps. They are set up in the `app-infra` folder, which must lie next to this repository. The deploy starts them when they are not running.
 - The secrets come from Infisical on your computer.
 - Requests go from Cloudflare to nginx on the server. It passes them on to the API, and serves the web pages itself from `/var/www/ludo`. Nobody but Cloudflare gets an answer.
 
@@ -34,22 +35,20 @@ In the dashboard of `harrsh.com`. The settings below, except DNS and the certifi
 Local work reads the Infisical environment `dev`, the server only `prod`.
 
 - The Infisical project of this app is linked with `infisical init` in the root of this repository.
-- The environment `dev` is a copy of `prod`. Local commands fail without it. Keep the database and Redis passwords the same as long as the local Docker volume exists, as Postgres keeps the one it was made with.
-- The backups need a private R2 bucket, and a token that can read and write only that bucket.
+- The environment `dev` has the same names as `prod`. Local commands fail without it. Keep its database password the same as long as the local Docker volume exists, as Postgres keeps the one it was made with.
+- The shared Postgres and the backups have their own secrets, once for all apps: see the README of `app-infra`.
 - `prod` holds:
 
-| Name                                               | Value                                                                                            |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `POSTGRES_PASSWORD`, `REDIS_PASSWORD`              | New ones, each from `openssl rand -hex 32`                                                       |
-| `DATABASE_URL`, `REDIS_URL`                        | With the new passwords and the hosts `postgres` and `redis`, not `127.0.0.1`                     |
-| `ORIGIN_CERTIFICATE`, `ORIGIN_KEY`                 | The certificate and key from step 1. Cloudflare shows the key only once                          |
-| `RESTIC_REPOSITORY`                                | `s3:https://<account>.r2.cloudflarestorage.com/<bucket>`                                         |
-| `RESTIC_PASSWORD`                                  | From `openssl rand -hex 32`. Keep a copy in a password manager: without it no backup can be read |
-| `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` | The R2 token                                                                                     |
+| Name                                  | Value                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_DB`        | `ludo`: the user and database of this app in the shared Postgres             |
+| `POSTGRES_PASSWORD`, `REDIS_PASSWORD` | New ones, each from `openssl rand -hex 32`                                   |
+| `DATABASE_URL`, `REDIS_URL`           | With the new passwords and the hosts `postgres` and `redis`, not `127.0.0.1` |
+| `ORIGIN_CERTIFICATE`, `ORIGIN_KEY`    | The certificate and key from step 1. Cloudflare shows the key only once      |
 
 - For Play Games sign in also `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential in Play Console. Without them people play as guests.
 
-`POSTGRES_USER` and `POSTGRES_DB` are needed too. The optional ones are in the [README](../README.md#setup), and their defaults are fine.
+The optional ones are in the [README](../README.md#setup), and their defaults are fine.
 
 ### Step 3: nginx
 
@@ -74,7 +73,7 @@ Allow only SSH and the web ports. Allow SSH before you turn the firewall on, or 
 
 - Do [Every release](#every-release).
 - Do the [full test](#full-test).
-- Look at the first backup and test a restore ([server.md](server.md#backups)).
+- Look at the first backup and test a restore (the README of `app-infra`).
 
 ### Step 6: get a message when something fails
 
@@ -91,7 +90,7 @@ Allow only SSH and the web ports. Allow SSH before you turn the firewall on, or 
    (cd api && pnpm audit --prod)
    ```
 
-2. Look for updates with `pnpm outdated` in `api/`. For new images, change the version and digest in `api/docker-compose.yml` and `api/Dockerfile`. A new main version of Postgres also needs a data upgrade.
+2. Look for updates with `pnpm outdated` in `api/`. For new images, change the version and digest in `api/docker-compose.yml` and `api/Dockerfile`, and for Postgres as the README of `app-infra` tells.
 3. Deploy. Choose "Deploy to the server" and type the SSH name of the server:
 
    ```bash

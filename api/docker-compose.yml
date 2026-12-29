@@ -15,36 +15,7 @@ x-hardening: &hardening
 
 services:
   # Each service reads only its own variables from the temporary Infisical env file via compose interpolation.
-  postgres:
-    <<: *hardening
-    image: &postgres-image postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
-    container_name: ludo-postgres
-    restart: unless-stopped
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER:?}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?}
-      - POSTGRES_DB=${POSTGRES_DB:?}
-    # The entrypoint needs these to own the data directory and then drop to the postgres user.
-    cap_add:
-      - CHOWN
-      - DAC_OVERRIDE
-      - FOWNER
-      - SETGID
-      - SETUID
-    networks:
-      - data
-    logging: *default-logging
-    mem_limit: 1g
-    memswap_limit: 1g
-    cpus: 1.0
-    volumes:
-      - postgres-data:/var/lib/postgresql
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
+  # Postgres and its backup are shared with other apps, in ../../app-infra.
   # Holds what lives for a short time: the counts of the rate limits. All of it can be lost, so nothing is written to disk.
   redis:
     <<: *hardening
@@ -97,6 +68,7 @@ services:
     networks:
       - data
       - edge
+      - infra
     logging: *default-logging
     mem_limit: 512m
     memswap_limit: 512m
@@ -107,42 +79,14 @@ services:
       timeout: 5s
       retries: 10
 
-  # One backup at the start and then one each day.
-  backup:
-    <<: *hardening
-    build:
-      context: backup
-      args:
-        POSTGRES_IMAGE: *postgres-image
-    image: ludo-backup
-    container_name: ludo-backup
-    restart: unless-stopped
-    environment:
-      - PGHOST=postgres
-      - PGUSER=${POSTGRES_USER:?}
-      - PGPASSWORD=${POSTGRES_PASSWORD:?}
-      - PGDATABASE=${POSTGRES_DB:?}
-      - RESTIC_REPOSITORY=${RESTIC_REPOSITORY:?}
-      - RESTIC_PASSWORD=${RESTIC_PASSWORD:?}
-      - RESTIC_CACHE_DIR=/tmp/restic
-      - AWS_ACCESS_KEY_ID=${BACKUP_ACCESS_KEY_ID:?}
-      - AWS_SECRET_ACCESS_KEY=${BACKUP_SECRET_ACCESS_KEY:?}
-    networks:
-      - data
-      - edge
-    logging: *default-logging
-    mem_limit: 512m
-    memswap_limit: 512m
-    cpus: 0.5
-
 networks:
   data:
     name: ludo-data
     internal: true
-  # Has internet, which the ports, the backup and the services the API calls need.
+  # Has internet, which the ports and the services the API calls need.
   edge:
     name: ludo-edge
-
-volumes:
-  postgres-data:
-    name: ludo-postgres-data
+  # Leads to the shared Postgres.
+  infra:
+    name: infra-data
+    external: true
