@@ -28,7 +28,6 @@ Done once, and needed again only if it is lost or changes.
 
 Still open:
 
-- [ ] Play Games credentials for the app signing keys that have none yet (see above).
 - [ ] Trader status ([store/listing.md](store/listing.md#the-other-forms)).
 - [ ] Play Integrity: with the app installed from Google Play, make an online game and delete the profile. Only this shows that the Cloud project is linked.
 
