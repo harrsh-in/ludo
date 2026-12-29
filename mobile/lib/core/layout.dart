@@ -47,6 +47,8 @@ const dieBoxSize = 60.0;
 const compactDieBoxSize = 48.0;
 const dieSize = 40.0;
 const compactDieSize = 32.0;
+// A phone this narrow, or narrower, gets the compact die boxes (docs/LUDO_UI_SPEC.md section 7).
+const compactScreenWidth = 360.0;
 // How high a tapped die is held, in die edges, until the server tells its number.
 const heldDieLift = 0.6;
 

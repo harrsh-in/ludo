@@ -20,10 +20,11 @@ class GameBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      // Too short for a full width board with the full size corners.
+      // A narrow phone, or one too short for a full width board with the full size corners.
       final isCompact =
+          constraints.maxWidth <= compactScreenWidth ||
           constraints.maxHeight <
-          constraints.maxWidth + 2 * (dieBoxSize + space4) + space12;
+              constraints.maxWidth + 2 * (dieBoxSize + space4) + space12;
       final rows = [
         for (final colors in const [_above, _below])
           Padding(
