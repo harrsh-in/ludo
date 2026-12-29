@@ -137,8 +137,8 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('back asks whether to keep the seat', (tester) async {
-    var server = await openOnline(tester, ready);
+  testWidgets('back asks, and Leave keeps the seat', (tester) async {
+    final server = await openOnline(tester, ready);
     await tap(tester, find.byTooltip('Back'));
     expect(find.text('Leave the game?'), findsOneWidget);
     await tap(tester, find.text('Cancel'));
@@ -148,22 +148,6 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(server.socket.sent, isEmpty);
     expect(server.socket.isClosed, isTrue);
-    await closeApp(tester);
-
-    server = await openOnline(tester, ready);
-    await tap(tester, find.byTooltip('Back'));
-    await tap(tester, find.text('Leave for good'));
-    expect(server.socket.sent, [
-      {'type': 'leave'},
-    ]);
-    // Home once the server has let go, and with no word about it.
-    expect(find.byType(HomeScreen), findsNothing);
-    server.answer('GET /matches/current', 200, {'matchId': null});
-    server.socket.end(4003);
-    await tester.pumpAndSettle();
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byType(SnackBar), findsNothing);
-    expect(find.text('Play Online'), findsOneWidget);
     await closeApp(tester);
   });
 
@@ -179,10 +163,6 @@ void main() {
     expect(find.byTooltip('Remove Rohan'), findsNothing);
     await tap(tester, find.widgetWithText(PersonRow, 'Kabir'));
     expect(find.byType(ColorChoice), findsNothing);
-    // The server cannot be told to free the seat.
-    await tap(tester, find.byTooltip('Back'));
-    await tap(tester, find.text('Leave for good'));
-    expect(find.text('No internet. Try again.'), findsOneWidget);
     // It had opened, so the server is not asked whether the game is there.
     expect(server.requests, ['GET /matches/current']);
 

@@ -108,6 +108,33 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('the card gives the game up for good, after a question', (
+    tester,
+  ) async {
+    server = FakeServer()..answer('DELETE /matches/current', 204);
+    useStorage(savedName, signedIn);
+    await startApp(tester);
+    await tap(tester, find.byTooltip('Leave for good'));
+    expect(find.text('Leave for good?'), findsOneWidget);
+    await tap(tester, find.text('Cancel'));
+    expect(server.requests, ['GET /matches/current']);
+
+    server.isDown = true;
+    await tap(tester, find.byTooltip('Leave for good'));
+    await tap(tester, find.text('Leave for good'));
+    expect(find.text('No internet. Try again.'), findsOneWidget);
+    expect(find.text('Return'), findsOneWidget);
+
+    server
+      ..isDown = false
+      ..answer('GET /matches/current', 200, {'matchId': null});
+    await tap(tester, find.byTooltip('Leave for good'));
+    await tap(tester, find.text('Leave for good'));
+    expect(server.requests, contains('DELETE /matches/current'));
+    expect(find.text('Play Online'), findsOneWidget);
+    await closeApp(tester);
+  });
+
   testWidgets('the profile is made at the first game, and used again', (
     tester,
   ) async {

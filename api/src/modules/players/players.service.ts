@@ -7,7 +7,8 @@ import { eq } from 'drizzle-orm';
 import { savedRecord } from '../../db/saved-record';
 import { matchPlayers, players } from '../../db/schemas';
 import { closeCodes } from '../matches/match-messages';
-import { joinedBy, openMatchId } from '../matches/open-match';
+import { openLiveMatch } from '../matches/matches.service';
+import { joinedBy } from '../matches/open-match';
 import { createSession } from '../sessions/sessions.service';
 import { toPlayer } from './player';
 
@@ -43,11 +44,8 @@ export async function renamePlayer(
       .where(eq(players.id, playerId))
       .returning(),
   );
-  const matchId = await openMatchId(database, playerId);
-  if (matchId !== null) {
-    const match = await liveMatches.find(matchId);
-    await match?.rename(playerId, name);
-  }
+  const match = await openLiveMatch(database, liveMatches, playerId);
+  await match?.rename(playerId, name);
   return toPlayer(saved);
 }
 

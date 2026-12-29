@@ -23,11 +23,9 @@ class MatchScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final provider = roomProvider(matchId);
-    widgetRef.listen(provider.select((room) => room.end), (_, end) {
-      if (end == null) return;
-      if (end.words case final words?) {
-        tell(ScaffoldMessenger.of(context), words);
-      }
+    widgetRef.listen(provider.select((room) => room.end), (_, words) {
+      if (words == null) return;
+      tell(ScaffoldMessenger.of(context), words);
       context.goNamed(AppRoute.home.name);
     });
     widgetRef.listen(provider.select((room) => room.error), (_, error) {

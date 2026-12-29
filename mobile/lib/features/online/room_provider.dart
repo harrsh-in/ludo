@@ -17,7 +17,6 @@ class RoomNotifier extends Notifier<Room> {
   final String matchId;
   MatchSocket? _socket;
   var _version = 0;
-  var _isLeaving = false;
   late final _turns = TurnQueue(
     (turn) => state = state.copyWith(game: turn, isLost: false),
   );
@@ -46,14 +45,6 @@ class RoomNotifier extends Notifier<Room> {
 
   void playAgain() => _send('playAgain');
 
-  // False when the line is down, so the server cannot be told. The game ends here once it has let go.
-  bool leaveForGood() {
-    if (state.game == null || state.isLost) return false;
-    _isLeaving = true;
-    _send('leave');
-    return true;
-  }
-
   Future<void> _open() async {
     final session = await readSession();
     if (!ref.mounted) return;
@@ -64,7 +55,6 @@ class RoomNotifier extends Notifier<Room> {
       session.token,
       onMessage: _hear,
       onLost: () {
-        _isLeaving = false;
         _turns.clear();
         state = state.copyWith(isLost: true);
       },
@@ -96,7 +86,7 @@ class RoomNotifier extends Notifier<Room> {
     _socket?.close();
     _socket = null;
     if (code == ApiError.signedOut) unawaited(clearSession());
-    state = state.copyWith(end: (words: _isLeaving ? null : onlineWords(code)));
+    state = state.copyWith(end: onlineWords(code));
   }
 }
 

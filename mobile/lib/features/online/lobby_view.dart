@@ -41,16 +41,15 @@ class LobbyView extends ConsumerWidget {
       AppRoute.join.name,
       pathParameters: {codeParameter: lobby.code},
     );
-    try {
-      await SharePlus.instance.share(
+    await runOrTell(
+      messenger,
+      () => SharePlus.instance.share(
         ShareParams(
           text:
               'Join my Ludo game: ${Uri.https(webHost, path)}\nCode: ${lobby.code}',
         ),
-      );
-    } on Exception catch (error) {
-      tell(messenger, failureWords(error));
-    }
+      ),
+    );
   }
 
   @override
@@ -73,12 +72,7 @@ class LobbyView extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        askToLeave(
-          context,
-          widgetRef,
-          matchId,
-          message: 'Leave keeps your place. Leave for good gives it up.',
-        );
+        askToLeave(context);
       },
       child: AppScreen(
         appBar: const BackBar(Text(onlineTitle)),

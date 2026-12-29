@@ -212,6 +212,21 @@ describe('in the lobby', () => {
     expect((await join(guest, code)).statusCode).toBe(404);
   });
 
+  it('is given up over HTTP, and a second time changes nothing', async () => {
+    const { match } = await lobby(guest);
+    const giveUp = async () =>
+      api.call({
+        method: 'DELETE',
+        token: guest.token,
+        url: '/matches/current',
+      });
+
+    expect((await giveUp()).statusCode).toBe(204);
+    expect(names(match.state)).toEqual(['Kabir']);
+    expect(await currentOf(guest)).toBeNull();
+    expect((await giveUp()).statusCode).toBe(204);
+  });
+
   it('is left by a person who deletes their profile', async () => {
     const { match } = await lobby(guest);
     const response = await api.call({

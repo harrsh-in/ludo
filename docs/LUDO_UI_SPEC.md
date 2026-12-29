@@ -239,7 +239,7 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 
 ### Home
 - A second button, **Play Online** (secondary), under **Play Now**. With a saved game card above, the two sit side by side, so Home still fits with no scrolling.
-- With an open online game, a compact card `"Your online game"` / `"Return"` takes the place of **Play Online**. A tap on it opens the game.
+- With an open online game, a compact card `"Your online game"` / `"Return"` takes the place of **Play Online**. A tap on it opens the game. Its `×` leaves for good, after a question: a bot takes the seat, or in the lobby the seat is free again.
 
 ### Play Online Screen
 - **Top bar:** Back button + `"Play Online"`.
@@ -275,7 +275,7 @@ The Game Board Screen (screen 3), with:
 - A tap shows at once: the own die lifts until the server tells the number, and the own token starts to move.
 
 ### Back in an Online Game
-`"Leave the game?"` with **Leave** (the seat stays), **Leave for good** (a bot takes it, or in the lobby the seat is free again) and **Cancel**.
+`"Leave the game?"` with **Leave** (the seat stays) and **Cancel**. The seat is given up only from Home.
 
 ### Game Over, Online
 **Play Again** for the host. The others read `"The host can start again."`

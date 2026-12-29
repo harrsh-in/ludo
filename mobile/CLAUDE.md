@@ -45,6 +45,7 @@ Before new UI or logic, check this table, then `lib/`.
 | The music before a game              | `menuMusicProvider`, `isGameUnderWay`   |
 | An on/off choice that is saved       | `SavedSwitch`, `SwitchNotifier`         |
 | Saving that can fail                 | `saveOrTell`                            |
+| A server action that can fail        | `runOrTell`                             |
 | A message in a snackbar              | `tell`                                  |
 | A titled part of a screen, its frame | `Panel`, `panelBox`                     |
 | A row of a player or a seat          | `SeatRow`                               |
@@ -67,7 +68,8 @@ Before new UI or logic, check this table, then `lib/`.
 | Words that two screens show          | `core/start_words.dart`, `core/online/online_words.dart`, else a constant of the screen or sheet they name |
 | A screen that fits with no scrolling | `AppScreen.fixed`                       |
 | Randomness                           | `SecureGameRng`                         |
-| A question before leaving or losing  | `askToConfirm`, `askToChoose`           |
+| A question before leaving or losing  | `askToConfirm`                          |
+| The mark of a bot                    | `botIcon`                               |
 | The saved match, saving it           | `savedMatchProvider`, `saveMatchOrTell` |
 | The turn on screen                   | `gameProvider` (`LocalGame`, `OnlineGame`) |
 | Bots and step timing                 | `LocalGame`, `core/layout.dart`         |

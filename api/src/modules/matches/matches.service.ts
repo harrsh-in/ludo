@@ -7,7 +7,7 @@ import { eq } from 'drizzle-orm';
 import { matches, matchPlayers } from '../../db/schemas';
 import { codeNotFound } from './live-match';
 import { drawCode } from './match-code';
-import { requireNoOpenMatch } from './open-match';
+import { openMatchId, requireNoOpenMatch } from './open-match';
 
 // A code that another lobby has is drawn again.
 async function insertMatch(
@@ -53,4 +53,24 @@ export async function joinMatch(
   }
   await match.join(player, code);
   return match.id;
+}
+
+// The lobby or running match of a person, or undefined.
+export async function openLiveMatch(
+  database: Database,
+  liveMatches: LiveMatches,
+  playerId: string,
+) {
+  const matchId = await openMatchId(database, playerId);
+  return matchId === null ? undefined : liveMatches.find(matchId);
+}
+
+// Gives up the seat for good. With no open match there is nothing to do.
+export async function leaveMatch(
+  database: Database,
+  liveMatches: LiveMatches,
+  playerId: string,
+): Promise<void> {
+  const match = await openLiveMatch(database, liveMatches, playerId);
+  await match?.leave(playerId);
 }

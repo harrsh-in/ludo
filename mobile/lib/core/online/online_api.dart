@@ -59,6 +59,13 @@ Future<String?> currentMatch() async {
   return answer['matchId'] as String?;
 }
 
+// Gives up the seat in that game for good.
+Future<void> leaveMatch() async {
+  final session = await readSession();
+  if (session == null) return;
+  await callApi('DELETE', '/matches/current', token: session.token);
+}
+
 // A name changed in Settings. When it cannot be sent now, it is sent before the next game.
 Future<void> sendNewName(String name) async {
   final session = await readSession();

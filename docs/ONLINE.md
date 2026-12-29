@@ -21,7 +21,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - A game needs at least 2 people and has at most 4. Each picks a free color in the lobby, as no color is preset. Bots take the rest.
 - The code works only in the lobby. It is removed when the game starts.
 - One open game (lobby or playing) per person.
-- Closing the screen keeps the seat. Home shows a card to return. "Leave for good" gives the seat to a bot, or frees it in the lobby.
+- Closing the screen or "Leave" keeps the seat. Home shows a card to return. The `×` on that card leaves for good: the seat goes to a bot, or is free again in the lobby.
 - A removed player cannot join that game again. One removed while their phone was away reads "This game has ended.", not that the host removed them.
 - A seat that becomes a bot takes a free name of Kabir, Rohan, Kiara, Navya. A seat that already has its place keeps its name.
 - "Play Again" (host only) brings the people who are online back to the lobby, with a new code. They keep their colors.
@@ -75,6 +75,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 | `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
 | `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
 | `GET /matches/current` | | `{matchId}`, or `{matchId: null}` | |
+| `DELETE /matches/current` | | 204, also with no open game | |
 | `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |
 
 - `player` is `{id, name, hasPlayGames}`.
@@ -87,7 +88,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 
 - Lobby: `{type: "pickColor", color}`, `{type: "start"}` (host).
 - Game: `{type: "roll", version}`, `{type: "move", version, token}`.
-- Both: `{type: "removePlayer", playerId}` (host), `{type: "leave"}`.
+- Both: `{type: "removePlayer", playerId}` (host), `{type: "leave"}` (sent by app 2.0.0 only, as later ones use `DELETE /matches/current`).
 - After the end: `{type: "playAgain"}` (host).
 
 ### Server to phone, on the socket

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/online_api.dart';
-import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/online/session.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/widgets/confirm_dialog.dart';
@@ -29,12 +28,10 @@ class DeleteProfileSetting extends StatelessWidget {
       confirmLabel: 'Delete',
     );
     if (!isSure) return;
-    try {
+    await runOrTell(messenger, () async {
       await deleteProfile();
       providers.invalidate(hasProfileProvider);
-    } on Exception catch (error) {
-      tell(messenger, failureWords(error));
-    }
+    });
   }
 
   @override

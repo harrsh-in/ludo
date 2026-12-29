@@ -34,15 +34,8 @@ class OnlineGameView extends ConsumerWidget {
       gameProvider.select((turn) => turn.phase == TurnPhase.gameOver),
     );
     return GameView(
-      onBack: () => isOver
-          ? context.goNamed(AppRoute.home.name)
-          : askToLeave(
-              context,
-              widgetRef,
-              matchId,
-              message:
-                  'Leave keeps your seat. With Leave for good, a bot takes it.',
-            ),
+      onBack: () =>
+          isOver ? context.goNamed(AppRoute.home.name) : askToLeave(context),
       onRules: () => showHowToPlay(context),
       onPlayAgain: isHost && !isLost
           ? widgetRef.read(roomProvider(matchId).notifier).playAgain

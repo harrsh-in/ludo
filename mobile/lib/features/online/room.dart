@@ -1,9 +1,6 @@
 import 'package:ludo/core/online/person.dart';
 import 'package:ludo/core/online/server_message.dart';
 
-// The game has ended for this phone. No words when the player left themselves.
-typedef RoomEnd = ({String? words});
-
 // One online game as this phone knows it, in the lobby or in play.
 class Room {
   const Room({this.myId, this.game, this.isLost = false, this.error, this.end});
@@ -15,7 +12,8 @@ class Room {
   final bool isLost;
   // The last action the server could not do.
   final ErrorMessage? error;
-  final RoomEnd? end;
+  // Why the game has ended for this phone, or null while it has not.
+  final String? end;
 
   List<Person> get people => game?.people ?? const [];
 
@@ -28,7 +26,7 @@ class Room {
     GameMessage? game,
     bool? isLost,
     ErrorMessage? error,
-    RoomEnd? end,
+    String? end,
   }) => Room(
     myId: myId ?? this.myId,
     game: game ?? this.game,

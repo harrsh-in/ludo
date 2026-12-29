@@ -269,7 +269,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Leave keeps your seat. With Leave for good, a bot takes it.'),
+      find.text('You can return from Home. Till then, a bot plays your turns.'),
       findsOneWidget,
     );
     await tap(tester, find.text('Leave'));

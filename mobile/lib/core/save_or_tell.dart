@@ -1,3 +1,4 @@
+import 'package:ludo/core/online/online_words.dart';
 import 'package:material_ui/material_ui.dart';
 
 const saveFailedMessage = 'Could not save. Try again.';
@@ -13,6 +14,18 @@ Future<bool> saveOrTell(
   } on Exception {
     tell(messenger, saveFailedMessage);
     return false;
+  }
+}
+
+// Runs [action] and says in a snackbar what failed online.
+Future<void> runOrTell(
+  ScaffoldMessengerState messenger,
+  Future<void> Function() action,
+) async {
+  try {
+    await action();
+  } on Exception catch (error) {
+    tell(messenger, failureWords(error));
   }
 }
 
