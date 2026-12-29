@@ -33,9 +33,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # The license of the font ships with the app.
+  # The licenses of the font and of the bot icon ship with the app.
   assets:
     - assets/fonts/OFL.txt
+    - assets/icons/LICENSE.txt
     - assets/images/
     - assets/sounds/
   fonts:

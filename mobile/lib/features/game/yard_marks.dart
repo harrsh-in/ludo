@@ -1,8 +1,8 @@
 import 'package:ludo/core/board_places.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/seat_colors.dart';
+import 'package:ludo/core/widgets/bot_icon.dart';
 import 'package:ludo/core/widgets/rank_badge.dart';
-import 'package:ludo/core/widgets/seat_token.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/swinging.dart';
@@ -58,10 +58,16 @@ class YardMarks extends StatelessWidget {
             child: Row(
               spacing: square / 6,
               children: [
-                if (seat.isBot || away.contains(seat.color))
+                if (seat.isBot)
+                  BotIcon(
+                    size: square * 0.7,
+                    color: boardSurface,
+                    outline: boardBorder,
+                  )
+                else if (away.contains(seat.color))
                   Icon(
-                    seat.isBot ? botIcon : Icons.wifi_off,
-                    semanticLabel: seat.isBot ? null : awayWord,
+                    Icons.wifi_off,
+                    semanticLabel: awayWord,
                     size: square * 0.7,
                     color: boardSurface,
                     shadows: _outline,

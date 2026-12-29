@@ -8,7 +8,7 @@ The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user h
 - A panel has a title only in the online lobby and on Play Online. A title that repeats the obvious is left out (user choice).
 - Pop-ups (dialogs, bottom sheets) have our own design in the same look (user choice).
 - App icon: a 3D die showing six on a 3D board with the four seat color yards, on the accent blue, flat. The blue of the Play Store art is the accent too (user choice).
-- One bot icon everywhere, the outlined one (user choice). The icon and the Play Store art have 3D dice, and the board has light and depth. The die on the board mark (Home and Name screen) is seen from an angle like the icon's (user choice), the one 3D die besides the rolling die. An angled die has shaded sides, as all white looked flat.
+- One bot icon everywhere: the Lucide `bot`, drawn by us with no icon or SVG package (user choice). The icon and the Play Store art have 3D dice, and the board has light and depth. The die on the board mark (Home and Name screen) is seen from an angle like the icon's (user choice), the one 3D die besides the rolling die. An angled die has shaded sides, as all white looked flat.
 - Colors stay the light and dark `nudge` palette with the blue accent, not one wine palette for both modes (user choice).
 - On the Game screen the die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).
 - Every die, in the app, the icon and the store art, looks like a real ivory one: smooth round edges, sunk near black pips, no thick rim, no cold grey. Its soft shadow falls to the right (user choice).

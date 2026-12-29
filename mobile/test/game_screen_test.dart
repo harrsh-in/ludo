@@ -4,8 +4,8 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/banner_ad_slot.dart';
+import 'package:ludo/core/widgets/bot_icon.dart';
 import 'package:ludo/core/widgets/rank_badge.dart';
-import 'package:ludo/core/widgets/seat_token.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
@@ -150,7 +150,7 @@ void main() {
       expect(find.text('Wwwwwwwwwwwwww'), findsNWidgets(4));
       expect(find.text('Turn: Wwwwwwwwwwwwww'), findsOneWidget);
       expect(find.byType(RankBadge), findsOneWidget);
-      expect(find.byIcon(botIcon), findsOneWidget);
+      expect(find.byType(BotIcon), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
   });

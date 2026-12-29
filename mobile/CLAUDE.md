@@ -69,7 +69,7 @@ Before new UI or logic, check this table, then `lib/`.
 | A screen that fits with no scrolling | `AppScreen.fixed`                       |
 | Randomness                           | `SecureGameRng`                         |
 | A question before leaving or losing  | `askToConfirm`                          |
-| The mark of a bot                    | `botIcon`                               |
+| The mark of a bot                    | `BotIcon`                               |
 | The saved match, saving it           | `savedMatchProvider`, `saveMatchOrTell` |
 | The turn on screen                   | `gameProvider` (`LocalGame`, `OnlineGame`) |
 | Bots and step timing                 | `LocalGame`, `core/layout.dart`         |
