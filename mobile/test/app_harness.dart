@@ -81,6 +81,24 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+// The Back button or gesture of the phone.
+Future<void> back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
+// The first person takes Yellow on New Game.
+Future<void> pickYellow(WidgetTester tester) async {
+  await tap(tester, find.bySemanticsLabel('Choose color'));
+  await tap(tester, find.text('Yellow'));
+}
+
+// The saved roll of a game one move from its end moves by itself.
+Future<void> finishLastMove(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
+
 // The app going to the background and back, one state at a time.
 Future<void> send(WidgetTester tester, List<AppLifecycleState> states) async {
   states.forEach(tester.binding.handleAppLifecycleStateChanged);

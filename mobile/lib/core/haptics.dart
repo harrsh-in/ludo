@@ -10,14 +10,6 @@ void haptic() {
   if (hapticsSwitch.isOn) HapticFeedback.selectionClick();
 }
 
-// [tap] with a vibration, for the buttons of Material. Null stays null, so a disabled button stays disabled. Our own tap areas use `Tappable`.
-VoidCallback? withHaptic(VoidCallback? tap) => tap == null
-    ? null
-    : () {
-        haptic();
-        tap();
-      };
-
 final hapticsProvider = NotifierProvider<SwitchNotifier, bool>(
   () => SwitchNotifier(hapticsSwitch, haptic),
 );

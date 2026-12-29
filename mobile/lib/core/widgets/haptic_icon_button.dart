@@ -1,5 +1,5 @@
 import 'package:ludo/core/app_colors.dart';
-import 'package:ludo/core/haptics.dart';
+import 'package:ludo/core/button_tap.dart';
 import 'package:material_ui/material_ui.dart';
 
 // An icon button with a light vibration. Its [tooltip] is also what a screen reader says.
@@ -37,7 +37,7 @@ class HapticIconButton extends StatelessWidget {
               foregroundColor: colors.onHighlight,
             ),
       tooltip: tooltip,
-      onPressed: withHaptic(onPressed),
+      onPressed: buttonTap(onPressed),
       icon: Icon(icon),
     );
   }

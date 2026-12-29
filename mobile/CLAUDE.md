@@ -44,7 +44,7 @@ Before new UI or logic, check this table, then `lib/`.
 | The raised edge of a board           | `BoardFrame`                            |
 | A bottom sheet                       | `showAppSheet`                          |
 | A button, an icon button, a tap area | `MainButton`, `HapticIconButton`, `Tappable` |
-| Vibration on a tap                   | `withHaptic`                            |
+| A tap of a button, with vibration    | `buttonTap`                             |
 | A sound                              | `playSound`, `Sound`                    |
 | The music before a game              | `menuMusicProvider`, `isGameUnderWay`   |
 | An on/off choice that is saved       | `SavedSwitch`, `SwitchNotifier`         |

@@ -1,4 +1,4 @@
-import 'package:ludo/core/haptics.dart';
+import 'package:ludo/core/button_tap.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A tap area with no ripple (user rule) and a light vibration. Its empty parts take taps too. A null [onTap] disables it.
@@ -14,7 +14,7 @@ class Tappable extends StatelessWidget {
     enabled: onTap != null,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: withHaptic(onTap),
+      onTap: buttonTap(onTap),
       child: child,
     ),
   );

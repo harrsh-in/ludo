@@ -1,4 +1,4 @@
-import 'package:ludo/core/haptics.dart';
+import 'package:ludo/core/button_tap.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +32,7 @@ class MainButton extends StatelessWidget {
               textStyle: WidgetStatePropertyAll(smallButtonStyle),
             )
           : null,
-      onPressed: withHaptic(onPressed),
+      onPressed: buttonTap(onPressed),
       // On one line, smaller where half a screen is too narrow for it.
       child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
     );
