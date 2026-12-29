@@ -24,6 +24,7 @@ Finder arrows() => find.byWidgetPredicate(
       (widget.icon == Icons.arrow_left || widget.icon == Icons.arrow_right),
 );
 
+// The step on screen. It is the same object until the match goes on.
 Turn shownTurn(WidgetTester tester) =>
     tester.widget<GameBody>(find.byType(GameBody)).turn;
 

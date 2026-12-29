@@ -12,12 +12,9 @@ import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/engine/turn_phase.dart';
 import 'package:ludo/features/game/game_board.dart';
-import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_screen.dart';
-import 'package:ludo/features/game/player_panel.dart';
 import 'package:ludo/features/game/pulse_rings.dart';
 import 'package:ludo/features/game/saved_match.dart';
-import 'package:ludo/features/game/turn.dart';
 import 'package:ludo/features/game_over/game_over_screen.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_harness.dart';
 import 'failing_storage.dart';
+import 'game_finders.dart';
 import 'matches.dart';
 
 void main() {
@@ -51,16 +49,6 @@ void main() {
     },
   );
   const home = [56, 56, 56, 56];
-  // Red needs a 1 to finish third, which ends the match.
-  final last = matchOf(
-    die: 1,
-    tokens: {
-      red: [55, 56, 56, 56],
-      green: home,
-      yellow: home,
-    },
-    ranks: {green: 1, yellow: 2},
-  );
 
   Future<void> wait(WidgetTester tester, int milliseconds) =>
       tester.pump(Duration(milliseconds: milliseconds));
@@ -87,22 +75,8 @@ void main() {
     return match == null ? null : tokensOf(match, red);
   }
 
-  // The step on screen. It is the same object until the match goes on.
-  Turn shown(WidgetTester tester) =>
-      tester.widget<GameBody>(find.byType(GameBody)).turn;
-  Finder token(SeatColor color, int index) =>
-      find.byKey(ValueKey((color, index)));
-  Finder panel(SeatColor color) => find.byWidgetPredicate(
-    (widget) => widget is PlayerPanel && widget.color == color,
-  );
   Finder dieIn(SeatColor color) =>
       find.descendant(of: panel(color), matching: find.byType(DieView));
-  // The arrows that ask for a tap.
-  Finder arrows() => find.byWidgetPredicate(
-    (widget) =>
-        widget is Icon &&
-        (widget.icon == Icons.arrow_left || widget.icon == Icons.arrow_right),
-  );
 
   testWidgets('all of it fits every phone, with a full width framed board', (
     tester,
@@ -167,10 +141,10 @@ void main() {
     await tester.pump(personRollWait);
     expect(arrows(), findsOneWidget);
     expect(find.bySemanticsLabel('Yellow • Tap to roll'), findsOneWidget);
-    final before = shown(tester);
+    final before = shownTurn(tester);
     await tester.tap(panel(red));
     await tester.pump();
-    expect(shown(tester), same(before));
+    expect(shownTurn(tester), same(before));
   });
 
   testWidgets('a tap on the die rolls once', (tester) async {
@@ -178,18 +152,18 @@ void main() {
     await tester.pump(personRollWait);
     await tester.tap(panel(red));
     await tester.pump();
-    final rolling = shown(tester);
+    final rolling = shownTurn(tester);
     expect(rolling.phase, TurnPhase.rolling);
     expect(arrows(), findsNothing);
     await tester.tap(panel(red));
     await wait(tester, 500);
-    expect(shown(tester), same(rolling));
+    expect(shownTurn(tester), same(rolling));
     // The roll is saved as it starts, and the turn is still Red's.
     final saved = await readSavedMatch();
     expect(saved?.die, isNotNull);
     expect(saved?.activeSeat.color, red);
     await wait(tester, 1300);
-    expect(shown(tester).phase, isNot(TurnPhase.rolling));
+    expect(shownTurn(tester).phase, isNot(TurnPhase.rolling));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -199,26 +173,26 @@ void main() {
     expect(find.byType(PulseRings), findsOneWidget);
     expect(find.bySemanticsLabel('Pick a token'), findsOneWidget);
     vibrations.clear();
-    final before = shown(tester);
+    final before = shownTurn(tester);
     // The die is locked, and neither a yard token nor another color can move.
     await tester.tap(panel(red));
     await tester.tap(token(red, 2), warnIfMissed: false);
     await tester.tap(token(green, 0), warnIfMissed: false);
     await wait(tester, 100);
-    expect(shown(tester), same(before));
+    expect(shownTurn(tester), same(before));
     expect(vibrations, isEmpty);
 
     final start = tester.getCenter(token(red, 0));
     await tester.tap(token(red, 0));
     await tester.pump();
     expect(vibrations, hasLength(1));
-    expect(shown(tester).phase, TurnPhase.moving);
+    expect(shownTurn(tester).phase, TurnPhase.moving);
     expect(await savedRedTokens(), [12, 20, -1, -1]);
     // A second tap during the move changes nothing.
-    final moving = shown(tester);
+    final moving = shownTurn(tester);
     await tester.tap(token(red, 1), warnIfMissed: false);
     await wait(tester, 100);
-    expect(shown(tester), same(moving));
+    expect(shownTurn(tester), same(moving));
     expect(tester.getCenter(token(red, 0)), isNot(start));
 
     await wait(tester, 200);
@@ -235,7 +209,7 @@ void main() {
       board.topLeft + (tokenPlace(red, 1, 20) - const Offset(0, 0.65)) * square,
     );
     await tester.pump();
-    expect(shown(tester).token, 1);
+    expect(shownTurn(tester).token, 1);
     await wait(tester, 300);
   });
 
@@ -243,7 +217,7 @@ void main() {
     await resume(tester, choice);
     tester.semantics.tap(find.semantics.byLabel('Red token 2, Square 21'));
     await tester.pump();
-    expect(shown(tester).token, 1);
+    expect(shownTurn(tester).token, 1);
     await wait(tester, 300);
   });
 
@@ -288,7 +262,7 @@ void main() {
     await tester.pump();
     expect(playedSounds, [Sound.roll]);
     // It ends with the die.
-    expect(playedLength, shown(tester).wait);
+    expect(playedLength, shownTurn(tester).wait);
     await tester.pumpWidget(const SizedBox());
 
     final homing = matchOf(
@@ -334,9 +308,9 @@ void main() {
     await wait(tester, 100);
     expect(find.text("Green's turn"), findsOneWidget);
     expect(arrows(), findsNothing);
-    final before = shown(tester);
+    final before = shownTurn(tester);
     await tester.tap(panel(green));
-    expect(shown(tester), same(before));
+    expect(shownTurn(tester), same(before));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -346,26 +320,26 @@ void main() {
 
     await send(tester, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
     expect(await savedRedTokens(), isNotNull);
-    final before = shown(tester);
+    final before = shownTurn(tester);
     await wait(tester, 5000);
-    expect(shown(tester), same(before));
+    expect(shownTurn(tester), same(before));
 
     await send(tester, [AppLifecycleState.inactive, AppLifecycleState.resumed]);
     await wait(tester, 1800);
-    expect(shown(tester), isNot(same(before)));
+    expect(shownTurn(tester), isNot(same(before)));
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('bots wait while the rules are read', (tester) async {
     await resume(tester, lone);
     await tap(tester, find.byTooltip('How to play'));
-    final before = shown(tester);
+    final before = shownTurn(tester);
     await wait(tester, 5000);
-    expect(shown(tester), same(before));
+    expect(shownTurn(tester), same(before));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await wait(tester, 1800);
-    expect(shown(tester), isNot(same(before)));
+    expect(shownTurn(tester), isNot(same(before)));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -374,13 +348,13 @@ void main() {
     await tap(tester, find.byTooltip('Back'));
     expect(find.text('Leave the game?'), findsOneWidget);
     // Bots wait for the answer.
-    final before = shown(tester);
+    final before = shownTurn(tester);
     await wait(tester, 5000);
-    expect(shown(tester), same(before));
+    expect(shownTurn(tester), same(before));
     await tap(tester, find.text('Cancel'));
     expect(find.byType(GameScreen), findsOneWidget);
     await wait(tester, 1800);
-    expect(shown(tester), isNot(same(before)));
+    expect(shownTurn(tester), isNot(same(before)));
 
     // The back button of the phone asks too.
     await tester.binding.handlePopRoute();
@@ -405,7 +379,7 @@ void main() {
   testWidgets('a finished match shows the places and can be played again', (
     tester,
   ) async {
-    await resume(tester, last);
+    await resume(tester, lastMove);
     await finish(tester);
     expect(find.text('Game Over'), findsOneWidget);
     for (final place in ['1st', '2nd', '3rd', '4th']) {
@@ -420,14 +394,14 @@ void main() {
 
     await tap(tester, find.text('Play Again'));
     expect(find.byType(GameOverScreen), findsNothing);
-    expect(shown(tester).phase, TurnPhase.waitingForRoll);
+    expect(shownTurn(tester).phase, TurnPhase.waitingForRoll);
     // Nothing is kept until a die is rolled, so Back asks nothing.
     expect(await savedRedTokens(), isNull);
     await tap(tester, find.byTooltip('Back'));
     expect(find.byType(HomeScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
-    await resume(tester, last);
+    await resume(tester, lastMove);
     await finish(tester);
     await tap(tester, find.text('Home'));
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -435,7 +409,7 @@ void main() {
   });
 
   testWidgets('back on Game Over goes Home with no question', (tester) async {
-    await resume(tester, last);
+    await resume(tester, lastMove);
     await finish(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

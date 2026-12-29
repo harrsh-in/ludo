@@ -7,6 +7,7 @@ const red = SeatColor.red;
 const green = SeatColor.green;
 const yellow = SeatColor.yellow;
 const blue = SeatColor.blue;
+const _home = [56, 56, 56, 56];
 
 // Every token not named is in its yard.
 LudoMatch matchOf({
@@ -33,12 +34,22 @@ LudoMatch matchOf({
   die: die,
 );
 
+// Red has rolled the 1 it needs to finish third, which ends the match.
+final lastMove = matchOf(
+  die: 1,
+  tokens: {
+    red: [55, 56, 56, 56],
+    green: _home,
+    yellow: _home,
+  },
+  ranks: {green: 1, yellow: 2},
+);
+
 // A game that is over, Green first. Blue never got a token out.
 LudoMatch finishedMatch({Set<SeatColor> bots = const {}}) {
-  const home = [56, 56, 56, 56];
   return matchOf(
     bots: bots,
-    tokens: {red: home, green: home, yellow: home},
+    tokens: {red: _home, green: _home, yellow: _home},
     ranks: {green: 1, yellow: 2, red: 3, blue: 4},
   );
 }

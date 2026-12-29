@@ -4,7 +4,6 @@ import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/core/widgets/die_view.dart';
 import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/home/home_screen.dart';
@@ -12,6 +11,7 @@ import 'package:ludo/features/new_game/player_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';
+import 'game_finders.dart';
 import 'matches.dart';
 
 void main() {
@@ -53,11 +53,7 @@ void main() {
     await tap(tester, find.text('Start Game'));
     expect(find.byType(GameScreen), findsOneWidget);
     // The choices are the players of the match, in turn order.
-    final seats = tester
-        .widget<GameBody>(find.byType(GameBody))
-        .turn
-        .match
-        .seats;
+    final seats = shownTurn(tester).match.seats;
     expect(seats.map((seat) => seat.color), SeatColor.values);
     expect((seats[2].name, seats[2].isBot), ('Kabir', false));
     expect(seats.where((seat) => seat.isBot), hasLength(3));

@@ -8,17 +8,6 @@ import 'app_harness.dart';
 import 'matches.dart';
 
 void main() {
-  // Red needs a 1 to finish third, which ends the match.
-  final last = matchOf(
-    die: 1,
-    tokens: {
-      red: [55, 56, 56, 56],
-      green: [56, 56, 56, 56],
-      yellow: [56, 56, 56, 56],
-    },
-    ranks: {green: 1, yellow: 2},
-  );
-
   Future<void> leaveGame(WidgetTester tester) async {
     await tap(tester, find.byTooltip('Back'));
     await tap(tester, find.text('Leave'));
@@ -86,7 +75,7 @@ void main() {
   testWidgets('is silent on Game Over and plays again with Play Again', (
     tester,
   ) async {
-    useStorage(savedGame(last));
+    useStorage(savedGame(lastMove));
     await startApp(tester);
     await tap(tester, find.byTooltip('Continue'));
     // The saved roll moves by itself and ends the match.
