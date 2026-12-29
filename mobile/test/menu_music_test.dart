@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/widgets/die_view.dart';
 import 'package:ludo/core/widgets/tappable.dart';
-import 'package:ludo/features/game/die_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';

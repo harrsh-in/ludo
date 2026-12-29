@@ -8,7 +8,7 @@ import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/online/online_socket.dart';
 import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/engine/secure_rng.dart';
-import 'package:ludo/features/game/turn_phase.dart';
+import 'package:ludo/engine/turn_phase.dart';
 
 // The close codes after which the phone does not connect again, and what each means.
 const _ends = {

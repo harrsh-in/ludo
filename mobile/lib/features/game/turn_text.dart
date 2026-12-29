@@ -1,7 +1,7 @@
 import 'package:ludo/engine/board.dart';
 import 'package:ludo/engine/roll_outcome.dart';
+import 'package:ludo/engine/turn_phase.dart';
 import 'package:ludo/features/game/turn.dart';
-import 'package:ludo/features/game/turn_phase.dart';
 
 // The words of a turn (docs/LUDO_UI_SPEC.md, screen 3).
 const gameOverTitle = 'Game Over';

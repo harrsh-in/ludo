@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ludo/features/game/die_view.dart';
+import 'package:ludo/core/widgets/die_view.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:material_ui/material_ui.dart';

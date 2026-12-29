@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
+import 'package:ludo/core/widgets/die_view.dart';
 import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/game/saved_match.dart';

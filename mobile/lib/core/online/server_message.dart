@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:ludo/core/online/person.dart';
 import 'package:ludo/engine/ludo_match.dart';
-import 'package:ludo/features/game/turn_phase.dart';
+import 'package:ludo/engine/turn_phase.dart';
 
 part 'error_message.dart';
 part 'game_message.dart';

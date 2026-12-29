@@ -1,6 +1,6 @@
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/widgets/die_view.dart';
 import 'package:ludo/engine/secure_rng.dart';
-import 'package:ludo/features/game/die_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The die on the mark of Home, thrown once as the screen opens.

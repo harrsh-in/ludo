@@ -9,7 +9,7 @@ import 'package:ludo/core/online/online_socket.dart';
 import 'package:ludo/core/online/play_games.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/features/game/turn_phase.dart';
+import 'package:ludo/engine/turn_phase.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';

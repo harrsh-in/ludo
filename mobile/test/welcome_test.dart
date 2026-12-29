@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
-import 'package:ludo/features/game/die_view.dart';
+import 'package:ludo/core/widgets/die_view.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/welcome/welcome_screen.dart';
 import 'package:material_ui/material_ui.dart';

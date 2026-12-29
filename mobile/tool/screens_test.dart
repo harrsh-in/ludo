@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/online/play_games.dart';
-import 'package:ludo/features/game/turn_phase.dart';
+import 'package:ludo/engine/turn_phase.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/app_harness.dart';

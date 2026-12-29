@@ -99,7 +99,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - `{type: "error", code, message}`
 - `people`: `[{playerId, name, color, isOnline}]`. `color` is null until picked.
 - A color is `RED`, `GREEN`, `YELLOW` or `BLUE`, as in the saved form.
-- `phase`: the names of `TurnPhase` in `mobile/lib/features/game/turn_phase.dart`.
+- `phase`: the names of `TurnPhase` in `mobile/lib/engine/turn_phase.dart`.
 - `match` and `after`: the saved form of [LUDO_RULES.md](LUDO_RULES.md) section 9. `after` is null unless a roll or move is under way.
 - `waitMs`: what is left of this step, or null while it waits for a tap. `timeLeftMs`: what is left of the 20 seconds, or null.
 - `isBotPlaying`: the 20 seconds ran out, and a bot plays this turn for the person.

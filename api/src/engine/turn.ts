@@ -1,4 +1,4 @@
-// The turn state machine of mobile/lib/features/game/game_provider.dart, with no timers: `waitMs` says how long a step lasts.
+// The turn state machine of mobile/lib/features/game/local_game.dart, with no timers: `waitMs` says how long a step lasts.
 import type { SeatColor } from './board';
 import type { Match } from './ludo-match';
 
@@ -16,7 +16,7 @@ import {
 import { delay, pickOne, rollDie as randomDie } from './secure-random';
 import { stepTimes } from './step-times';
 
-// The names of mobile/lib/features/game/turn_phase.dart.
+// The names of mobile/lib/engine/turn_phase.dart.
 export type TurnPhase =
   | 'checkingMoves'
   | 'gameOver'

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/widgets/die_painter.dart';
+import 'package:ludo/core/widgets/die_view.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/player_panel.dart';
 import 'package:ludo/features/game/turn.dart';

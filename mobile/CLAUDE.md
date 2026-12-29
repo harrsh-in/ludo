@@ -18,6 +18,7 @@ Read `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` 
 
 - `lib/engine/`: pure Dart. `lib/core/`: what screens share. `lib/features/<screen>/`: one folder per screen.
 - Game rules are pure Dart, with no Flutter or UI imports.
+- `core/` imports nothing from `features/`, except `core/router.dart`, which opens the screens.
 - One widget or one class per file. A sealed family or a private class of an interface is split with `part`.
 - Android draws the app behind the system bars: a new screen uses `AppScreen`, a new sheet `showAppSheet`, which keep clear of them.
 - Screens only compose widgets. Rules and state logic never live inside `build`. A piece of UI is a widget class: no method or function returns a widget or a list of widgets, except `build` and builder callbacks.
@@ -61,7 +62,7 @@ Before new UI or logic, check this table, then `lib/`.
 | A token as a pin                     | `PinPainter`, `pinBox`                  |
 | What swings to ask for attention     | `features/game/swinging.dart`           |
 | The board drawing, its small icon    | `BoardPainter`, `BoardMark`             |
-| A die: its throw, its drawing        | `DieThrow`, `DiePainter`                |
+| A die: its throw, drawing and widget | `DieThrow`, `DiePainter`, `DieView`     |
 | A place on the board                 | `core/board_places.dart`                |
 | Tokens on a square, a tap on them    | `features/game/token_spots.dart`        |
 | Words of a turn, a token's place     | `features/game/turn_text.dart`          |
