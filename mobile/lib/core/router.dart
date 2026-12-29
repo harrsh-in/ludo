@@ -4,6 +4,7 @@ import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/broken_link_guard.dart';
 import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/player_name.dart';
+import 'package:ludo/core/top_screen.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/features/game/game_provider.dart';
 import 'package:ludo/features/game/game_screen.dart';
@@ -110,8 +111,13 @@ final routerProvider = Provider<GoRouter>((providerRef) {
   );
   final guard = BrokenLinkGuard(() => router.go(AppRoute.home.path));
   binding.addObserver(guard);
+  final topScreen = providerRef.watch(topScreenProvider);
+  void tellTopScreen() => topScreen.value =
+      router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
+  router.routerDelegate.addListener(tellTopScreen);
   providerRef.onDispose(() {
     binding.removeObserver(guard);
+    router.routerDelegate.removeListener(tellTopScreen);
     router.dispose();
   });
   return router;

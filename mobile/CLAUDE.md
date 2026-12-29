@@ -18,7 +18,7 @@ Read `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` 
 
 - `lib/engine/`: pure Dart. `lib/core/`: what screens share. `lib/features/<screen>/`: one folder per screen.
 - Game rules are pure Dart, with no Flutter or UI imports.
-- `core/` imports nothing from `features/`, except `core/router.dart`, which opens the screens.
+- `core/` imports nothing from `features/`, except `core/router.dart`, which opens the screens. Only `main.dart` imports the router, or imports go in a circle.
 - One widget or one class per file. A sealed family or a private class of an interface is split with `part`.
 - Android draws the app behind the system bars: a new screen uses `AppScreen`, a new sheet `showAppSheet`, which keep clear of them.
 - Screens only compose widgets. Rules and state logic never live inside `build`. A piece of UI is a widget class: no method or function returns a widget or a list of widgets, except `build` and builder callbacks.
@@ -35,6 +35,7 @@ Before new UI or logic, check this table, then `lib/`.
 | Spacing, corners, icon sizes, motion | `core/layout.dart`                      |
 | Text style                           | `core/text_styles.dart`                 |
 | A screen address                     | `AppRoute`                              |
+| Which screen is on top               | `topScreenProvider`                     |
 | The website, the code of a game      | `core/web_address.dart`, `core/online/game_code.dart` |
 | A screen with the banner slot        | `AppScreen`                             |
 | An outlined field or card            | `outlinedBox`                           |
