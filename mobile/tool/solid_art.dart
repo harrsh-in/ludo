@@ -111,14 +111,3 @@ class BoardScene extends CustomPainter {
   @override
   bool shouldRepaint(BoardScene oldDelegate) => false;
 }
-
-// The deep blue behind the icon, lighter where the board is.
-void paintIconBackground(Canvas canvas, Rect rect, Color color) =>
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [color.shaded(0.2), color.shaded(0.68)],
-          radius: 0.6,
-        ).createShader(rect),
-    );

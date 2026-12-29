@@ -2,6 +2,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/board_painter.dart';
@@ -21,7 +22,7 @@ const _cell = 40.0;
 Color inkOn(SeatColor color) =>
     color == SeatColor.yellow ? dicePip : boardSurface;
 
-// A field of one seat color with faint safe stars, crossed by an arm of the board's track through [track] at [angle].
+// A field of one seat color, blue as the accent, with faint safe stars, crossed by an arm of the board's track through [track] at [angle].
 class StoreBackdrop extends CustomPainter {
   const StoreBackdrop(this.color, {required this.track, required this.angle});
 
@@ -34,7 +35,13 @@ class StoreBackdrop extends CustomPainter {
     canvas
       ..save()
       ..clipRect(Offset.zero & size)
-      ..drawRect(Offset.zero & size, Paint()..color = color.paint);
+      ..drawRect(
+        Offset.zero & size,
+        Paint()
+          ..color = color == SeatColor.blue
+              ? AppColors.light.highlight
+              : color.paint,
+      );
     final faint = Paint()..color = inkOn(color).withValues(alpha: 0.14);
     const gap = 68.0;
     for (var row = 0; row * gap < size.height; row++) {

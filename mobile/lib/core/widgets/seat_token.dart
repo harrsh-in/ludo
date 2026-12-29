@@ -4,6 +4,9 @@ import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:material_ui/material_ui.dart';
 
+// The one mark of a bot.
+const botIcon = Icons.smart_toy_outlined;
+
 // A player at a glance. With a color it is a game piece, without one a ring. A robot marks a bot and a plus a color still to pick, so color is never the only sign.
 class SeatToken extends StatelessWidget {
   const SeatToken(
@@ -38,7 +41,7 @@ class SeatToken extends StatelessWidget {
       padding: const EdgeInsets.all(outlineWidth),
       child: paint == null
           ? Icon(
-              bot ? Icons.smart_toy_outlined : Icons.add,
+              bot ? botIcon : Icons.add,
               size: smallIconSize,
               color: bot ? colors.muted : colors.text,
             )
@@ -53,7 +56,7 @@ class SeatToken extends StatelessWidget {
               ),
               child: bot
                   ? Icon(
-                      Icons.smart_toy_outlined,
+                      botIcon,
                       size: smallIconSize,
                       color:
                           ThemeData.estimateBrightnessForColor(paint) ==

@@ -7,10 +7,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_theme.dart';
 import 'package:ludo/core/layout.dart';
-import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/engine/ludo_match.dart';
@@ -184,10 +184,9 @@ Future<void> _write(ui.Image image, String path) async {
 }
 
 // The two layers of the adaptive icon, as they are drawn on its 108dp.
-void _iconBackground(Canvas canvas) => paintIconBackground(
-  canvas,
+void _iconBackground(Canvas canvas) => canvas.drawRect(
   const Rect.fromLTWH(0, 0, _layer, _layer),
-  SeatColor.blue.paint,
+  Paint()..color = AppColors.light.highlight,
 );
 
 void _iconForeground(Canvas canvas) {
