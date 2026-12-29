@@ -35,8 +35,8 @@ class PlayGamesSetting extends StatelessWidget {
       'Sign in with Play Games',
       trailing: Image.asset(
         _controller,
-        width: mediumIconSize,
-        height: mediumIconSize,
+        width: largeIconSize,
+        height: largeIconSize,
         color: context.colors.text,
         excludeFromSemantics: true,
       ),

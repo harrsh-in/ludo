@@ -6,6 +6,7 @@ The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user h
 - The look is a rich game look, for all screens: Baloo 2 font, framed board (user choice). Keep it flat: no edge under buttons, no shading on pins or tokens, no glass-like shine, no heavy shadows. Only the board has a little depth, and the die a soft shadow. Flat stays even for a more game-like look: that comes from big headings, framed panels and seat colored player rows, on every screen (user choice).
 - The content of every screen is vertically centered, never stuck under the top bar (user choice).
 - A panel has a title only in the online lobby and on Play Online. A title that repeats the obvious is left out (user choice).
+- Icons are one big size, 24, the Home size, on every screen (user choice). The marks on the board grow with the board.
 - Home has one card for Offline and one for Online. An open game has a play icon and a red cross beside its name, with New game under them. Big Continue buttons were turned down (user choice).
 - A cross that quits or removes is a white cross on red, the same in both themes (user choice).
 - Pop-ups (dialogs, bottom sheets) have our own design in the same look (user choice).

@@ -41,7 +41,7 @@ class GameCard extends StatelessWidget {
           child: Row(
             spacing: space8,
             children: [
-              Icon(icon, size: largeIconSize),
+              Icon(icon),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

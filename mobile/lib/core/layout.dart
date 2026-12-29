@@ -23,7 +23,6 @@ const space16 = 16.0;
 const space20 = 20.0;
 const space24 = 24.0;
 
-const smallIconSize = 18.0;
 const mediumIconSize = 20.0;
 const largeIconSize = 24.0;
 

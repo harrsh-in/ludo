@@ -1,4 +1,3 @@
-import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/web_address.dart';
 import 'package:ludo/core/widgets/tappable.dart';
@@ -32,7 +31,7 @@ class PrivacySetting extends StatelessWidget {
     onTap: () => _open(context),
     child: const SettingRow(
       'Privacy policy',
-      trailing: Icon(Icons.open_in_new, size: smallIconSize),
+      trailing: Icon(Icons.open_in_new),
     ),
   );
 }

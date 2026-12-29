@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
@@ -41,11 +40,7 @@ class NameSetting extends ConsumerWidget {
     child: SettingRow(
       'Your name',
       value: widgetRef.watch(playerNameProvider) ?? '',
-      trailing: const Icon(
-        Icons.edit_outlined,
-        size: smallIconSize,
-        semanticLabel: _changeName,
-      ),
+      trailing: const Icon(Icons.edit_outlined, semanticLabel: _changeName),
     ),
   );
 }

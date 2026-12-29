@@ -39,8 +39,8 @@ class SeatToken extends StatelessWidget {
       padding: const EdgeInsets.all(outlineWidth),
       child: paint == null
           ? bot
-                ? BotIcon(size: smallIconSize, color: colors.muted)
-                : Icon(Icons.add, size: smallIconSize, color: colors.text)
+                ? BotIcon(color: colors.muted)
+                : Icon(Icons.add, color: colors.text)
           : DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -52,7 +52,6 @@ class SeatToken extends StatelessWidget {
               ),
               child: bot
                   ? BotIcon(
-                      size: smallIconSize,
                       color:
                           ThemeData.estimateBrightnessForColor(paint) ==
                               Brightness.dark

@@ -25,8 +25,6 @@ class PlaceRow extends StatelessWidget {
     ),
     title: Text(seat.name, style: headingStyle),
     note: 'Cuts ${seat.captures} • 6s ${seat.sixes}',
-    trailing: seat.rank == 1
-        ? const Icon(Icons.emoji_events_outlined, size: largeIconSize)
-        : null,
+    trailing: seat.rank == 1 ? const Icon(Icons.emoji_events_outlined) : null,
   );
 }

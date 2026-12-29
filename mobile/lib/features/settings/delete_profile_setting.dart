@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/app_colors.dart';
-import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/online/session.dart';
 import 'package:ludo/core/save_or_tell.dart';
@@ -39,11 +38,7 @@ class DeleteProfileSetting extends StatelessWidget {
     onTap: () => _delete(context),
     child: SettingRow(
       'Delete online profile',
-      trailing: Icon(
-        Icons.delete_outline,
-        size: smallIconSize,
-        color: context.colors.error,
-      ),
+      trailing: Icon(Icons.delete_outline, color: context.colors.error),
     ),
   );
 }
