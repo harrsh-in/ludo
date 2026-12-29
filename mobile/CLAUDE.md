@@ -117,6 +117,7 @@ Before new UI or logic, check this table, then `lib/`.
 - A saved game that cannot be read must not stop the app from opening.
 - Addresses live only in `AppRoute`. Never write an address by hand in `lib/`.
 - `MainActivity` is exported, so another app can send it anything. From outside, only `/join/` with 6 digits opens a screen (`core/router.dart`), and every other address opens Home.
+- go_router throws on an address that cannot be decoded, such as `/join/%FF`. Check one from outside with `isReadable` (`core/broken_link_guard.dart`) first.
 - No secrets in code.
 - Heavy work stays off the UI isolate. Prefer `const` constructors.
 

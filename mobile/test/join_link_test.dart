@@ -26,6 +26,12 @@ const _others = [
   '/join/012345',
 ];
 
+// The same, with letters that cannot be decoded.
+const _broken = [
+  'https://ludo.harrsh.com/join/%FF',
+  'https://ludo.harrsh.com/join/012345?from=%FF',
+];
+
 void main() {
   late FakeServer server;
 
@@ -81,7 +87,7 @@ void main() {
   });
 
   testWidgets('any other start address opens Home', (tester) async {
-    for (final address in _others) {
+    for (final address in [..._others, ..._broken]) {
       await startAt(tester, address);
       expect(find.byType(HomeScreen), findsOneWidget, reason: address);
       expect(find.byType(OnlineScreen), findsNothing, reason: address);
@@ -118,16 +124,38 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('a link on the first start waits for the name', (tester) async {
-    Future<void> saveName() async {
-      await tester.enterText(find.byType(TextField), 'Kabir');
-      await tester.pump();
-      await tap(tester, find.text('Save name'));
-    }
+  Future<void> saveName(WidgetTester tester) async {
+    await tester.enterText(find.byType(TextField), 'Kabir');
+    await tester.pump();
+    await tap(tester, find.text('Save name'));
+  }
 
+  testWidgets('a link that cannot be read opens Home in an open app too', (
+    tester,
+  ) async {
+    for (final address in _broken) {
+      await startAt(tester, _link);
+      await open(tester, address);
+      // Listeners of Flutter itself report it, and nothing else happens there.
+      expect(tester.takeException(), isNotNull);
+      expect(find.byType(HomeScreen), findsOneWidget, reason: address);
+      expect(find.byType(OnlineScreen), findsNothing, reason: address);
+      await closeApp(tester);
+
+      // On the name screen, the name can still be saved.
+      await startAt(tester, '/', saved: const {});
+      await open(tester, address);
+      expect(tester.takeException(), isNotNull);
+      await saveName(tester);
+      expect(find.byType(HomeScreen), findsOneWidget, reason: address);
+      await closeApp(tester);
+    }
+  });
+
+  testWidgets('a link on the first start waits for the name', (tester) async {
     await startAt(tester, _link, saved: const {});
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    await saveName();
+    await saveName(tester);
     expect(typed(tester), '012345');
     await tap(tester, find.byTooltip('Back'));
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -137,7 +165,7 @@ void main() {
     await startAt(tester, '/', saved: const {});
     await open(tester, _link);
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    await saveName();
+    await saveName(tester);
     expect(typed(tester), '012345');
     await closeApp(tester);
   });

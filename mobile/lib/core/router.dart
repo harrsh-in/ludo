@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
+import 'package:ludo/core/broken_link_guard.dart';
 import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/engine/ludo_match.dart';
@@ -19,12 +20,13 @@ import 'package:material_ui/material_ui.dart';
 const _from = 'from';
 
 final routerProvider = Provider<GoRouter>((providerRef) {
-  final start = Uri.parse(
-    WidgetsBinding.instance.platformDispatcher.defaultRouteName,
-  );
+  final binding = WidgetsBinding.instance;
+  final start = Uri.parse(binding.platformDispatcher.defaultRouteName);
   final router = GoRouter(
-    // Another app can start this one with an address of its choice. The app opens on Home, unless the address is a full one, as a link is: the redirect checks that one.
-    initialLocation: start.hasScheme ? '$start' : AppRoute.home.path,
+    // Another app can start this one with an address of its choice. The app opens on Home, unless the address is a full one that can be read, as a link is: the redirect checks that one.
+    initialLocation: start.hasScheme && isReadable(start)
+        ? '$start'
+        : AppRoute.home.path,
     overridePlatformDefaultLocation: true,
     onException: (_, _, router) => router.go(AppRoute.home.path),
     redirect: (_, state) {
@@ -106,6 +108,11 @@ final routerProvider = Provider<GoRouter>((providerRef) {
       ),
     ],
   );
-  providerRef.onDispose(router.dispose);
+  final guard = BrokenLinkGuard(() => router.go(AppRoute.home.path));
+  binding.addObserver(guard);
+  providerRef.onDispose(() {
+    binding.removeObserver(guard);
+    router.dispose();
+  });
   return router;
 });
