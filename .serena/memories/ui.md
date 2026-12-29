@@ -11,6 +11,7 @@ The screens and colors are in `docs/LUDO_UI_SPEC.md`. These habits of the user h
 - A cross that quits or removes is a white cross on red, the same in both themes (user choice).
 - Pop-ups (dialogs, bottom sheets) have our own design in the same look (user choice).
 - App icon: a 3D die showing six on a 3D board with the four seat color yards, on the accent blue, flat. The blue of the Play Store art is the accent too (user choice).
+- The web favicon may differ from the app icon, which is too small to read in a tab (user choice). It is the angled die showing six on the four yard colors.
 - One bot icon everywhere: the Lucide `bot`, drawn by us with no icon or SVG package (user choice). The icon and the Play Store art have 3D dice, and the board has light and depth. The die on the board mark (Home and Name screen) is seen from an angle like the icon's (user choice), the one 3D die besides the rolling die. An angled die has shaded sides, as all white looked flat.
 - Colors stay the light and dark `nudge` palette with the blue accent, not one wine palette for both modes (user choice).
 - On the Game screen the die rolls in its corner box, never onto the board, and at rest shows only its top face (user choice).

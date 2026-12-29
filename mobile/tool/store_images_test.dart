@@ -1,4 +1,4 @@
-// Writes the app icon, and the screenshots and the feature graphic of the Play Store page, drawn by the real screens of the app. Run from mobile/ on a Mac: flutter test tool/store_images_test.dart
+// Writes the app icon, the icons of the web pages, and the screenshots and the feature graphic of the Play Store page, drawn by the real screens of the app. Run from mobile/ on a Mac: flutter test tool/store_images_test.dart
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -9,6 +9,7 @@ import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_name.dart';
 import 'package:ludo/core/app_theme.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/engine/ludo_match.dart';
@@ -24,6 +25,7 @@ import 'store_art.dart';
 
 const _store = '../docs/store';
 const _folder = '$_store/images';
+const _web = '../web/public/images';
 const _resources = 'android/app/src/main/res';
 // The icon sizes of Android, as pixels for each dp.
 const _densities = {
@@ -183,6 +185,25 @@ void _iconForeground(Canvas canvas) {
   canvas.restore();
 }
 
+// The board of the app icon turns into noise at the size of a browser tab, so the favicon is its die on the four yard colors.
+void _favicon(Canvas canvas) {
+  const middle = Offset(_layer / 2, _layer / 2);
+  // The corners of the yards, in the order of the seats.
+  const corners = [
+    Offset.zero,
+    Offset(_layer, 0),
+    Offset(_layer, _layer),
+    Offset(0, _layer),
+  ];
+  for (final color in SeatColor.values) {
+    canvas.drawRect(
+      Rect.fromPoints(corners[color.index], middle),
+      Paint()..color = color.paint,
+    );
+  }
+  paintSolidDie(canvas, center: middle, edge: _seen * 0.54, value: 6);
+}
+
 // [layers] on a square picture of [pixels] that shows the middle [dp] of the icon.
 Future<ui.Image> _icon(
   List<void Function(Canvas canvas)> layers, {
@@ -215,14 +236,14 @@ void main() {
           );
         }
       }
-      await writePng(
-        await _icon(
-          const [_iconBackground, _iconForeground],
-          pixels: 512,
-          dp: _seen,
-        ),
-        '$_store/icon-512.png',
-      );
+      const appIcon = [_iconBackground, _iconForeground];
+      for (final (path, pixels, layers) in const [
+        ('$_store/icon-512.png', 512, appIcon),
+        ('$_web/apple-touch-icon.png', 180, appIcon),
+        ('$_web/favicon.png', 192, [_favicon]),
+      ]) {
+        await writePng(await _icon(layers, pixels: pixels, dp: _seen), path);
+      }
     });
   });
 
