@@ -57,7 +57,7 @@ flutter build appbundle --release --obfuscate --split-debug-info=build/app/outpu
 keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 ```
 
-- [ ] Copy `build/app/outputs/symbols` to a safe place, in a folder named after the version. The next build overwrites it, and a crash report cannot be read without it.
+- [ ] Copy `build/app/outputs/symbols` to `~/Documents/app-symbols/ludo/<version>`, such as `2.2.1+5`. The next build overwrites it, and a crash report cannot be read without it.
 - [ ] Upload the bundle to Internal testing and add the release notes. Try it on a real phone, then move it to Production.
 - [ ] Write the commit the bundle was built from and the date in `docs/store/release-notes/<version>.md`.
 
