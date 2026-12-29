@@ -50,7 +50,9 @@ Future<Map<String, Object?>> callApi(
       if (response.statusCode < 300) return json;
       if (json['code'] case final String code) throw ApiError(code);
     }
-  } on ApiError {
+  } on ApiError catch (error) {
+    // Before the message, so the player can fix it right here.
+    if (needsProof) await showIntegrityFix(error.code);
     rethrow;
   } on Exception {
     // No connection, no answer in time, or a page of another server instead of JSON.

@@ -300,6 +300,8 @@ In a game under way, **Leave** keeps the seat. In the lobby nothing has started,
 **Play Again** for the host. The others read `"The host can start again."`
 
 ### Words
+Where Google can fix a refused proof, its own screen opens first.
+
 | When | Words |
 |---|---|
 | No network | `"No internet. Try again."` |
@@ -314,5 +316,9 @@ In a game under way, **Leave** keeps the seat. In the lobby nothing has started,
 | App not from Google Play | `"Install Ludo from Google Play."` |
 | The app cannot be checked | `"Cannot check the app now. Try again later."` |
 | Played in an emulator of a PC | `"Online play needs a phone or tablet."` |
-| Risky app on the phone | `"A risky app is on this phone. Remove it and try again."` |
+| An app can see or control the screen | `"Close apps that can see your screen, then try again."` |
+| An app can draw over the screen | `"Stop apps that draw over the screen, then try again."` |
+| Play Protect off or harmful apps found | `"Turn on Play Protect and remove harmful apps."` |
+| Delete with old security updates | `"Update the security of your phone first."` |
+| Too many checks of the app | `"Too many tries. Try again later."` |
 | Anything else | `"Something went wrong. Try again."` |

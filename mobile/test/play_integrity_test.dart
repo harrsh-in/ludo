@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/online/api_client.dart';
+import 'package:ludo/core/online/api_error.dart';
 import 'package:ludo/core/online/online_api.dart';
 
 import 'app_harness.dart';
@@ -63,6 +64,26 @@ void main() {
 
     expect(server.requests, ['POST /players', 'POST /players']);
     expect(server.proofs, [null, null]);
+  });
+
+  test('Google Play shows its screen for a refusal it can fix', () async {
+    for (final code in ['PLAY_PROTECT', 'OVERLAY_APP']) {
+      server.refuse('POST /players', 403, code);
+      await expectLater(
+        callApi('POST', '/players', needsProof: true),
+        throwsA(isA<ApiError>()),
+      );
+    }
+
+    expect(server.integrityCalls.map((call) => call.method), [
+      'token',
+      'fix',
+      'token',
+    ]);
+    expect(server.integrityCalls[1].arguments, {
+      'cloudProject': 706601689207,
+      'fix': 'getStrongIntegrity',
+    });
   });
 
   testWidgets('Google Play is first asked when Play Online opens', (

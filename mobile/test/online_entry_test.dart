@@ -379,8 +379,24 @@ void main() {
       (
         403,
         {'code': 'RISKY_APP'},
-        'A risky app is on this phone. Remove it and try again.',
+        'Close apps that can see your screen, then try again.',
       ),
+      (
+        403,
+        {'code': 'OVERLAY_APP'},
+        'Stop apps that draw over the screen, then try again.',
+      ),
+      (
+        403,
+        {'code': 'PLAY_PROTECT'},
+        'Turn on Play Protect and remove harmful apps.',
+      ),
+      (
+        403,
+        {'code': 'OLD_SECURITY_UPDATE'},
+        'Update the security of your phone first.',
+      ),
+      (429, {'code': 'TOO_MANY_CHECKS'}, 'Too many tries. Try again later.'),
       (500, {'code': 'INTERNAL_ERROR'}, 'Something went wrong. Try again.'),
       // Pages and answers that are not of the server.
       (502, '<html>', 'No internet. Try again.'),
