@@ -10,7 +10,7 @@ import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import Fastify from 'fastify';
 
-import { handleError } from './lib/errors';
+import { AppError, handleError } from './lib/errors';
 import { scopeLimit } from './lib/per-minute';
 import { healthRoutes, okStatus } from './modules/health/health.routes';
 import { matchSocketRoutes } from './modules/matches/match.socket';
@@ -56,6 +56,9 @@ export function buildApp({
   });
 
   app.setErrorHandler(handleError);
+  app.setNotFoundHandler(() => {
+    throw new AppError('NOT_FOUND', 'This address does not exist', 404);
+  });
   app.register(websocket, {
     options: { maxPayload: maxMessageBytes },
     // The phones hear that the server restarts, and connect again.
