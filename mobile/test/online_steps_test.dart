@@ -216,11 +216,7 @@ void main() {
   });
 
   testWidgets('while the line is down the host has no buttons', (tester) async {
-    const home = [56, 56, 56, 56];
-    final over = matchOf(
-      tokens: {red: home, green: home, yellow: home},
-      ranks: {green: 1, yellow: 2, red: 3, blue: 4},
-    );
+    final over = finishedMatch();
     for (final (message, button) in [
       (turn(fresh), find.byTooltip('Remove a player')),
       (turn(over, phase: TurnPhase.gameOver), find.text('Play Again')),

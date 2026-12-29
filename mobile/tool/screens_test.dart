@@ -28,10 +28,7 @@ final _lastMove = matchOf(
     blue: [30, 12, -1, -1],
   },
 );
-final _finished = matchOf(
-  bots: _bots,
-  ranks: {green: 1, yellow: 2, red: 3, blue: 4},
-);
+final _finished = finishedMatch(bots: _bots);
 
 void main() {
   setUpAll(loadFonts);
@@ -51,6 +48,15 @@ void main() {
       Future<void> picture(String name, [Size size = _phone]) async {
         count++;
         final number = '$count'.padLeft(2, '0');
+        // An image of the app is read from disk, which a test does only when asked to wait.
+        await tester.runAsync(() async {
+          for (final element in find.byType(Image).evaluate()) {
+            if (element.widget case Image(:final image)) {
+              await precacheImage(image, element);
+            }
+          }
+        });
+        await tester.pump();
         await tester.runAsync(
           () async => writePng(
             await capture(tester, size),

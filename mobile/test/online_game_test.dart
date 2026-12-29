@@ -27,11 +27,7 @@ void main() {
       red: [10, 20, -1, -1],
     },
   );
-  const home = [56, 56, 56, 56];
-  final over = matchOf(
-    tokens: {red: home, green: home, yellow: home},
-    ranks: {green: 1, yellow: 2, red: 3, blue: 4},
-  );
+  final over = finishedMatch();
 
   testWidgets('the own die takes one tap, and only when it is due', (
     tester,

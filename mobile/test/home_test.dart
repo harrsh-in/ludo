@@ -54,15 +54,7 @@ void main() {
   });
 
   testWidgets('a finished game is not resumed', (tester) async {
-    const home = [56, 56, 56, 56];
-    useStorage(
-      savedGame(
-        matchOf(
-          tokens: {red: home, green: home, yellow: home},
-          ranks: {green: 1, yellow: 2, red: 3, blue: 4},
-        ),
-      ),
-    );
+    useStorage(savedGame(finishedMatch()));
     await startApp(tester);
     expect(find.byTooltip('Continue'), findsNothing);
   });

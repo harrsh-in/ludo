@@ -234,11 +234,7 @@ void main() {
 
   // The server sends it, and the app never saves it.
   test('a finished match is read, with the last place left over', () {
-    const home = [56, 56, 56, 56];
-    final finished = matchOf(
-      tokens: {red: home, green: home, yellow: home},
-      ranks: {green: 1, yellow: 2, red: 3, blue: 4},
-    );
+    final finished = finishedMatch();
     expect(LudoMatch.fromJson(jsonDecode(jsonEncode(finished))).isOver, isTrue);
   });
 
