@@ -19,7 +19,7 @@ export async function handleError(
   reply: FastifyReply,
 ): Promise<FastifyReply> {
   const { statusCode = 500, code, message } = error;
-  if (statusCode < 500) {
+  if (statusCode < 500 || error instanceof AppError) {
     return reply.code(statusCode).send({ code, message });
   }
 

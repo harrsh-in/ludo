@@ -23,7 +23,7 @@ A Ludo game for Android, for 1 to 4 people, with bots for the empty seats. It is
 - Link your own Infisical project with `infisical init`. API secrets, in `dev` for this computer and in `prod` for the server: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `REDIS_PASSWORD`, `REDIS_URL`.
 - For Play Games sign in (without both, people play as guests): `PLAY_GAMES_CLIENT_ID`, `PLAY_GAMES_CLIENT_SECRET` ([online play](docs/ONLINE.md)).
 - Optional: `DATABASE_POOL_MAX` (10), `DATABASE_STATEMENT_TIMEOUT_MS` (30000), `REDIS_MAXMEMORY` (`192mb`, always below the 256 MB of the container), `REDIS_STARTUP_RETRY_WINDOW_MS` (30000), `LOG_LEVEL` (`info`).
-- For the server only: `ORIGIN_CERTIFICATE`, `ORIGIN_KEY` ([server release steps](docs/api-release.md)).
+- For the server only: `ORIGIN_CERTIFICATE`, `ORIGIN_KEY` and `PLAY_INTEGRITY_SERVICE_ACCOUNT` ([server release steps](docs/api-release.md)).
 - The `app-infra` folder must lie next to this repository: `scripts/manage.sh`, the local Postgres and the Postgres of the server come from it.
 - Run the API: start Docker with `bash scripts/manage.sh`, then `cd api && pnpm dev`.
 
@@ -43,11 +43,11 @@ A Ludo game for Android, for 1 to 4 people, with bots for the empty seats. It is
 
 ## Load test
 
-It plays many games at once and reports answer times, CPU and memory. It runs against this computer only. The API runs in Docker, as in production, so the fake players can have an address each. Do steps 1 and 2 above first, then from the root:
+It plays many games at once and reports answer times, CPU and memory. It runs against this computer only. The API runs in Docker, as on the server, so the fake players can have an address each. It runs with `NODE_ENV=test`, as the fake players have no proof of Google Play. Do steps 1 and 2 above first, then from the root:
 
 ```bash
 docker build -t ludo-api:load api
-infisical run --env=dev --silent -- docker run -d --name ludo-load-api --network ludo-local-data --memory 512m --memory-swap 512m --cpus 1 -e NODE_ENV=production -e HOST=0.0.0.0 -e DATABASE_URL -e REDIS_URL -p 127.0.0.1:8011:8000 ludo-api:load
+infisical run --env=dev --silent -- docker run -d --name ludo-load-api --network ludo-local-data --memory 512m --memory-swap 512m --cpus 1 -e NODE_ENV=test -e HOST=0.0.0.0 -e DATABASE_URL -e REDIS_URL -p 127.0.0.1:8011:8000 ludo-api:load
 (cd api && pnpm run load-test --matches=500 --seconds=90)
 docker rm -f ludo-load-api
 ```

@@ -9,7 +9,7 @@
   <body>
     <main>
       <h1>Ludo privacy policy</h1>
-      <p>Last changed: 28 December 2026.</p>
+      <p>Last changed: 29 December 2026.</p>
       <p>
         This page is about Ludo - Classic Board Game, the Android game
         (<code>com.harrsh.ludo</code>), and about this website.
@@ -18,8 +18,8 @@
       <h2>In short</h2>
       <p>
         Ludo has no ads and no tracking of our own, and we sell nothing about
-        you. The game uses Google Play Games. Our server gets data only if you
-        play online.
+        you. The game uses Google Play Games, and for online play Google Play
+        Integrity. Our server gets data only if you play online.
       </p>
 
       <h2>Google Play Games</h2>
@@ -69,6 +69,31 @@
         are online. There is no chat.
       </p>
 
+      <h2>Google Play Integrity</h2>
+      <p>
+        So that only the real game can use our server, Ludo asks Google Play for
+        a proof when you play online or delete your online profile. The offline
+        game never asks.
+      </p>
+      <p>
+        For this, Google gets a code made from the request to our server (a
+        hash, not the text itself), the name, version and signing certificate of
+        the app, the Google Play licence status of the accounts on your phone,
+        and information on your phone that shows it is a real Android device. It
+        also looks at whether Play Protect is on and found risky apps, whether
+        running apps can see or control the screen, and how many proofs your
+        phone asked for lately. We use this to turn away PC emulators, risky
+        apps and misuse. Google says this data is encrypted, is not passed to third parties and
+        is deleted after a fixed time. Google lists what it collects
+        <a href="https://developer.android.com/google/play/integrity/terms"
+          >on this page</a
+        >.
+      </p>
+      <p>
+        Our server asks Google to read the proof, and does not save it. When a
+        proof is refused, the technical record notes which check failed.
+      </p>
+
       <h2>Technical records</h2>
       <p>
         Our server and Cloudflare, which protects it, keep a short technical
@@ -106,8 +131,8 @@
 
       <h2>Who else handles it</h2>
       <p>
-        Only Google (Play Games) and the services that run our server, protect
-        it and keep its backups. They work for us and may be in other countries.
+        Only Google (Play Games and Play Integrity) and the services that run
+        our server, protect it and keep its backups. They work for us and may be in other countries.
         All of it travels over an encrypted connection.
       </p>
 

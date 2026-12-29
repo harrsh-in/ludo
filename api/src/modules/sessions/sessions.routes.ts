@@ -6,7 +6,7 @@ import type { FastifyPluginCallback } from 'fastify';
 import { z } from 'zod';
 
 import { parseInput } from '../../lib/parse-input';
-import { strictLimit } from '../../lib/per-minute';
+import { provenLimit } from '../../plugins/integrity';
 import { requestSession } from '../../plugins/session';
 import { playerName } from '../players/player';
 import { playGamesRefused, readPlayGamesId } from './play-games';
@@ -23,7 +23,7 @@ export const playGamesRoutes: FastifyPluginCallback<{
   liveMatches: LiveMatches;
   playGames: PlayGamesClient | undefined;
 }> = (fastify, { database, liveMatches, playGames }, done) => {
-  fastify.post('/sessions/play-games', strictLimit, async (request) => {
+  fastify.post('/sessions/play-games', provenLimit, async (request) => {
     const session = await requestSession(database, request);
     const { authCode, name } = parseInput(playGamesBody, request.body);
     if (!playGames) {

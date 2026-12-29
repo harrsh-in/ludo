@@ -1,4 +1,5 @@
 import type { Database } from './db';
+import type { DecodeToken } from './modules/integrity/google-decoder';
 import type { LiveMatches } from './modules/matches/live-matches';
 import type { PlayGamesClient } from './modules/sessions/play-games';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
@@ -17,6 +18,7 @@ import { matchSocketRoutes } from './modules/matches/match.socket';
 import { matchesRoutes } from './modules/matches/matches.routes';
 import { playersRoutes, signUpRoutes } from './modules/players/players.routes';
 import { playGamesRoutes } from './modules/sessions/sessions.routes';
+import { addProofGuard } from './plugins/integrity';
 import { requireProtocol } from './plugins/protocol';
 import { addSessionGuard } from './plugins/session';
 
@@ -34,6 +36,8 @@ interface AppDependencies {
   rateLimitRedis?: Redis | undefined;
   // Unset until the Play Games client is set up, and then people play as guests only.
   playGames?: PlayGamesClient | undefined;
+  // Unset outside production, where no proof of Google Play is asked for.
+  decodeToken?: DecodeToken | undefined;
 }
 
 export function buildApp({
@@ -43,6 +47,7 @@ export function buildApp({
   logger,
   playGames,
   rateLimitRedis,
+  decodeToken,
 }: AppDependencies): FastifyInstance {
   const app = Fastify({
     loggerInstance: logger,
@@ -74,6 +79,7 @@ export function buildApp({
       scopeLimit(maxRequestsPerMinute, 'game', rateLimitRedis),
     );
     online.addHook('onRequest', requireProtocol);
+    addProofGuard(online, decodeToken);
     online.register(signUpRoutes, { database });
     online.register(playGamesRoutes, { database, liveMatches, playGames });
     online.register((signedIn, _options, done) => {

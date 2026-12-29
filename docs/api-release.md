@@ -46,6 +46,7 @@ Local work reads the Infisical environment `dev`, the server only `prod`.
 | `DATABASE_URL`, `REDIS_URL`           | With the new passwords and the hosts `postgres` and `redis`, not `127.0.0.1` |
 | `ORIGIN_CERTIFICATE`, `ORIGIN_KEY`    | The certificate and key from step 1. Cloudflare shows the key only once      |
 
+- `PLAY_INTEGRITY_SERVICE_ACCOUNT`: the JSON key of the service account ([app release](release.md#what-is-set-up)). The API does not start without it.
 - For Play Games sign in also `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential in Play Console. Without them people play as guests.
 
 The optional ones are in the [README](../README.md#setup), and their defaults are fine.
@@ -100,7 +101,16 @@ Allow only SSH and the web ports. Allow SSH before you turn the firewall on, or 
    It builds, makes a backup, applies the migrations, starts the new version, publishes the web pages with the nginx files, and checks that both sites answer. It stops at the first step that fails.
 
 4. Open <https://api-ludo.harrsh.com/health>. It must answer 200, which means that the API, Postgres and Redis work.
-5. Open <https://ludo.harrsh.com>.
+5. Check that a script gets no profile. Both must answer 403 `INTEGRITY_FAILED`. A 503 means that Google cannot be asked: look at the logs.
+
+   ```bash
+   for token in '' fake; do
+     curl -i -X POST https://api-ludo.harrsh.com/players -H 'X-Ludo-Protocol: 1' -H 'Content-Type: application/json' -H "x-integrity-token: $token" -d '{"name":"Kabir"}'
+     curl -i -X DELETE https://api-ludo.harrsh.com/players/me -H 'X-Ludo-Protocol: 1' -H "x-integrity-token: $token"
+   done
+   ```
+
+6. Open <https://ludo.harrsh.com>.
 
 ## Full test
 
@@ -113,7 +123,7 @@ Do it on a new server, and after a change to sign-in, nginx or the network. `<co
 | Open the address with `http://`                      | It moves to `https://` or is refused |
 | Call `/health` 31 times within a minute              | The last one is 429                  |
 
-The socket, with the app on two phones (a release build talks to the live server):
+The socket, with the app from Google Play (Internal testing) on two phones, as the live server refuses a sign up from other builds:
 
 | Step                                                       | Expected                                              |
 | ---------------------------------------------------------- | ----------------------------------------------------- |

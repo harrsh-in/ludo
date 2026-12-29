@@ -31,18 +31,22 @@ docker exec infra-postgres psql -U ludo -c "select status, count(*) from matches
 
 ## Delete a profile on request
 
-For a person who writes in ([delete-profile page](https://ludo.harrsh.com/delete-profile)). It signs in as that profile and deletes it through the API, so a running game gets a bot. Find the profile with "Open the database" below, and check with the person that it is theirs:
+For a person who writes in ([delete-profile page](https://ludo.harrsh.com/delete-profile)). `DELETE /players/me` cannot be used by hand, as it needs a proof of Google Play. Instead, delete the sessions of the profile: the cleanup of the API, each hour, then removes a profile that has none, and a running game gets a bot. Find the profile with "Open the database" below, and check with the person that it is theirs:
 
 ```sql
 select p.id, p.name, p.created_at, max(s.last_used_at) from players p join sessions s on s.player_id = p.id where p.name = '<name>' group by p.id;
 ```
 
-Then on the server, with the `id` of that profile. The answer is 204:
+Then on the server, with the `id` of that profile:
 
 ```bash
-key=$(openssl rand -hex 32)
-docker exec infra-postgres psql -U ludo -c "insert into sessions (token_hash, player_id) values (encode(sha256('$key'), 'hex'), '<id>')"
-curl -i -X DELETE https://api-ludo.harrsh.com/players/me -H "Authorization: Bearer $key" -H 'X-Ludo-Protocol: 1'
+docker exec infra-postgres psql -U ludo -c "delete from sessions where player_id = '<id>'"
+```
+
+After an hour the profile is gone: this answers 0.
+
+```bash
+docker exec infra-postgres psql -U ludo -c "select count(*) from players where id = '<id>'"
 ```
 
 ## Capacity

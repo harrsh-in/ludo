@@ -25,6 +25,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | The app's protocol version | `requireProtocol` |
 | A person's name in a request | `playerName` |
 | The session of a request that may have none | `requestSession` |
+| A route only the app from Google Play may call | `provenLimit` |
 | A Play Games code, which profile it gets | `readPlayGamesId`, `signInWithPlayGames` |
 | The one open game of a person, the matches they are in | `openMatch`, `openLiveMatch`, `requireNoOpenMatch`, `joinedBy` |
 | Any change of a match | `liveMatches.find`, then its `LiveMatch` |

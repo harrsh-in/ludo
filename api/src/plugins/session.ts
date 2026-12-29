@@ -36,8 +36,8 @@ export async function requestSession(
 // Every route of this scope needs a signed in player.
 export function addSessionGuard(fastify: FastifyInstance, database: Database) {
   fastify.decorateRequest('session');
-  // `preParsing` comes after `onRequest`, where the rate limit of a route runs, so a limited request never reaches the database.
-  fastify.addHook('preParsing', async (request) => {
+  // `preValidation` comes after `onRequest`, where the rate limit of a route runs, and after the proof check of the scope around this one, so a request that either refuses never reaches the database.
+  fastify.addHook('preValidation', async (request) => {
     const session = await requestSession(database, request);
     if (!session) {
       throw signedOut();

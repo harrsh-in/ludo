@@ -20,6 +20,7 @@ Scope: `api/` only. Never apply to `mobile/`.
 - Validation: zod schemas with `parseInput` (`src/lib/parse-input.ts`). No Fastify route `schema:` and no type provider.
 - Database: drizzle (`src/db/`), PostgreSQL. One schema file per table. Migrations by drizzle-kit into `api/drizzle/`.
 - Sign in: a bearer token, of which only the hash is saved (`plugins/session.ts`).
+- Proof of Google Play: a route that only the app from Google Play may call takes `provenLimit` (`plugins/integrity.ts`, `docs/ONLINE.md`).
 - Matches: live in the memory of one process and saved before anyone hears of a change (`modules/matches/live-match.ts`). No Redis and no second process for them.
 - WebSocket: `@fastify/websocket`, one route (`modules/matches/match.socket.ts`). Its guards run before the socket opens.
 - Redis: what lives for a short time, now the rate limit counts (`scopeLimit`). Requests pass while it is down, and `/health` fails.

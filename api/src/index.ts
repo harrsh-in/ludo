@@ -3,6 +3,7 @@ import { parseEnv } from './config';
 import { createDatabase, isSchemaCurrent } from './db';
 import { createLogger } from './lib/logger';
 import { connectRedis, createRedis } from './lib/redis';
+import { createGoogleDecoder } from './modules/integrity/google-decoder';
 import { scheduleCleanup } from './modules/matches/cleanup';
 import { createLiveMatches } from './modules/matches/live-matches';
 
@@ -16,6 +17,7 @@ const liveMatches = createLiveMatches(database, logger);
 const {
   PLAY_GAMES_CLIENT_ID: clientId,
   PLAY_GAMES_CLIENT_SECRET: clientSecret,
+  PLAY_INTEGRITY_SERVICE_ACCOUNT: serviceAccount,
 } = env;
 const app = buildApp({
   database,
@@ -23,6 +25,10 @@ const app = buildApp({
   pingRedis: async () => redis.ping(),
   logger,
   rateLimitRedis: redis,
+  decodeToken:
+    env.NODE_ENV === 'production' && serviceAccount
+      ? createGoogleDecoder(serviceAccount)
+      : undefined,
   playGames:
     clientId !== undefined && clientSecret !== undefined
       ? { clientId, clientSecret }

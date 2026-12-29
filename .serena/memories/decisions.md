@@ -7,6 +7,8 @@
 - The offline game is 100% offline, with no accounts. Online play sits next to it (user choice).
 - Players in different countries must be able to play online without effort, also on slow or far networks (user choice).
 - Online play is by guest or by Google Play Games sign in. No other login: no Google Sign-In, no email and password, and as little login code of our own as possible (user choice).
+- Only the game installed from Google Play may make, sign in or delete an online profile, and nobody passes while Google cannot be asked. No Turnstile. All optional Play Integrity checks stay on and are enforced: recent device activity, Play Protect, app access risk and Play Games for PC (user choice).
+- The app is live but has no real users yet (user, 29 December 2026): a breaking change needs no staged rollout.
 - Online games are private: people join by a link or a 6 digit code, one code per game for everyone. No games with strangers (user choice).
 - Bots fill the empty seats of an online game and are marked as bots (user choice).
 - A player has 20 seconds for a turn. After that a bot plays that turn only, and the next turn waits for the player again (user choice).

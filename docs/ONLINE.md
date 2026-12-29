@@ -13,6 +13,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - Host away for 60 seconds: the next online player becomes host and stays host.
 - Everyone away: the game pauses, and is deleted after 24 hours.
 - No chat of any kind, emojis included.
+- Only the game installed from Google Play can make, sign in or delete a profile.
 - Play Store audience: 13 and above.
 
 ## Smaller choices
@@ -64,21 +65,39 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - Header `Authorization: Bearer <token>`, except on `POST /players`. On `POST /sessions/play-games` it is optional. Missing or wrong: 401 `SIGNED_OUT`.
 - Errors are `{code, message}` through `AppError`. Over a limit: 429 `TOO_MANY_REQUESTS`.
 
+### Proof of Google Play
+
+- `POST /players`, `POST /sessions/play-games` and `DELETE /players/me` need the header `x-integrity-token`, a token of the [Play Integrity standard API](https://developer.android.com/google/play/integrity/standard). Every other request, the socket included, needs the session token only.
+- Its `requestHash` is the SHA-256, in hex, of method, path and body as sent, joined by line breaks. The server makes it from the request it got, never from a hash of the client.
+- Accepted only when all hold: package `com.harrsh.ludo` (both fields), the same hash, at most 5 minutes old, `PLAY_RECOGNIZED`, a certificate of the app signing keys of Google, `MEETS_DEVICE_INTEGRITY` and `LICENSED`. The upload key and debug keys are never accepted.
+- No token or a wrong one: 403 `INTEGRITY_FAILED`. Google cannot be asked (error, time limit, quota, wrong key, odd answer): 503 `INTEGRITY_UNAVAILABLE`, and nothing passes.
+- The optional verdicts are all on in Play Console, and enforced (user choice):
+  - An emulator of Google Play Games for PC (`MEETS_VIRTUAL_INTEGRITY`): 403 `PHONE_ONLY`.
+  - Play Protect found harmful apps (`MEDIUM_RISK`, `HIGH_RISK`): 403 `RISKY_APP`. Turned off or not yet scanned passes, as Google advises.
+  - An app from outside Google Play can see or control the screen (`UNKNOWN_CAPTURING`, `UNKNOWN_CONTROLLING`): 403 `RISKY_APP`. Apps from Google Play or the phone maker pass, such as a screen recorder, and so does an empty answer, which Google gives where it does not check.
+  - Recent device activity `LEVEL_3` or `LEVEL_4`, more than 25 proofs in an hour: 429 `TOO_MANY_REQUESTS`.
+  - One of these verdicts missing or `UNEVALUATED`: 503 `INTEGRITY_UNAVAILABLE`.
+- It is checked after the rate limit and before any database work, so junk cannot use up the daily quota of Google quickly.
+- Checked only with `NODE_ENV=production`, which does not start without `PLAY_INTEGRITY_SERVICE_ACCOUNT`. So the live server refuses a build made on this computer: for online play with one, use `bash scripts/dev.sh --local-api`.
+- The app prepares as Play Online opens, never from the offline game. With no token it still sends the request, and the server decides.
+- The Google Cloud project is `harrsh-ludo`. Its number is in `mobile/lib/core/online/play_integrity.dart`, the accepted keys in `api/src/modules/integrity/verdict.ts`. Neither is a secret.
+
 ### HTTP
 
 | Request | Body | Answer | Errors |
 | --- | --- | --- | --- |
-| `POST /players` | `{name}` | 201 `{player, token}` | |
+| `POST /players` | `{name}` | 201 `{player, token}` | Of the proof |
 | `GET /players/me` | | `{player}` | |
 | `PATCH /players/me` | `{name}` | `{player}` | |
-| `DELETE /players/me` | | 204 | |
-| `POST /sessions/play-games` | `{authCode, name}` | `{player, token}` | 401 `PLAY_GAMES_REFUSED`, 409 `IN_A_MATCH` |
+| `DELETE /players/me` | | 204 | Of the proof |
+| `POST /sessions/play-games` | `{authCode, name}` | `{player, token}` | 401 `PLAY_GAMES_REFUSED`, 409 `IN_A_MATCH`, those of the proof |
 | `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
 | `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
 | `GET /matches/current` | | `{matchId, isStarted, isHost}`, or `{matchId: null}` | |
 | `DELETE /matches/current` | | 204, also with no open game | |
 | `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |
 
+- Errors of the proof: see [Proof of Google Play](#proof-of-google-play).
 - `player` is `{id, name, hasPlayGames}`.
 - `name`: trimmed, 1 to 14 letters as a person sees them (at most 100 characters), no control characters. 14 is `playerNameMaxLength` in `mobile/lib/core/player_name.dart`.
 - `code`: exactly 6 digits, as text, as it can start with 0.
@@ -117,7 +136,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 
 ### Limits
 
-- `POST /players`, `POST /sessions/play-games`, `POST /matches`, `POST /matches/join`: 10 a minute for each address. All other requests: 60.
+- `POST /players`, `POST /sessions/play-games`, `DELETE /players/me`, `POST /matches`, `POST /matches/join`: 10 a minute for each address. All other requests: 60.
 - Socket: message size at most 1024 bytes, at most 20 messages in 10 seconds.
 - Ping every 30 seconds. No pong until the next ping: the server ends the socket.
 

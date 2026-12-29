@@ -4,12 +4,14 @@ import type { Redis } from 'ioredis';
 
 import { AppError } from './errors';
 
+export const tooManyRequests = () =>
+  new AppError('TOO_MANY_REQUESTS', 'Too many tries, wait a minute', 429);
+
 // A rate limit of [max] requests a minute, for @fastify/rate-limit.
 export const perMinute = (max: number) => ({
   max,
   timeWindow: '1 minute',
-  errorResponseBuilder: () =>
-    new AppError('TOO_MANY_REQUESTS', 'Too many tries, wait a minute', 429),
+  errorResponseBuilder: tooManyRequests,
 });
 
 // The limit of all routes of a [scope]. In Redis, when given, its counts outlive a restart or deploy, and are apart from those of other scopes. While Redis is down, requests pass.
