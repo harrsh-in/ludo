@@ -35,7 +35,11 @@ class NameField extends StatelessWidget {
   Widget build(BuildContext context) => TextField(
     controller: controller,
     autofocus: autofocus,
-    selectAllOnFocus: true,
+    // Flutter's selectAllOnFocus does nothing when a tap gives the focus.
+    onTap: () => controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    ),
     maxLength: playerNameMaxLength,
     inputFormatters: [_fitted],
     textCapitalization: TextCapitalization.words,

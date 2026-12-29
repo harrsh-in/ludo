@@ -103,6 +103,29 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a name stops at 14 letters, and a tap selects all of it', (
+    tester,
+  ) async {
+    await openNewGame(tester);
+    final field = inRow(0, find.byType(TextField));
+    await tap(tester, field);
+    final editing = tester
+        .widget<EditableText>(inRow(0, find.byType(EditableText)))
+        .controller;
+    expect(editing.selection.start, 0);
+    expect(editing.selection.end, 'Kabir'.length);
+    await tester.enterText(field, 'Kabir Kiara Rohan Navya');
+    expect(typed(tester, 0), 'Kabir Kiara Ro');
+    await tester.enterText(field, '👨‍👩‍👧‍👦' * 15);
+    await tester.pump();
+    expect(typed(tester, 0).length, lessThanOrEqualTo(100));
+    // No letter is cut in half.
+    expect(
+      typed(tester, 0).characters.every((letter) => letter == '👨‍👩‍👧‍👦'),
+      isTrue,
+    );
+  });
+
   testWidgets('a bot gives up the name a person types', (tester) async {
     await openNewGame(tester);
     await tap(tester, inRow(1, find.byType(Switch)));
