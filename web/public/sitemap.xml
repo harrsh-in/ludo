@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages that search engines may list: each one with a canonical address. join.html and 404.html are noindex. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ludo.harrsh.com/</loc></url>
+  <url><loc>https://ludo.harrsh.com/privacy</loc></url>
+  <url><loc>https://ludo.harrsh.com/delete-profile</loc></url>
+</urlset>
