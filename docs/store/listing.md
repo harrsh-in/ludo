@@ -92,7 +92,7 @@ The labels in Play Console may differ a little.
 | App info and performance > Diagnostics                | By the Play Games library and Play Integrity     | Yes       | No     | Required | Analytics, fraud prevention           |
 | App info and performance > Other app performance data | By the Play Games library                        | Yes       | No     | Required | Analytics                             |
 | Device or other IDs                                   | Play Integrity: proof that the phone is real     | Yes       | No     | Optional | Fraud prevention, security            |
-| App activity > Installed apps                         | Play Integrity: apps that can see the screen     | Yes       | No     | Optional | Fraud prevention, security            |
+| App activity > Installed apps                         | Play Integrity: apps that see or cover the app   | Yes       | No     | Optional | Fraud prevention, security            |
 
 Why these answers:
 

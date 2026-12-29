@@ -29,7 +29,6 @@ Done once, and needed again only if it is lost or changes.
 Still open:
 
 - [ ] Trader status ([store/listing.md](store/listing.md#the-other-forms)).
-- [ ] Before the next server deploy: under **Change responses** of the Play Integrity API, turn on device attributes and `MEETS_STRONG_INTEGRITY`. Without the first, no one can sign up, sign in or delete. Without the second, profile delete is refused on Android 13 and newer.
 - [ ] Play Integrity: with the app installed from Google Play, make an online game and delete the profile. Only this shows that the Cloud project is linked.
 - [ ] **Policy and programs** > **App content** > **Data safety**: add what Play Integrity collects ([store/listing.md](store/listing.md#data-safety)).
 
