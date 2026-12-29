@@ -52,7 +52,7 @@ class OnlineCard extends ConsumerWidget {
           : (
               onContinue: () => context.pushNamed(
                 AppRoute.onlineMatch.name,
-                pathParameters: {'matchId': match.matchId},
+                pathParameters: {matchParameter: match.matchId},
               ),
               onQuit: () => _quit(context, match),
             ),

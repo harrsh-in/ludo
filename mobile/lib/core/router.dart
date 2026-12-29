@@ -104,7 +104,7 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         path: AppRoute.onlineMatch.path,
         name: AppRoute.onlineMatch.name,
         builder: (context, state) =>
-            MatchScreen(state.pathParameters['matchId'] ?? ''),
+            MatchScreen(state.pathParameters[matchParameter] ?? ''),
       ),
     ],
   );

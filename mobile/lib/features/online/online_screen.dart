@@ -88,7 +88,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
       if (matchId == null) return setState(() => _waitingFor = null);
       context.pushReplacementNamed(
         AppRoute.onlineMatch.name,
-        pathParameters: {'matchId': matchId},
+        pathParameters: {matchParameter: matchId},
       );
     } on Exception catch (error) {
       tell(messenger, failureWords(error));
