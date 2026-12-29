@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/api_client.dart';
 import 'package:ludo/core/online/session.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/online/match_screen.dart';
-import 'package:ludo/features/online/online_card.dart';
 import 'package:ludo/features/online/online_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -159,11 +159,9 @@ void main() {
   ) async {
     await openPlayOnline(tester);
     final create = tester.getRect(
-      find.widgetWithText(OnlineCard, 'Create a new game'),
+      find.widgetWithText(Panel, 'Create a new game'),
     );
-    final join = tester.getRect(
-      find.widgetWithText(OnlineCard, 'Join with a code'),
-    );
+    final join = tester.getRect(find.widgetWithText(Panel, 'Join with a code'));
     expect(join.top - create.bottom, space24);
     expectNoScroll(tester);
     await closeApp(tester);
@@ -312,7 +310,7 @@ void main() {
     // A spinner stands in place of the buttons and the field.
     expect(find.byType(WaitingNote), findsOneWidget);
     expect(find.text('Making your game...'), findsOneWidget);
-    expect(find.byType(OnlineCard), findsNothing);
+    expect(find.byType(Panel), findsNothing);
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
     expect(find.text('No internet. Try again.'), findsOneWidget);

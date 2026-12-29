@@ -32,7 +32,7 @@ class SeatToken extends StatelessWidget {
         shape: BoxShape.circle,
         color: paint == null ? null : boardBorder,
         border: paint == null
-            ? Border.all(color: ring, width: activeOutlineWidth)
+            ? Border.all(color: ring, width: boldOutlineWidth)
             : null,
       ),
       padding: const EdgeInsets.all(outlineWidth),
@@ -48,7 +48,7 @@ class SeatToken extends StatelessWidget {
                 color: paint,
                 border: Border.all(
                   color: boardSurface,
-                  width: activeOutlineWidth,
+                  width: boldOutlineWidth,
                 ),
               ),
               child: bot

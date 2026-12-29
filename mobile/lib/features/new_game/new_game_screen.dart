@@ -8,6 +8,7 @@ import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/saved_match.dart';
@@ -42,8 +43,12 @@ class NewGameScreen extends ConsumerWidget {
         ],
       ),
       children: [
-        for (var index = 0; index < SeatColor.values.length; index++)
-          PlayerRow(index),
+        Panel(
+          children: [
+            for (var index = 0; index < SeatColor.values.length; index++)
+              PlayerRow(index),
+          ],
+        ),
       ],
     );
   }

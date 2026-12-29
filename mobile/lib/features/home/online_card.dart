@@ -35,7 +35,7 @@ class OnlineCard extends StatelessWidget {
               style: captionStyle.copyWith(color: colors.muted),
               textAlign: TextAlign.center,
             ),
-            const Text('Return', style: headingStyle),
+            const Text('Return', style: panelStyle),
           ],
         ),
       ),

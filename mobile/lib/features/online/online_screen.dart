@@ -9,10 +9,10 @@ import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/features/online/join_form.dart';
 import 'package:ludo/features/online/my_match_provider.dart';
-import 'package:ludo/features/online/online_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Play Online: make a game, or join one by its code (docs/LUDO_UI_SPEC.md section 8).
@@ -84,8 +84,8 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
         child: Column(
           spacing: space24,
           children: [
-            OnlineCard(
-              'Create a new game',
+            Panel(
+              title: 'Create a new game',
               children: [
                 MainButton(
                   'Create Game',

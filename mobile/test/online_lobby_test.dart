@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/online/session.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/online/open_seat_row.dart';
@@ -25,7 +26,9 @@ void main() {
     tester,
   ) async {
     final server = await openOnline(tester, alone);
+    expect(find.text('Game code'), findsOneWidget);
     expect(find.bySemanticsLabel('Game code 0 1 2 3 4 5'), findsOneWidget);
+    expect(find.widgetWithText(Panel, '1 of 4'), findsOneWidget);
     expect(find.text('Host, You, Tap to pick a color'), findsOneWidget);
     expect(find.byType(OpenSeatRow), findsNWidgets(3));
     expect(find.text('Wait for a friend to join.'), findsOneWidget);
@@ -44,6 +47,7 @@ void main() {
     expect(canStart(tester), isFalse);
 
     await hear(tester, server, ready);
+    expect(find.widgetWithText(Panel, '2 of 4'), findsOneWidget);
     expect(canStart(tester), isTrue);
     await tap(tester, find.text('Start Game'));
     expect(server.socket.sent, [

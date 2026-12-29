@@ -67,10 +67,13 @@ ThemeData appTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       backgroundColor: colors.background,
       toolbarHeight: appBarHeight,
-      titleSpacing: 0,
+      titleSpacing: space8,
+      // With the space inside a tap area, the last icon tile stands [sidePadding] from the edge.
+      actionsPadding: const EdgeInsets.only(
+        right: sidePadding - (tapTargetSize - iconTileSize) / 2,
+      ),
       systemOverlayStyle: systemBarsStyle(brightness),
-      titleTextStyle: appBarTitleStyle.copyWith(color: colors.text),
-      iconTheme: const IconThemeData(size: mediumIconSize),
+      titleTextStyle: titleStyle.copyWith(color: colors.text),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       border: InputBorder.none,
@@ -82,7 +85,8 @@ ThemeData appTheme(Brightness brightness) {
         minimumSize: const Size.fromHeight(buttonHeight),
         shape: const RoundedRectangleBorder(borderRadius: corners),
         elevation: 0,
-        textStyle: headingStyle,
+        padding: const EdgeInsets.symmetric(horizontal: space12),
+        textStyle: panelStyle,
         disabledBackgroundColor: colors.subtle,
         disabledForegroundColor: colors.muted,
       ),
@@ -92,13 +96,28 @@ ThemeData appTheme(Brightness brightness) {
         foregroundColor: colors.text,
         selectedForegroundColor: colors.onHighlight,
         selectedBackgroundColor: colors.highlight,
-        side: BorderSide(color: colors.border),
+        side: BorderSide(color: colors.border, width: boldOutlineWidth),
         shape: const RoundedRectangleBorder(borderRadius: corners),
         textStyle: rowStyle,
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(disabledForegroundColor: colors.faint),
+      style: IconButton.styleFrom(
+        backgroundColor: colors.subtle,
+        disabledForegroundColor: colors.faint,
+        fixedSize: const Size.square(iconTileSize),
+        iconSize: largeIconSize,
+        padding: EdgeInsets.zero,
+        shape: const RoundedRectangleBorder(borderRadius: corners),
+      ),
+    ),
+    // A check or a cross on the thumb, so on and off are not told by color alone.
+    switchTheme: SwitchThemeData(
+      thumbIcon: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Icon(Icons.check, color: colors.highlight)
+            : Icon(Icons.close, color: colors.surface),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -106,7 +125,7 @@ ThemeData appTheme(Brightness brightness) {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: corners,
-        side: BorderSide(color: colors.border),
+        side: BorderSide(color: colors.border, width: boldOutlineWidth),
       ),
       contentTextStyle: rowStyle.copyWith(color: colors.text),
       actionTextColor: colors.text,

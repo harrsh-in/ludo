@@ -31,7 +31,7 @@ class ColorChoice extends StatelessWidget {
         borderRadius: corners,
         border: Border.all(
           color: selected ? colors.highlight : Colors.transparent,
-          width: activeOutlineWidth,
+          width: boldOutlineWidth,
         ),
       ),
       child: Column(

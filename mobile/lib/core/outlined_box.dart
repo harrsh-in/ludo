@@ -6,5 +6,5 @@ import 'package:material_ui/material_ui.dart';
 BoxDecoration outlinedBox(AppColors colors) => BoxDecoration(
   color: colors.surface,
   borderRadius: corners,
-  border: Border.all(color: colors.border, width: outlineWidth),
+  border: Border.all(color: colors.border, width: boldOutlineWidth),
 );

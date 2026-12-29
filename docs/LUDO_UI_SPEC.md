@@ -7,7 +7,11 @@ This document defines the complete visual design, screen flow, responsive layout
 ## 1. Design Principles
 
 1. **Classic Indian Cardboard Board First:** The 15×15 board looks like the nostalgic white Ludo board every Indian grew up with—crisp white track squares, bold primary Red/Green/Yellow/Blue yards, thin dark borders, and classic star icons on safe cells. No neon, no clutter, no heavy gradients.
-2. **Flat and calm:** Buttons, cards and pins are flat. Only the board has a little depth: a thin solid lip below its frame and light shading on it. No glass shine, no blurred grey shadows except the die's, no confetti, no moving background. Headers stay quiet, so the board and the die are the focal points.
+2. **Flat and calm:** Buttons, cards and pins are flat. Only the board has a little depth: a thin solid lip below its frame and light shading on it. No glass shine, no blurred grey shadows except the die's, no confetti, no moving background.
+   - **One game look on every screen:** a big bold heading in the top bar, icon buttons as flat tiles, and switches with a check or a cross.
+   - **Panel:** a part of a screen is a surface in a flat frame, like the board. It has a big heading only where that says more than the heading of the screen (Play Online and Lobby). Pop-ups and the saved game card use the same frame.
+   - **Centered:** what is under the top bar stands in the middle of the screen, on every screen. A sticky button stays at the bottom.
+   - **Seat row:** a player is one row, tinted and framed in the seat color once a color is picked, like the turn badge.
 3. **The layout of the popular Ludo games:** The board, in its raised frame, is as wide as the phone. A small **3D die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
 4. **Always-On Bottom Banner Ad Safety:** Reserve a dedicated, isolated banner slot pinned to the very bottom edge of the screen with clean spacing (`>= 12dp`) separating it from the dice tap zone to prevent accidental taps.
 5. **Simple words:** people of all ages play. Use short, everyday words.
@@ -64,7 +68,7 @@ Home Screen
 ## 4. Screen-by-Screen Specification
 
 ### Pop-ups
-Dialogs and bottom sheets are our own cards. A sheet has a grip and a centered title. A dialog has a centered title and message over two full width buttons, the action on top and **Cancel** below.
+Dialogs and bottom sheets are our own cards, in the frame of a panel. A sheet has a grip and a centered big title. A dialog has a centered title and message over two full width buttons, the action on top and **Cancel** below.
 
 ### The board mark
 The board lying back in its frame, with the die standing on it. The die is seen from an angle, corner first, as on the app icon: three faces in sight. Its shadow is the one of section 5. It grows with the height of the phone.
@@ -88,7 +92,7 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
 
 ### Screen 2: New Game Screen
 - **Top bar:** Back button + screen title (`"New Game"`).
-- **4 player rows.** The first is the profile player: always human, no switch. The other three start as bots and have a **Bot** switch, so any of the 4 modes can be set.
+- **A panel with 4 seat rows.** The first is the profile player: always human, no switch. The other three start as bots and have a **Bot** switch, so any of the 4 modes can be set.
   - Left: token dot. No color is chosen in advance. A human taps the dot and picks a color in a bottom sheet. A color of another player is dimmed and shows that player's name. A tap on their own color clears it. The color name is written under the player's name.
   - Human: name field. The first is filled with the profile name (a change here is for this game only), the others with `"Player 2"`, `"Player 3"`, `"Player 4"`. Max length `14`, blank falls back to the default. A tap selects the whole name.
   - Bot: disabled row with a random name out of Kabir, Rohan, Kiara and Navya, and a robot icon. A bot whose name a person has takes the unused one. Bots take the leftover colors once every human has picked.
@@ -154,7 +158,7 @@ Designed strictly for portrait phones so **every element is visible at once with
 ### Screen 4: Game Over / Podium Screen
 Minimal celebratory summary card:
 - **Title:** `"Game Over"` with a clean trophy icon for 1st place.
-- **Ranked list (1st → 4th):** Seat color dot, player/bot name, rank badge (`1st`, `2nd`, `3rd`, `4th`), and optional lightweight stat chip (cuts, sixes rolled). The winner's row and badge are marked in the accent.
+- **Ranked list (1st → 4th)** in a panel, one seat row each: seat color dot, player/bot name, rank badge (`1st`, `2nd`, `3rd`, `4th`), and optional lightweight stat chip (cuts, sixes rolled). The winner has the trophy and a badge in the accent.
 - **Actions:**
   - Primary button: **`Play Again`** (restarts immediately with the same mode and names)
   - Secondary button: **`Home`** (returns to Home screen and clears saved match)
@@ -162,14 +166,17 @@ Minimal celebratory summary card:
 
 ### Screen 5: Settings Screen
 - **Top bar:** Back button + screen title (`"Settings"`).
-- One card for each setting, in this order:
-  - **Your name**, with a pencil. A tap opens a bottom sheet to change it.
-  - **Theme:** `Phone`, `Light`, `Dark`. `Phone` follows the phone and is chosen at first.
-  - **Sound** switch.
-  - **Vibration** switch.
-  - **Privacy policy**, which opens `https://ludo.harrsh.com/privacy` in the browser.
-  - **Sign in with Play Games**, with the game controller of Google Play in the text color, only while Play Games is signed out. A tap opens Google's screen, and a message says how it went.
-  - **Delete online profile**, with a red bin, only when there is one (section 8). A tap asks first.
+- Three panels, in this order:
+  - The player:
+    - **Your name**, with a pencil. A tap opens a bottom sheet to change it.
+    - **Sign in with Play Games**, with the game controller of Google Play in the text color, only while Play Games is signed out. A tap opens Google's screen, and a message says how it went.
+  - The game:
+    - **Sound** switch.
+    - **Vibration** switch.
+    - **Theme:** `Phone`, `Light`, `Dark`. `Phone` follows the phone and is chosen at first.
+  - Privacy:
+    - **Privacy policy**, which opens `https://ludo.harrsh.com/privacy` in the browser.
+    - **Delete online profile**, with a red bin, only when there is one (section 8). A tap asks first.
 - **Bottom Banner Ad Slot**.
 
 ### Sounds
@@ -236,10 +243,10 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 
 ### Play Online Screen
 - **Top bar:** Back button + `"Play Online"`.
-- Two separate cards, `24dp` apart:
+- Two separate panels, `24dp` apart:
   - `"Create a new game"` with the **Create Game** button.
   - `"Join with a code"` with a field for the 6 digit game code (digits only) and a **Join** button, off until 6 digits are typed.
-- While the server is asked, a spinner with a message takes the place of both cards: `"Signing in..."`, `"Making your game..."` or `"Joining the game..."`. If it fails, the cards come back with the typed code.
+- While the server is asked, a spinner with a message takes the place of both panels: `"Signing in..."`, `"Making your game..."` or `"Joining the game..."`. If it fails, the panels come back with the typed code.
 - With Play Games signed in, opening the screen signs in online first, and a running game of that profile opens.
 - A link to a game opens this screen with the code filled in, and Back goes Home. Nothing is joined until **Join** is tapped.
 
@@ -250,9 +257,11 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 
 ### Lobby Screen
 - **Top bar:** Back button + `"Online Game"`.
-- **The game code in six flat ivory tiles**, one digit each, in the die colors (`dieFace`, `dieShade`, `dicePip`). The one thing that stands out on this screen.
-- **Share** button (secondary), which opens the share sheet of the phone with the link and the code.
-- One row for each person: seat token, name, and `"Host"`, `"You"` or `"Away"`. A tap on the own row opens the color sheet of screen 2. The host can remove another person, after a question.
+- A `"Game code"` panel:
+  - **The game code in six flat ivory tiles**, one digit each, in the die colors (`dieFace`, `dieShade`, `dicePip`). The one thing that stands out on this screen.
+  - **Share** button (secondary), which opens the share sheet of the phone with the link and the code.
+- A `"Players"` panel, with how many have joined (`"1 of 4"`) beside the heading.
+- One seat row for each person: seat token, name, and `"Host"`, `"You"` or `"Away"`. A tap on the own row opens the color sheet of screen 2. The host can remove another person, after a question.
 - Each empty seat is a quiet row: `"A bot joins at start"`.
 - Under the rows, for the host: **Start Game**, and while it is off the reason (`"Wait for a friend to join."` or `"Every player needs a color to start."`). The others read `"Waiting for <host> to start"`.
 

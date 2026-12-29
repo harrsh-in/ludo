@@ -5,9 +5,9 @@ const appFont = 'Baloo 2';
 
 // The type scale. Titles, names and buttons are bold, the rest is medium. Add a colour where used with `copyWith(color: ...)`.
 const displayStyle = _AppTextStyle(56, FontWeight.w700);
-const titleStyle = _AppTextStyle(26, FontWeight.w700);
+const titleStyle = _AppTextStyle(28, FontWeight.w700);
+const panelStyle = _AppTextStyle(22, FontWeight.w700);
 const headingStyle = _AppTextStyle(18, FontWeight.w700);
-const appBarTitleStyle = _AppTextStyle(19, FontWeight.w700);
 const rowStyle = _AppTextStyle(15);
 const labelStyle = _AppTextStyle(14);
 const captionStyle = _AppTextStyle(12);

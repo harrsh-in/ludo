@@ -22,10 +22,10 @@ extension SeatPaint on SeatColor {
   Color tintOn(Color surface) =>
       Color.alphaBlend(paint.withValues(alpha: 0.14), surface);
 
-  // A box on [surface], lit in the color of this seat for its turn.
+  // A box on [surface], lit in the color of this seat: for its turn, and for its row.
   BoxDecoration litBoxOn(Color surface) => BoxDecoration(
     color: tintOn(surface),
     borderRadius: corners,
-    border: Border.all(color: paint, width: activeOutlineWidth),
+    border: Border.all(color: paint, width: boldOutlineWidth),
   );
 }

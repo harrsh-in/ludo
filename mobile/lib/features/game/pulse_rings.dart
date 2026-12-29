@@ -26,7 +26,7 @@ class PulseRings extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: boardSurface,
                 border: Border.fromBorderSide(
-                  BorderSide(color: boardBorder, width: activeOutlineWidth),
+                  BorderSide(color: boardBorder, width: boldOutlineWidth),
                 ),
               ),
             ),

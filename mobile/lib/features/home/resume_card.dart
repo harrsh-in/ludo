@@ -3,11 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
-import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/confirm_dialog.dart';
 import 'package:ludo/core/widgets/haptic_icon_button.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/seat_token.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/features/game/saved_match.dart';
@@ -31,8 +31,8 @@ class ResumeCard extends ConsumerWidget {
     };
     final turn = match.activeSeat;
     return Container(
-      decoration: outlinedBox(context.colors),
-      padding: const EdgeInsets.all(space12),
+      decoration: panelBox(context.colors),
+      padding: const EdgeInsets.all(space8),
       child: Column(
         spacing: space8,
         children: [

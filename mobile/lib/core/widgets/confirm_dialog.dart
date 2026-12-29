@@ -1,8 +1,8 @@
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
-import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 const leaveQuestion = 'Leave the game?';
@@ -34,7 +34,7 @@ Future<int?> askToChoose(
     backgroundColor: Colors.transparent,
     elevation: 0,
     child: DecoratedBox(
-      decoration: outlinedBox(dialogContext.colors),
+      decoration: panelBox(dialogContext.colors),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(space20),
         child: Column(
@@ -46,7 +46,7 @@ Future<int?> askToChoose(
               namesRoute: true,
               child: Text(
                 title,
-                style: headingStyle,
+                style: titleStyle,
                 textAlign: TextAlign.center,
               ),
             ),

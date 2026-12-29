@@ -15,6 +15,7 @@ import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/color_row.dart';
 import 'package:ludo/core/widgets/color_sheet.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/online/ask_to_leave.dart';
@@ -104,58 +105,73 @@ class LobbyView extends ConsumerWidget {
           ],
         ),
         children: [
-          CodeTiles(code),
-          MainButton(
-            'Share',
-            secondary: true,
-            onPressed: () => _share(context),
+          Panel(
+            title: gameCodeWords,
+            children: [
+              CodeTiles(code),
+              MainButton(
+                'Share',
+                secondary: true,
+                onPressed: () => _share(context),
+              ),
+            ],
           ),
-          for (final person in people)
-            PersonRow(
-              person,
-              note: [
-                if (person.id == hostId) 'Host',
-                if (person.id == myId) 'You',
-                if (!person.isOnline) awayWord,
-                if (person.id == myId && person.color == null)
-                  'Tap to pick a color',
-              ].join(', '),
-              // The server has to hear both.
-              onTap: person.id == myId && !isLost
-                  ? () => showColorSheet(context, (sheetRef) {
-                      final room = sheetRef.watch(roomProvider(matchId));
-                      return ColorRow(
-                        selected: room.me?.color,
-                        takenBy: (color) => room.people
-                            .where(
-                              (other) =>
-                                  other.color == color && other.id != myId,
-                            )
-                            .firstOrNull
-                            ?.name,
-                        onPick: (color) {
-                          // A color is changed, never given back.
-                          if (color != null) {
-                            sheetRef
-                                .read(roomProvider(matchId).notifier)
-                                .pickColor(color);
-                          }
-                        },
-                      );
-                    })
-                  : null,
-              onRemove: isHost && person.id != myId && !isLost
-                  ? () => askToRemove(
-                      context,
-                      widgetRef,
-                      matchId,
-                      person,
-                      message: 'They cannot join this game again.',
-                    )
-                  : null,
-            ),
-          for (var seat = people.length; seat < SeatColor.values.length; seat++)
-            const OpenSeatRow(),
+          Panel(
+            title: 'Players',
+            note: '${people.length} of ${SeatColor.values.length}',
+            children: [
+              for (final person in people)
+                PersonRow(
+                  person,
+                  note: [
+                    if (person.id == hostId) 'Host',
+                    if (person.id == myId) 'You',
+                    if (!person.isOnline) awayWord,
+                    if (person.id == myId && person.color == null)
+                      'Tap to pick a color',
+                  ].join(', '),
+                  // The server has to hear both.
+                  onTap: person.id == myId && !isLost
+                      ? () => showColorSheet(context, (sheetRef) {
+                          final room = sheetRef.watch(roomProvider(matchId));
+                          return ColorRow(
+                            selected: room.me?.color,
+                            takenBy: (color) => room.people
+                                .where(
+                                  (other) =>
+                                      other.color == color && other.id != myId,
+                                )
+                                .firstOrNull
+                                ?.name,
+                            onPick: (color) {
+                              // A color is changed, never given back.
+                              if (color != null) {
+                                sheetRef
+                                    .read(roomProvider(matchId).notifier)
+                                    .pickColor(color);
+                              }
+                            },
+                          );
+                        })
+                      : null,
+                  onRemove: isHost && person.id != myId && !isLost
+                      ? () => askToRemove(
+                          context,
+                          widgetRef,
+                          matchId,
+                          person,
+                          message: 'They cannot join this game again.',
+                        )
+                      : null,
+                ),
+              for (
+                var seat = people.length;
+                seat < SeatColor.values.length;
+                seat++
+              )
+                const OpenSeatRow(),
+            ],
+          ),
         ],
       ),
     );

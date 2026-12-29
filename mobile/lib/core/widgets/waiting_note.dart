@@ -29,7 +29,7 @@ class WaitingNote extends StatelessWidget {
             dimension: size,
             child: CircularProgressIndicator(
               value: MediaQuery.disableAnimationsOf(context) ? 0.75 : null,
-              strokeWidth: isLine ? activeOutlineWidth : space4,
+              strokeWidth: isLine ? boldOutlineWidth : space4,
             ),
           ),
           Text(

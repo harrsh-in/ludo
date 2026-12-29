@@ -4,6 +4,7 @@ import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/online/play_games.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/sounds.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/features/settings/play_games_setting.dart';
 import 'package:ludo/features/settings/privacy_setting.dart';
 import 'package:ludo/features/settings/settings_screen.dart';
@@ -53,6 +54,11 @@ void main() {
 
   Color background(WidgetTester tester) =>
       tester.element(find.byType(SettingsScreen)).colors.background;
+
+  testWidgets('the settings stand in three groups', (tester) async {
+    await openSettings(tester);
+    expect(find.byType(Panel), findsNWidgets(3));
+  });
 
   testWidgets('the name is changed here, not on Home', (tester) async {
     await startApp(tester);
@@ -121,6 +127,7 @@ void main() {
     final browser = _FakeBrowser();
     UrlLauncherPlatform.instance = browser;
     await openSettings(tester);
+    await tester.ensureVisible(find.text('Privacy policy'));
     await tap(tester, find.text('Privacy policy'));
     expect(browser.opened, ['$privacyPolicyPage']);
     expect(find.text(openFailedMessage), findsNothing);

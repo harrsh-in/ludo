@@ -1,7 +1,7 @@
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
-import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Every bottom sheet of the app: a thick card with a grip and a [title]. It is as tall as it needs, clear of the status bar and the keyboard, and it scrolls only when it does not fit.
@@ -16,7 +16,7 @@ Future<void> showAppSheet(
   builder: (sheetContext) {
     final colors = sheetContext.colors;
     return DecoratedBox(
-      decoration: outlinedBox(colors).copyWith(borderRadius: topCorners),
+      decoration: panelBox(colors).copyWith(borderRadius: topCorners),
       child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
@@ -40,7 +40,7 @@ Future<void> showAppSheet(
                     ),
                   ),
                 ),
-                Text(title, style: headingStyle, textAlign: TextAlign.center),
+                Text(title, style: titleStyle, textAlign: TextAlign.center),
                 builder(sheetContext),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/seat_colors.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ class CodeTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final digits = code.split('');
     return Semantics(
-      label: 'Game code ${digits.join(' ')}',
+      label: '$gameCodeWords ${digits.join(' ')}',
       excludeSemantics: true,
       child: Row(
         spacing: space8,
@@ -26,10 +27,7 @@ class CodeTiles extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: dieFace,
                   borderRadius: corners,
-                  border: Border.all(
-                    color: dieShade,
-                    width: activeOutlineWidth,
-                  ),
+                  border: Border.all(color: dieShade, width: boldOutlineWidth),
                 ),
                 child: FittedBox(
                   child: Text(

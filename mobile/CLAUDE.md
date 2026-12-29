@@ -46,7 +46,8 @@ Before new UI or logic, check this table, then `lib/`.
 | An on/off choice that is saved       | `SavedSwitch`, `SwitchNotifier`         |
 | Saving that can fail                 | `saveOrTell`                            |
 | A message in a snackbar              | `tell`                                  |
-| An outlined card                     | `AppCard`                               |
+| A titled part of a screen, its frame | `Panel`, `panelBox`                     |
+| A row of a player or a seat          | `SeatRow`                               |
 | A row of a setting                   | `features/settings/setting_row.dart`    |
 | Waiting for the server, its spinner  | `WaitingNote`                           |
 | The steps of an online game in time  | `TurnQueue`                             |

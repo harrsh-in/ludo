@@ -3,6 +3,7 @@ import 'package:ludo/core/haptics.dart';
 import 'package:ludo/core/sounds.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/features/settings/delete_profile_setting.dart';
 import 'package:ludo/features/settings/name_setting.dart';
 import 'package:ludo/features/settings/play_games_setting.dart';
@@ -20,15 +21,27 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef widgetRef) => AppScreen(
     appBar: const BackBar(Text(settingsTitle)),
     children: [
-      const NameSetting(),
-      const ThemeSetting(),
-      SwitchSetting('Sound', soundProvider),
-      SwitchSetting('Vibration', hapticsProvider),
-      const PrivacySetting(),
-      if (widgetRef.watch(isPlayGamesSignedInProvider).value case false)
-        const PlayGamesSetting(),
-      if (widgetRef.watch(hasProfileProvider).value ?? false)
-        const DeleteProfileSetting(),
+      Panel(
+        children: [
+          const NameSetting(),
+          if (widgetRef.watch(isPlayGamesSignedInProvider).value case false)
+            const PlayGamesSetting(),
+        ],
+      ),
+      Panel(
+        children: [
+          SwitchSetting('Sound', soundProvider),
+          SwitchSetting('Vibration', hapticsProvider),
+          const ThemeSetting(),
+        ],
+      ),
+      Panel(
+        children: [
+          const PrivacySetting(),
+          if (widgetRef.watch(hasProfileProvider).value ?? false)
+            const DeleteProfileSetting(),
+        ],
+      ),
     ],
   );
 }

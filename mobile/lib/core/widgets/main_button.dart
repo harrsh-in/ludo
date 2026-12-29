@@ -18,6 +18,10 @@ class MainButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final button = secondary ? FilledButton.tonal : FilledButton.new;
-    return button(onPressed: withHaptic(onPressed), child: Text(label));
+    return button(
+      onPressed: withHaptic(onPressed),
+      // On one line, smaller where half a screen is too narrow for it.
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+    );
   }
 }

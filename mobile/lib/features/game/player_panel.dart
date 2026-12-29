@@ -59,7 +59,7 @@ class PlayerPanel extends ConsumerWidget {
                       borderRadius: corners,
                       border: Border.all(
                         color: colors.subtle,
-                        width: activeOutlineWidth,
+                        width: boldOutlineWidth,
                       ),
                     ),
               child: isActive

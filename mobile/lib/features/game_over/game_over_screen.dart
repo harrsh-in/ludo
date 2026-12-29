@@ -3,6 +3,7 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/main_button.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/features/game/turn_text.dart';
 import 'package:ludo/features/game_over/place_row.dart';
@@ -46,7 +47,7 @@ class GameOverScreen extends StatelessWidget {
       ),
       children: [
         const Text(gameOverTitle, style: titleStyle),
-        for (final seat in places) PlaceRow(seat),
+        Panel(children: [for (final seat in places) PlaceRow(seat)]),
       ],
     );
   }

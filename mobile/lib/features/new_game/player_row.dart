@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/haptics.dart';
 import 'package:ludo/core/layout.dart';
-import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/color_row.dart';
 import 'package:ludo/core/widgets/color_sheet.dart';
 import 'package:ludo/core/widgets/name_field.dart';
+import 'package:ludo/core/widgets/seat_row.dart';
 import 'package:ludo/core/widgets/seat_token.dart';
 import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/features/new_game/new_game_provider.dart';
@@ -52,18 +52,12 @@ class _PlayerRowState extends ConsumerState<PlayerRow> {
       dimension: tapTargetSize,
       child: Center(child: SeatToken(seatColor, bot: player.isBot)),
     );
-    return Container(
-      padding: const EdgeInsets.all(space8),
-      decoration: player.isBot
-          ? BoxDecoration(color: colors.subtle, borderRadius: corners)
-          : outlinedBox(colors),
-      child: Row(
-        spacing: space8,
-        children: [
-          if (player.isBot)
-            token
-          else
-            Semantics(
+    return SeatRow(
+      seatColor: seatColor,
+      isQuiet: player.isBot,
+      leading: player.isBot
+          ? token
+          : Semantics(
               label: 'Choose color',
               child: Tappable(
                 onTap: () => showColorSheet(context, (sheetRef) {
@@ -81,30 +75,19 @@ class _PlayerRowState extends ConsumerState<PlayerRow> {
                 child: token,
               ),
             ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: space2,
-              children: [
-                if (player.isBot)
-                  Text(name, style: headingStyle.copyWith(color: colors.muted))
-                else
-                  NameField(
-                    controller: _controller,
-                    hint: player.defaultName,
-                    onChanged: (name) =>
-                        notifier.change((game) => game.rename(index, name)),
-                  ),
-                Text(
-                  seatColor?.label ??
-                      (player.isBot ? 'Takes a free color' : pickColorWords),
-                  style: captionStyle.copyWith(color: colors.muted),
-                ),
-              ],
+      title: player.isBot
+          ? Text(name, style: headingStyle.copyWith(color: colors.muted))
+          : NameField(
+              controller: _controller,
+              hint: player.defaultName,
+              onChanged: (name) =>
+                  notifier.change((game) => game.rename(index, name)),
             ),
-          ),
-          if (index > 0)
-            Column(
+      note:
+          seatColor?.label ??
+          (player.isBot ? 'Takes a free color' : pickColorWords),
+      trailing: index > 0
+          ? Column(
               children: [
                 const Text('Bot', style: captionStyle),
                 Switch(
@@ -115,9 +98,8 @@ class _PlayerRowState extends ConsumerState<PlayerRow> {
                   },
                 ),
               ],
-            ),
-        ],
-      ),
+            )
+          : null,
     );
   }
 }

@@ -31,10 +31,10 @@ void main() {
       );
       expectRatio(4.5, [colors.onHighlight], [colors.highlight]);
       expectRatio(4.5, [colors.error], [background, surface]);
-      // Names and prompts on the tint of a seat.
+      // Names, notes and prompts on the tint of a seat.
       expectRatio(
         4.5,
-        [colors.text],
+        [colors.text, colors.muted],
         [for (final color in SeatColor.values) color.tintOn(surface)],
       );
       // Outlines and shapes: 3:1.

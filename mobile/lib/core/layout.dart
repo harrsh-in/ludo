@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart' show BorderRadius, Radius;
 // Sizes and timings used in more than one place. Change a value here, not at each use.
 const sidePadding = 16.0;
 const hairlineWidth = 0.5;
-// The outline of a field and the line above the banner, and the outline of the field that takes the typing.
+// Thin lines, such as the one above the banner.
 const outlineWidth = 1.0;
-const activeOutlineWidth = 2.0;
+// The outline of boxes, rows and rings.
+const boldOutlineWidth = 2.0;
+// The flat frame around a panel, like the edge around the board.
+const panelFrameWidth = space4;
 // Touch targets are at least this big.
 const tapTargetSize = 48.0;
 
@@ -30,6 +33,8 @@ const boardMarkSizes = (96.0, 176.0);
 const boardFrameWidth = space8;
 const seatTokenSize = 32.0;
 const appBarHeight = 52.0;
+// The box behind an icon button. Its tap area is still [tapTargetSize].
+const iconTileSize = 40.0;
 const buttonHeight = 56.0;
 // How far the solid side of a board shows below its face.
 const lipHeight = 2.0;

@@ -1,7 +1,6 @@
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/text_styles.dart';
-import 'package:ludo/core/widgets/app_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A setting in one row: its [label], above the [value] it has, and what changes it at the end.
@@ -13,31 +12,36 @@ class SettingRow extends StatelessWidget {
   final Widget trailing;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    child: Row(
-      spacing: space8,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: value == null
-                    ? headingStyle
-                    : captionStyle.copyWith(color: context.colors.muted),
-              ),
-              if (value case final value?)
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: tapTargetSize),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: space4),
+      child: Row(
+        spacing: space8,
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  value,
-                  style: headingStyle,
-                  overflow: TextOverflow.ellipsis,
+                  label,
+                  style: value == null
+                      ? headingStyle
+                      : captionStyle.copyWith(color: context.colors.muted),
                 ),
-            ],
+                if (value case final value?)
+                  Text(
+                    value,
+                    style: headingStyle,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
           ),
-        ),
-        trailing,
-      ],
+          trailing,
+        ],
+      ),
     ),
   );
 }

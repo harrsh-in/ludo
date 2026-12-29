@@ -2,10 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/game_code.dart';
+import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/outlined_box.dart';
 import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/main_button.dart';
-import 'package:ludo/features/online/online_card.dart';
+import 'package:ludo/core/widgets/panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The code of a game someone else made, and the button that joins it.
@@ -36,8 +37,8 @@ class _JoinFormState extends State<JoinForm> {
       : null;
 
   @override
-  Widget build(BuildContext context) => OnlineCard(
-    'Join with a code',
+  Widget build(BuildContext context) => Panel(
+    title: 'Join with a code',
     children: [
       DecoratedBox(
         decoration: outlinedBox(context.colors),
@@ -52,7 +53,7 @@ class _JoinFormState extends State<JoinForm> {
             textAlign: TextAlign.center,
             style: titleStyle,
             decoration: const InputDecoration(
-              hintText: 'Game code',
+              hintText: gameCodeWords,
               counterText: '',
             ),
             onSubmitted: (_) => _join?.call(),

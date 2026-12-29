@@ -5,6 +5,7 @@ const onlineTitle = 'Online Game';
 const playOnlineTitle = 'Play Online';
 const reconnectingWords = 'Reconnecting...';
 const awayWord = 'Away';
+const gameCodeWords = 'Game code';
 
 String failureWords(Object error) =>
     onlineWords(error is ApiError ? error.code : '');
