@@ -81,20 +81,24 @@ The labels in Play Console may differ a little.
 
 - Collects or shares data: yes. Encrypted in transit: yes. Users can ask to delete data: yes.
 - Account creation: an account of our own with no password (a guest profile), and sign in through Google Play Games ("Other", not a user name and password).
-- Delete account address, and delete data address: <https://ludo.harrsh.com/delete-profile>
+- Delete account address: <https://ludo.harrsh.com/delete-profile>
+- Deleting some data with the account kept: no, as that page deletes the whole profile.
 
 | Data type                                             | What it is                                       | Collected | Shared | Required | Why                                   |
 | ----------------------------------------------------- | ------------------------------------------------ | --------- | ------ | -------- | ------------------------------------- |
 | Personal info > Name                                  | The player name, which may be the Play Games one | Yes       | No     | Optional | App functionality, account management |
 | Personal info > User IDs                              | Play Games player ID, our profile ID             | Yes       | No     | Required | App functionality, account management |
 | App activity > Other actions                          | Online games: rolls, moves, the board            | Yes       | No     | Optional | App functionality                     |
-| App info and performance > Diagnostics                | By the Play Games library                        | Yes       | No     | Required | Analytics                             |
+| App info and performance > Diagnostics                | By the Play Games library and Play Integrity     | Yes       | No     | Required | Analytics, fraud prevention           |
 | App info and performance > Other app performance data | By the Play Games library                        | Yes       | No     | Required | Analytics                             |
+| Device or other IDs                                   | Play Integrity: proof that the phone is real     | Yes       | No     | Optional | Fraud prevention, security            |
+| App activity > Installed apps                         | Play Integrity: apps that can see the screen     | Yes       | No     | Optional | Fraud prevention, security            |
 
 Why these answers:
 
 - "Required" is for what Google Play Games gathers once the game starts, with no switch in the game. Google's list: [Play Games data](https://developer.android.com/games/pgs/data-collection). Google names the data but not the form's types, so the types above are our reading of it.
 - Not shared: players see each other's names because they asked to play together, and our providers work for us. Both are outside "sharing" ([Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)).
+- Play Integrity is optional, as it is asked only for online play and profile delete. [Google's list](https://developer.android.com/google/play/integrity/terms) names the data but not the form's types, so these types are our reading of it.
 - No location: the IP address is kept in records and is not used to find where a person is.
 
 ### The other forms

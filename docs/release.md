@@ -30,7 +30,7 @@ Still open:
 
 - [ ] Trader status ([store/listing.md](store/listing.md#the-other-forms)).
 - [ ] Play Integrity: with the app installed from Google Play, make an online game and delete the profile. Only this shows that the Cloud project is linked.
-- [ ] **Policy and programs** > **App content** > **Data safety**: add what Play Integrity collects ([Google's list](https://developer.android.com/google/play/integrity/terms)).
+- [ ] **Policy and programs** > **App content** > **Data safety**: add what Play Integrity collects ([store/listing.md](store/listing.md#data-safety)).
 
 ## Every release
 
