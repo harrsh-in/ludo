@@ -50,13 +50,21 @@ Future<void> deleteProfile() async {
 
 Future<String> createMatch(String name) => _asPlayer(
   name,
-  (token) async => _matchId(await callApi('POST', '/matches', token: token)),
+  (token) async => _matchId(
+    await callApi('POST', '/matches', token: token, needsProof: true),
+  ),
 );
 
 Future<String> joinMatch(String name, String code) => _asPlayer(
   name,
   (token) async => _matchId(
-    await callApi('POST', '/matches/join', token: token, body: {'code': code}),
+    await callApi(
+      'POST',
+      '/matches/join',
+      token: token,
+      body: {'code': code},
+      needsProof: true,
+    ),
   ),
 );
 

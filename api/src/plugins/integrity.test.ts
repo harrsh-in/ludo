@@ -22,6 +22,8 @@ const protectedRequests = [
   { method: 'POST', url: '/players' },
   { method: 'POST', url: '/sessions/play-games' },
   { method: 'DELETE', url: '/players/me' },
+  { method: 'POST', url: '/matches' },
+  { method: 'POST', url: '/matches/join' },
 ] as const;
 
 // An app that asks for proofs, with a database that has no connection: a request that reached it would fail with 500.
@@ -155,6 +157,11 @@ describe('the proof of Google Play', () => {
       },
     ],
     [503, 'INTEGRITY_UNAVAILABLE', { environmentDetails: {} }],
+    [
+      426,
+      'UPDATE_REQUIRED',
+      { appIntegrity: { ...good.appIntegrity, versionCode: '4' } },
+    ],
   ])(
     'answers %i %s for a verdict against the phone',
     async (status, code, changes) => {
@@ -183,22 +190,19 @@ describe('the proof of Google Play', () => {
     );
   });
 
-  it('needs strong integrity to delete a profile, not to make one', async () => {
-    const oldPhone = async (requestHash: string) =>
-      send(
-        async () =>
-          Promise.resolve({
-            ...goodVerdict(requestHash),
-            deviceIntegrity: {
-              ...deviceIntegrity,
-              deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY'],
-            },
-          }),
-        { method: 'DELETE', url: '/players/me' },
-      );
-    const response = await oldPhone(hashOf('DELETE\n/players/me\n'));
+  it.each([
+    // Past the check, to the database that is not there.
+    ['DELETE\n/players/me\n\nBearer secret', 'INTERNAL_ERROR'],
+    // Made for another login, or for none.
+    ['DELETE\n/players/me\n', 'INTEGRITY_FAILED'],
+  ])('takes a proof of a login only if made for it: %j', async (made, code) => {
+    const response = await send(reading(hashOf(made)), {
+      method: 'DELETE',
+      url: '/players/me',
+      headers: { authorization: 'Bearer secret' },
+    });
 
-    expect(response?.json()).toMatchObject({ code: 'OLD_SECURITY_UPDATE' });
+    expect(response?.json()).toMatchObject({ code });
   });
 
   it('takes each token once, and asks Google 200 times a day for an address', async () => {
@@ -267,6 +271,8 @@ describe('the proof of Google Play', () => {
     ['POST', '//players'],
     ['POST', '/sessions/play-games/'],
     ['DELETE', '/players/me/'],
+    ['POST', '/matches/'],
+    ['POST', '/matches/join/'],
   ] as const)('has no second address: %s %s', async (method, url) => {
     const response = await send(unknownToken, { method, url, payload: '{}' });
     expect(response?.statusCode).toBe(404);

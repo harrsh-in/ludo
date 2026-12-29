@@ -13,7 +13,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - Host away for 60 seconds: the next online player becomes host and stays host.
 - Everyone away: the game pauses, and is deleted after 24 hours.
 - No chat of any kind, emojis included.
-- Only the game installed from Google Play can make, sign in or delete a profile.
+- Only the game installed from Google Play can make, sign in or delete a profile, or make or join a game.
 - Play Store audience: 13 and above.
 
 ## Smaller choices
@@ -67,17 +67,18 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 
 ### Proof of Google Play
 
-- `POST /players`, `POST /sessions/play-games` and `DELETE /players/me` need the header `x-integrity-token`, a token of the [Play Integrity standard API](https://developer.android.com/google/play/integrity/standard). Every other request, the socket included, needs the session token only.
-- Its `requestHash` is the SHA-256, in hex, of method, path and body as sent, joined by line breaks. The server makes it from the request it got, never from a hash of the client.
+- `POST /players`, `POST /sessions/play-games`, `DELETE /players/me`, `POST /matches` and `POST /matches/join` need the header `x-integrity-token`, a token of the [Play Integrity standard API](https://developer.android.com/google/play/integrity/standard). Every other request, the socket included, needs the session token only.
+- Its `requestHash` is the SHA-256, in hex, of method, path and body as sent, joined by line breaks, and then the value of `Authorization` when it is sent, so a proof of one login works for no other. The server makes it from the request it got, never from a hash of the client.
 - Accepted only when all hold: package `com.harrsh.ludo` (both fields), the same hash, at most 5 minutes old, `PLAY_RECOGNIZED`, a certificate of the app signing keys of Google, `MEETS_DEVICE_INTEGRITY` and `LICENSED`. The upload key and debug keys are never accepted.
+- A build older than `minVersionCode` (`api/src/modules/integrity/verdict.ts`): 426 `UPDATE_REQUIRED`. Raise it only once the newer build is live in Google Play.
 - No token or a wrong one: 403 `INTEGRITY_FAILED`. Google cannot be asked (error, time limit, quota, wrong key, odd answer): 503 `INTEGRITY_UNAVAILABLE`, and nothing passes.
 - The optional verdicts are all on in Play Console, and enforced (user choice):
   - An emulator of Google Play Games for PC (`MEETS_VIRTUAL_INTEGRITY`): 403 `PHONE_ONLY`.
-  - Play Protect turned off (`POSSIBLE_RISK`) or harmful apps found (`MEDIUM_RISK`, `HIGH_RISK`): 403 `PLAY_PROTECT`. On but not yet scanned passes.
+  - Play Protect turned off (`POSSIBLE_RISK`), not yet scanned (`NO_DATA`) or harmful apps found (`MEDIUM_RISK`, `HIGH_RISK`): 403 `PLAY_PROTECT`.
   - An app from outside Google Play can see or control the screen (`UNKNOWN_CAPTURING`, `UNKNOWN_CONTROLLING`): 403 `RISKY_APP`, or draw over it (`UNKNOWN_OVERLAYS`): 403 `OVERLAY_APP`. Apps from Google Play or the phone maker pass, such as a screen recorder, and so does an empty answer, which Google gives where it does not check.
-  - `DELETE /players/me` on Android 13 or newer without `MEETS_STRONG_INTEGRITY`, so without a security update of the last year: 403 `OLD_SECURITY_UPDATE`.
+  - No `MEETS_STRONG_INTEGRITY`, on every Android version: 403 `OLD_SECURITY_UPDATE`. From Android 13 on this also means no security update in the last year.
   - Recent device activity `LEVEL_3` or `LEVEL_4`, more than 25 proofs in an hour: 429 `TOO_MANY_CHECKS`.
-  - One of these verdicts, the Android version included, missing or `UNEVALUATED`: 503 `INTEGRITY_UNAVAILABLE`.
+  - Recent device activity, Play Protect or app access risk missing or `UNEVALUATED`: 503 `INTEGRITY_UNAVAILABLE`.
 - Each token works once, and one address gets Google asked 200 times a day (429 `TOO_MANY_CHECKS`), as the daily quota of Google is shared by all. Both are counted with the rate limits in Redis, and while Redis is down nothing passes.
 - Where Google can fix a refusal, the app shows Google's own screen before its words.
 - It is checked after the rate limit and before any database work, so junk cannot use up the daily quota of Google quickly.
@@ -94,8 +95,8 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 | `PATCH /players/me` | `{name}` | `{player}` | |
 | `DELETE /players/me` | | 204 | Of the proof |
 | `POST /sessions/play-games` | `{authCode, name}` | `{player, token}` | 401 `PLAY_GAMES_REFUSED`, 409 `IN_A_MATCH`, those of the proof |
-| `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
-| `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
+| `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH`, those of the proof |
+| `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED`, those of the proof |
 | `GET /matches/current` | | `{matchId, isStarted, isHost}`, or `{matchId: null}` | |
 | `DELETE /matches/current` | | 204, also with no open game | |
 | `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |

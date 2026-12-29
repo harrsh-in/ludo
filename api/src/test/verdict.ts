@@ -1,5 +1,6 @@
 import {
   appPackage,
+  minVersionCode,
   playSigningFingerprints,
   toKeyHash,
 } from '../modules/integrity/verdict';
@@ -14,6 +15,7 @@ export const goodVerdict = (requestHash: string) => ({
   appIntegrity: {
     appRecognitionVerdict: 'PLAY_RECOGNIZED',
     packageName: appPackage,
+    versionCode: String(minVersionCode),
     certificateSha256Digest: playSigningFingerprints.map(toKeyHash),
   },
   deviceIntegrity: {
@@ -21,7 +23,6 @@ export const goodVerdict = (requestHash: string) => ({
       'MEETS_DEVICE_INTEGRITY',
       'MEETS_STRONG_INTEGRITY',
     ],
-    deviceAttributes: { sdkVersion: 34 },
     recentDeviceActivity: { deviceActivityLevel: 'LEVEL_1' },
   },
   accountDetails: { appLicensingVerdict: 'LICENSED' },

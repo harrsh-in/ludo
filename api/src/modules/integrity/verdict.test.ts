@@ -1,8 +1,15 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import assetLinks from '../../../../web/public/.well-known/assetlinks.json';
 import { goodVerdict } from '../../test/verdict';
-import { findProblem, playSigningFingerprints, toKeyHash } from './verdict';
+import {
+  findProblem,
+  minVersionCode,
+  playSigningFingerprints,
+  toKeyHash,
+} from './verdict';
 
 const good = goodVerdict('hash');
 const playHash = toKeyHash(playSigningFingerprints[0] ?? '');
@@ -33,10 +40,6 @@ describe('findProblem', () => {
     [
       ' with a padded certificate',
       withApp({ certificateSha256Digest: [`${playHash}=`] }),
-    ],
-    [
-      ' where Play Protect has not scanned yet',
-      withPhone({ playProtectVerdict: 'NO_DATA' }),
     ],
     [' with an overlay from Google Play', withScreenApps('KNOWN_OVERLAYS')],
     [' with up to 25 proofs an hour', withActivity('LEVEL_2')],
@@ -106,6 +109,17 @@ describe('findProblem', () => {
       withDevice({ deviceRecognitionVerdict: ['MEETS_VIRTUAL_INTEGRITY'] }),
       'PHONE_ONLY',
     ],
+    ['an old build', withApp({ versionCode: '4' }), 'UPDATE_REQUIRED'],
+    [
+      'a phone that fails strong integrity',
+      withDevice({ deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY'] }),
+      'OLD_SECURITY_UPDATE',
+    ],
+    [
+      'Play Protect that has not scanned yet',
+      withPhone({ playProtectVerdict: 'NO_DATA' }),
+      'PLAY_PROTECT',
+    ],
     [
       'Play Protect turned off',
       withPhone({ playProtectVerdict: 'POSSIBLE_RISK' }),
@@ -120,11 +134,6 @@ describe('findProblem', () => {
       'an unknown app that covers the screen',
       withScreenApps('UNKNOWN_OVERLAYS'),
       'OVERLAY_APP',
-    ],
-    [
-      'no Android version',
-      withDevice({ deviceAttributes: {} }),
-      'INTEGRITY_UNAVAILABLE',
     ],
     [
       'an unknown app that sees the screen',
@@ -156,18 +165,11 @@ describe('findProblem', () => {
     expect(findProblem(payload, 'hash')).toMatchObject({ code });
   });
 
-  const onAndroid = (sdkVersion: number, ...labels: string[]) =>
-    withDevice({
-      deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY', ...labels],
-      deviceAttributes: { sdkVersion },
-    });
+  it('takes no build that is newer than the one of the app', () => {
+    const pubspec = readFileSync('../mobile/pubspec.yaml', 'utf8');
+    const build = /^version: .+\+(\d+)$/mu.exec(pubspec)?.[1];
 
-  it.each([
-    ['a new phone', onAndroid(33, 'MEETS_STRONG_INTEGRITY'), undefined],
-    ['Android 12, whatever its updates', onAndroid(32), undefined],
-    ['an Android 13 with old updates', onAndroid(33), 'OLD_SECURITY_UPDATE'],
-  ])('asks strong integrity to erase a profile: %s', (_name, payload, code) => {
-    expect(findProblem(payload, 'hash', true)?.code).toBe(code);
+    expect(minVersionCode).toBeLessThanOrEqual(Number(build));
   });
 
   it('takes only keys that the app links know too', () => {

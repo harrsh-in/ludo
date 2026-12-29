@@ -19,7 +19,6 @@ declare module 'fastify' {
   }
   interface FastifyContextConfig {
     needsProof?: boolean;
-    needsStrong?: boolean;
   }
 }
 
@@ -31,10 +30,6 @@ const maxChecksPerDay = 200;
 // The route option of what only the real app may ask, at the tight limit, so junk cannot use up Google's daily quota quickly.
 export const provenLimit: Pick<RouteShorthandOptions, 'config'> = {
   config: { ...strictLimit.config, needsProof: true },
-};
-// The same for what erases a profile, which also needs strong integrity (user choice).
-export const provenEraseLimit: Pick<RouteShorthandOptions, 'config'> = {
-  config: { ...provenLimit.config, needsStrong: true },
 };
 
 const refusals: Record<Problem['code'], () => AppError> = {
@@ -66,6 +61,8 @@ const refusals: Record<Problem['code'], () => AppError> = {
     new AppError('RISKY_APP', 'An app can see or control the screen', 403),
   TOO_MANY_CHECKS: () =>
     new AppError('TOO_MANY_CHECKS', 'Too many tries, try again later', 429),
+  UPDATE_REQUIRED: () =>
+    new AppError('UPDATE_REQUIRED', 'Please update the app', 426),
 };
 
 const sha256 = (content: string) =>
@@ -116,13 +113,13 @@ async function requireProof(
   };
   if (typeof token === 'string' && token !== '') {
     try {
+      // With a login the proof is made for it too, so it works for no other profile.
+      const content = [method, url, rawBody, headers.authorization]
+        .filter((part) => part !== undefined)
+        .join('\n');
       problem =
         (await findOveruse(request)) ??
-        findProblem(
-          await decodeToken(token),
-          sha256(`${method}\n${url}\n${rawBody}`),
-          routeOptions.config.needsStrong,
-        );
+        findProblem(await decodeToken(token), sha256(content));
     } catch (error) {
       // The message only, as the error of a Google client can carry the signed request.
       log.error(

@@ -26,9 +26,13 @@ export interface Problem {
     | 'PHONE_ONLY'
     | 'PLAY_PROTECT'
     | 'RISKY_APP'
-    | 'TOO_MANY_CHECKS';
+    | 'TOO_MANY_CHECKS'
+    | 'UPDATE_REQUIRED';
   field: string;
 }
+
+// The oldest build of the app, by the number after `+` in mobile/pubspec.yaml, whose proof counts. Never above the newest release on Google Play.
+export const minVersionCode = 5;
 
 // Longer than a slow request takes, and too short to keep a token for later.
 export const maxAgeMs = 5 * 60_000;
@@ -43,6 +47,7 @@ const verdictSchema = z.object({
   appIntegrity: z.object({
     appRecognitionVerdict: z.literal('PLAY_RECOGNIZED'),
     packageName: z.literal(appPackage),
+    versionCode: z.coerce.number(),
     // The docs of Google do not say whether it is padded.
     certificateSha256Digest: z
       .array(z.string())
@@ -71,7 +76,6 @@ const emulatorSchema = z.object({
 const riskSchema = z.object({
   deviceIntegrity: z.object({
     deviceRecognitionVerdict: z.array(z.string()),
-    deviceAttributes: z.object({ sdkVersion: z.number() }),
     recentDeviceActivity: z.object({
       deviceActivityLevel: z.enum(['LEVEL_1', 'LEVEL_2', 'LEVEL_3', 'LEVEL_4']),
     }),
@@ -93,13 +97,9 @@ const riskSchema = z.object({
 
 // More than 25 proofs in the last hour, which no person asks for.
 const busyLevels = new Set(['LEVEL_3', 'LEVEL_4']);
-// Off, or harmful apps found. On with no scan yet passes.
-const riskyPlayProtect = new Set(['POSSIBLE_RISK', 'MEDIUM_RISK', 'HIGH_RISK']);
 // Apps from outside Google Play that can see or control the screen, or draw over it. Those from Google Play or the phone maker pass, such as a screen recorder.
 const riskyScreenApps = new Set(['UNKNOWN_CAPTURING', 'UNKNOWN_CONTROLLING']);
 const overlayApps = 'UNKNOWN_OVERLAYS';
-// From Android 13 on, strong integrity also means a security update within the last year.
-const strongSdkVersion = 33;
 
 const fieldOf = ({ issues }: z.ZodError) => issues[0]?.path.join('.') ?? '';
 
@@ -109,14 +109,15 @@ const failed = (field: string): Problem => ({
 });
 
 // What the optional verdicts say against a real app, or undefined.
-function findRisk(payload: unknown, needsStrong: boolean): Problem | undefined {
+function findRisk(payload: unknown): Problem | undefined {
   const risk = riskSchema.safeParse(payload);
   if (!risk.success) {
     return { code: 'INTEGRITY_UNAVAILABLE', field: fieldOf(risk.error) };
   }
   const { deviceIntegrity, environmentDetails } = risk.data;
   const { appAccessRiskVerdict, playProtectVerdict } = environmentDetails;
-  if (riskyPlayProtect.has(playProtectVerdict)) {
+  // Off, not scanned yet, or harmful apps found.
+  if (playProtectVerdict !== 'NO_ISSUES') {
     return { code: 'PLAY_PROTECT', field: 'playProtectVerdict' };
   }
   const { appsDetected } = appAccessRiskVerdict;
@@ -126,9 +127,8 @@ function findRisk(payload: unknown, needsStrong: boolean): Problem | undefined {
   if (appsDetected.includes(overlayApps)) {
     return { code: 'OVERLAY_APP', field: 'appAccessRiskVerdict' };
   }
+  // From Android 13 on this also means a security update within the last year, before it only a boot that the hardware vouches for.
   if (
-    needsStrong &&
-    deviceIntegrity.deviceAttributes.sdkVersion >= strongSdkVersion &&
     !deviceIntegrity.deviceRecognitionVerdict.includes('MEETS_STRONG_INTEGRITY')
   ) {
     return { code: 'OLD_SECURITY_UPDATE', field: 'deviceRecognitionVerdict' };
@@ -140,11 +140,10 @@ function findRisk(payload: unknown, needsStrong: boolean): Problem | undefined {
     : undefined;
 }
 
-// What is not good in what Google read from a token, or undefined. [needsStrong] is for what erases the profile.
+// What is not good in what Google read from a token, or undefined.
 export function findProblem(
   payload: unknown,
   requestHash: string,
-  needsStrong = false,
 ): Problem | undefined {
   if (emulatorSchema.safeParse(payload).success) {
     return { code: 'PHONE_ONLY', field: 'deviceRecognitionVerdict' };
@@ -154,11 +153,14 @@ export function findProblem(
     // Empty for null, which a token that Google did not make gives.
     return failed(fieldOf(verdict.error) || 'token');
   }
-  const { requestDetails } = verdict.data;
+  const { appIntegrity, requestDetails } = verdict.data;
   if (requestDetails.requestHash !== requestHash) {
     return failed('requestHash');
   }
-  return Date.now() - requestDetails.timestampMillis > maxAgeMs
-    ? failed('age')
-    : findRisk(payload, needsStrong);
+  if (Date.now() - requestDetails.timestampMillis > maxAgeMs) {
+    return failed('age');
+  }
+  return appIntegrity.versionCode < minVersionCode
+    ? { code: 'UPDATE_REQUIRED', field: 'versionCode' }
+    : findRisk(payload);
 }

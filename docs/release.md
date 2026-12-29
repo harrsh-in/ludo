@@ -18,19 +18,19 @@ Done once, and needed again only if it is lost or changes.
 - **Icon and store images:** our own. `tool/store_images_test.dart` writes the `ic_launcher_*.png` layers in `android/app/src/main/res/mipmap-*/` and the Play Store images, and the themed icon is `drawable/ic_launcher_monochrome.xml`. After a change of the look, write them again. The text of the page is in [store/listing.md](store/listing.md).
 - **Upload key:** the one of the Nudge app (user choice). Its file and password are in a password manager, never in git. A new computer needs `android/key.properties`, copied from `../nudge/mobile/`, and the key file that `storeFile` in it names. Without them `android/app/build.gradle.kts` builds with the debug key. Google signs the final app with its own key (Play App Signing). If the upload key is lost, ask for a reset in Play Console.
 - **Privacy policy:** `web/public/privacy.html`, at <https://ludo.harrsh.com/privacy>.
-- **Play Games Services:** published, with two Android credentials for `com.harrsh.ludo`: the SHA-1 of the upload key with anti-piracy off, and of the app signing key with anti-piracy on. `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential, are in Infisical `prod`.
+- **Play Games Services:** published, with Android credentials for `com.harrsh.ludo`: the SHA-1 of the upload key with anti-piracy off, and of each app signing key of Google (now 3) with anti-piracy on. A new one: **Play Games Services** > **Setup and management** > **Configuration** > **Add credential** > **Android**, and create its OAuth client from there ([Google](https://developer.android.com/games/pgs/android/troubleshooting)). `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential, are in Infisical `prod`.
 - **Google Cloud project `harrsh-ludo`:** the OAuth consent screen is published. Its scopes include `games` and `games_lite`, which need no verification. If it shows a verification warning, check which other scope asks for it.
 - **App links:** `web/public/.well-known/assetlinks.json` holds the SHA-256 of the upload key and of the app signing keys of Google, shown under **Test and release > Setup > App signing**, or **Protected with Play > Play Store distribution > Manage Play app signing**. A new key goes into this file, then deploy the web pages ([api-release.md](api-release.md)).
 - **Play Integrity** ([online play](ONLINE.md#proof-of-google-play)): the API is on in `harrsh-ludo`, and Infisical `prod` has the JSON key of a service account with no role as `PLAY_INTEGRITY_SERVICE_ACCOUNT`. Play Console must link this project (**Protected with Play** > Play Integrity API).
   - A new key: Google Cloud Console > **IAM and Admin** > **Service Accounts** > **Keys** > **Add key** > **JSON**, then delete the file once it is in Infisical.
-  - Keep every response on (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, device attributes, Play Protect status or app access risk. Profile delete also needs the strong device integrity label (`MEETS_STRONG_INTEGRITY`).
+  - Keep every response on (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, Play Protect status, app access risk or the strong device integrity label (`MEETS_STRONG_INTEGRITY`). With that label off, every request answers `OLD_SECURITY_UPDATE`.
   - A new app signing key (**App signing** page) goes into `api/src/modules/integrity/verdict.ts` and `assetlinks.json`.
 
 Still open:
 
+- [ ] Play Games credentials for the app signing keys that have none yet (see above).
 - [ ] Trader status ([store/listing.md](store/listing.md#the-other-forms)).
 - [ ] Play Integrity: with the app installed from Google Play, make an online game and delete the profile. Only this shows that the Cloud project is linked.
-- [ ] **Policy and programs** > **App content** > **Data safety**: add what Play Integrity collects ([store/listing.md](store/listing.md#data-safety)).
 
 ## Every release
 

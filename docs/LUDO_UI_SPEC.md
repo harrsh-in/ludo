@@ -318,7 +318,7 @@ Where Google can fix a refused proof, its own screen opens first.
 | Played in an emulator of a PC | `"Online play needs a phone or tablet."` |
 | An app can see or control the screen | `"Close apps that can see your screen, then try again."` |
 | An app can draw over the screen | `"Stop apps that draw over the screen, then try again."` |
-| Play Protect off or harmful apps found | `"Turn on Play Protect and remove harmful apps."` |
-| Delete with old security updates | `"Update the security of your phone first."` |
+| Play Protect off, not scanned yet, or harmful apps found | `"Turn on Play Protect, scan, and remove harmful apps."` |
+| Phone fails the strong security check | `"Update the security of your phone first."` |
 | Too many checks of the app | `"Too many tries. Try again later."` |
 | Anything else | `"Something went wrong. Try again."` |

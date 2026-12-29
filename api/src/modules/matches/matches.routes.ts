@@ -5,7 +5,7 @@ import type { FastifyPluginCallback } from 'fastify';
 import { z } from 'zod';
 
 import { parseInput } from '../../lib/parse-input';
-import { strictLimit } from '../../lib/per-minute';
+import { provenLimit } from '../../plugins/integrity';
 import { codeLength } from './match-code';
 import {
   createMatch,
@@ -25,14 +25,14 @@ export const matchesRoutes: FastifyPluginCallback<{
   fastify.post(
     '/',
     // One address only, with no second one that ends in a slash and counts on its own.
-    { ...strictLimit, prefixTrailingSlash: 'no-slash' },
+    { ...provenLimit, prefixTrailingSlash: 'no-slash' },
     async (request, reply) => {
       const matchId = await createMatch(database, request.session.player.id);
       return reply.code(201).send({ matchId });
     },
   );
 
-  fastify.post('/join', strictLimit, async (request) => {
+  fastify.post('/join', provenLimit, async (request) => {
     const { code } = parseInput(joinBody, request.body);
     const { player } = request.session;
     return {

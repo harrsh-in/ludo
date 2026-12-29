@@ -1,3 +1,4 @@
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,18 @@ void main() {
     expect(server.proofs, ['proof']);
   });
 
-  test('only a sign up, a sign in and a delete carry a proof', () async {
+  test('the proof of a signed in request is made for its login too', () async {
+    server.answer('DELETE /players/me', 204);
+    await callApi('DELETE', '/players/me', token: 'secret', needsProof: true);
+
+    const content = 'DELETE\n/players/me\n\nBearer secret';
+    expect(server.integrityCalls.single.arguments, {
+      'cloudProject': 706601689207,
+      'requestHash': '${sha256.convert(content.codeUnits)}',
+    });
+  });
+
+  test('what gives a token, a game or a delete carries a proof', () async {
     server
       ..playGamesCode = 'code'
       ..answer('POST /sessions/play-games', 401, {'code': 'PLAY_GAMES_REFUSED'})
@@ -38,6 +50,7 @@ void main() {
       ..answer('DELETE /players/me', 204);
 
     await createMatch('Kabir');
+    await joinMatch('Kabir', '012345');
     await currentMatch();
     await signInWithPlayGames('Kabir');
     await leaveMatch();
@@ -45,7 +58,8 @@ void main() {
 
     expect(Map.fromIterables(server.requests, server.proofs), {
       'POST /players': 'proof',
-      'POST /matches': null,
+      'POST /matches': 'proof',
+      'POST /matches/join': 'proof',
       'GET /matches/current': null,
       'POST /sessions/play-games': 'proof',
       'DELETE /matches/current': null,

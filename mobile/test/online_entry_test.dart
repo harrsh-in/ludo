@@ -389,7 +389,7 @@ void main() {
       (
         403,
         {'code': 'PLAY_PROTECT'},
-        'Turn on Play Protect and remove harmful apps.',
+        'Turn on Play Protect, scan, and remove harmful apps.',
       ),
       (
         403,
@@ -408,6 +408,9 @@ void main() {
       await join(tester, '000000');
       expect(find.text(words), findsOneWidget);
       expect(find.byType(OnlineScreen), findsOneWidget);
+      // The message goes, as a long one lies over the button.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
     }
     server.isDown = true;
     await tap(tester, find.text('Create Game'));

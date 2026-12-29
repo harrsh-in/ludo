@@ -16,7 +16,7 @@ Map<String, String> apiHeaders([String? token]) => {
   if (token != null) 'Authorization': 'Bearer $token',
 };
 
-// One request, and its answer as JSON. Empty when the answer has no body. Every failure is an [ApiError]. With [needsProof] it carries a proof of Google Play, which the server asks of what gives a token or deletes a profile (docs/ONLINE.md).
+// One request, and its answer as JSON. Empty when the answer has no body. Every failure is an [ApiError]. With [needsProof] it carries a proof of Google Play, which the server asks of what gives a token, deletes a profile, or makes or joins a game (docs/ONLINE.md).
 Future<Map<String, Object?>> callApi(
   String method,
   String path, {
@@ -33,8 +33,14 @@ Future<Map<String, Object?>> callApi(
       ..body = jsonEncode(body);
   }
   if (needsProof) {
-    // Made for exactly what is sent. With no proof the request still goes.
-    final proof = await integrityToken('$method\n$path\n${request.body}')
+    // Made for exactly what is sent, the login included. With no proof the request still goes.
+    final content = [
+      method,
+      path,
+      request.body,
+      ?request.headers['Authorization'],
+    ].join('\n');
+    final proof = await integrityToken(content)
         .timeout(apiTimeLimit, onTimeout: () => null);
     if (proof != null) request.headers['x-integrity-token'] = proof;
   }
