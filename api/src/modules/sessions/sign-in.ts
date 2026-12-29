@@ -7,7 +7,7 @@ import { eq } from 'drizzle-orm';
 
 import { savedRecord } from '../../db/saved-record';
 import { players } from '../../db/schemas';
-import { inAMatch, openMatchId } from '../matches/open-match';
+import { inAMatch, openMatch } from '../matches/open-match';
 import { toPlayer } from '../players/player';
 import { createPlayer, deletePlayer } from '../players/players.service';
 import { createSession } from './sessions.service';
@@ -33,7 +33,7 @@ export async function signInWithPlayGames(
     .where(eq(players.playGamesId, playGamesId));
   if (known) {
     if (guest) {
-      if ((await openMatchId(database, guest.id)) !== null) {
+      if (await openMatch(database, guest.id)) {
         throw inAMatch();
       }
       await deletePlayer(database, liveMatches, guest.id);

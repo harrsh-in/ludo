@@ -21,7 +21,8 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 - A game needs at least 2 people and has at most 4. Each picks a free color in the lobby, as no color is preset. Bots take the rest.
 - The code works only in the lobby. It is removed when the game starts.
 - One open game (lobby or playing) per person.
-- Closing the screen or "Leave" keeps the seat. Home shows a card to return. The `×` on that card leaves for good: the seat goes to a bot, or is free again in the lobby.
+- Closing the app, or "Leave" in a game under way, keeps the seat. Home shows a row to return. The `×` of that row quits for good: the seat goes to a bot, or is free again in the lobby. Back in the lobby quits too.
+- A host who quits a lobby ends it for everyone. A host who is only away does not.
 - A removed player cannot join that game again. One removed while their phone was away reads "This game has ended.", not that the host removed them.
 - A seat that becomes a bot takes a free name of Kabir, Rohan, Kiara, Navya. A seat that already has its place keeps its name.
 - "Play Again" (host only) brings the people who are online back to the lobby, with a new code. They keep their colors.
@@ -74,7 +75,7 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 | `POST /sessions/play-games` | `{authCode, name}` | `{player, token}` | 401 `PLAY_GAMES_REFUSED`, 409 `IN_A_MATCH` |
 | `POST /matches` | | 201 `{matchId}` | 409 `IN_A_MATCH` |
 | `POST /matches/join` | `{code}` | `{matchId}` | 404 `CODE_NOT_FOUND`, 409 `MATCH_FULL`, 409 `IN_A_MATCH`, 403 `REMOVED` |
-| `GET /matches/current` | | `{matchId}`, or `{matchId: null}` | |
+| `GET /matches/current` | | `{matchId, isStarted, isHost}`, or `{matchId: null}` | |
 | `DELETE /matches/current` | | 204, also with no open game | |
 | `GET /matches/:matchId/socket` | | WebSocket | 404 `MATCH_NOT_FOUND`, also for a person who is not in it |
 

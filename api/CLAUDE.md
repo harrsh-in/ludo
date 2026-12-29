@@ -26,7 +26,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | A person's name in a request | `playerName` |
 | The session of a request that may have none | `requestSession` |
 | A Play Games code, which profile it gets | `readPlayGamesId`, `signInWithPlayGames` |
-| The one open game of a person, the matches they are in | `openMatchId`, `openLiveMatch`, `requireNoOpenMatch`, `joinedBy` |
+| The one open game of a person, the matches they are in | `openMatch`, `openLiveMatch`, `requireNoOpenMatch`, `joinedBy` |
 | Any change of a match | `liveMatches.find`, then its `LiveMatch` |
 | Socket messages and close codes | `modules/matches/match-messages.ts` |
 | Who of a match is online | `Connections` |

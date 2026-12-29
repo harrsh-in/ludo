@@ -237,22 +237,25 @@ export class LiveMatch {
     });
   }
 
-  // For good. The last person to go takes the match with them.
+  // For good. The last person to go takes the match with them, and so does the host of a lobby.
   async leave(
     playerId: string,
     closeCode: number = closeCodes.left,
   ): Promise<void> {
     return this.#inTurn(async () => {
-      const { hostId, people } = this.#state;
+      const { hostId, people, status } = this.#state;
       const person = this.#personOf(playerId);
       if (!person) {
         return;
       }
-      if (people.length === 1) {
+      const isLobbyOver = status === 'lobby' && playerId === hostId;
+      if (people.length === 1 || isLobbyOver) {
         await this.#context.database
           .delete(matches)
           .where(eq(matches.id, this.id));
-        this.#connections.closeAll(closeCode);
+        this.#connections.drop(playerId, closeCode);
+        // To the others the game has ended, whatever took their host.
+        this.#connections.closeAll(closeCodes.left);
         this.#forget();
         return;
       }

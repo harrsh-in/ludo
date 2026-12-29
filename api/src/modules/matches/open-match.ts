@@ -15,18 +15,20 @@ export const joinedBy = (...playerIds: string[]) =>
 // The lobby or running matches of these people.
 const openMatchesOf = async (database: Database, playerIds: string[]) =>
   database
-    .select({ matchId: matches.id, playerId: matchPlayers.playerId })
+    .select({
+      hostId: matches.hostId,
+      matchId: matches.id,
+      playerId: matchPlayers.playerId,
+      status: matches.status,
+    })
     .from(matchPlayers)
     .innerJoin(matches, eq(matches.id, matchPlayers.matchId))
     .where(and(joinedBy(...playerIds), ne(matches.status, 'finished')));
 
 // One person has only one.
-export async function openMatchId(
-  database: Database,
-  playerId: string,
-): Promise<string | null> {
+export async function openMatch(database: Database, playerId: string) {
   const [found] = await openMatchesOf(database, [playerId]);
-  return found?.matchId ?? null;
+  return found;
 }
 
 // For a transaction that puts people in a match: who of them has one already. It locks them first, always in one order, so two requests at once cannot both pass.

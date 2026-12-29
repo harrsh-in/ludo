@@ -7,8 +7,12 @@ import { z } from 'zod';
 import { parseInput } from '../../lib/parse-input';
 import { strictLimit } from '../../lib/per-minute';
 import { codeLength } from './match-code';
-import { createMatch, joinMatch, leaveMatch } from './matches.service';
-import { openMatchId } from './open-match';
+import {
+  createMatch,
+  currentMatch,
+  joinMatch,
+  leaveMatch,
+} from './matches.service';
 
 const joinBody = z.object({
   code: z.string().length(codeLength).regex(/^\d+$/),
@@ -36,9 +40,9 @@ export const matchesRoutes: FastifyPluginCallback<{
     };
   });
 
-  fastify.get('/current', async (request) => ({
-    matchId: await openMatchId(database, request.session.player.id),
-  }));
+  fastify.get('/current', async (request) =>
+    currentMatch(database, request.session.player.id),
+  );
 
   fastify.delete('/current', async (request, reply) => {
     await leaveMatch(database, liveMatches, request.session.player.id);

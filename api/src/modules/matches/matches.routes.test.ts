@@ -9,6 +9,7 @@ import { createTestApi } from '../../test/test-api';
 import { testLink } from '../../test/test-link';
 import { testLogger } from '../../test/test-logger';
 import { createLiveMatches } from './live-matches';
+import { closeCodes } from './match-messages';
 import { createMatch } from './matches.service';
 
 let api: Awaited<ReturnType<typeof createTestApi>>;
@@ -192,16 +193,37 @@ describe('in the lobby', () => {
     expect(again.json()).toMatchObject({ code: 'REMOVED' });
   });
 
-  it('frees the seat of one who leaves, and passes the host on', async () => {
-    const third = await api.signUp('Kiara');
-    const { code, match } = await lobby(guest, third);
-    await match.pickColor(host.player.id, 'RED');
-    await match.pickColor(third.player.id, 'GREEN');
+  it('frees the seat of one who leaves', async () => {
+    const { code, match } = await lobby(guest);
+    await match.leave(guest.player.id);
+
+    expect(names(match.state)).toEqual(['Kabir']);
+    expect((await join(guest, code)).statusCode).toBe(200);
+  });
+
+  it('ends for everyone as its host leaves', async () => {
+    const { code, match } = await lobby(guest);
+    const link = testLink();
+    match.connect(guest.player.id, link);
     await match.leave(host.player.id);
 
-    // Green is next in turn order, though Rohan joined before.
-    expect(match.state.hostId).toBe(third.player.id);
-    expect((await join(host, code)).statusCode).toBe(200);
+    expect(link.closedWith).toEqual([closeCodes.left]);
+    expect(await api.liveMatches.find(match.id)).toBeUndefined();
+    expect(await currentOf(guest)).toBeNull();
+    expect((await join(guest, code)).statusCode).toBe(404);
+  });
+
+  it('tells Home who hosts it and that it has not started', async () => {
+    const { match } = await lobby(guest);
+    const current = async ({ token }: Guest) =>
+      (await api.call({ token, url: '/matches/current' })).json<unknown>();
+
+    expect(await current(host)).toEqual({
+      isHost: true,
+      isStarted: false,
+      matchId: match.id,
+    });
+    expect(await current(guest)).toMatchObject({ isHost: false });
   });
 
   it('is deleted as the last person leaves', async () => {
@@ -231,13 +253,12 @@ describe('in the lobby', () => {
     const { match } = await lobby(guest);
     const response = await api.call({
       method: 'DELETE',
-      token: host.token,
+      token: guest.token,
       url: '/players/me',
     });
 
     expect(response.statusCode).toBe(204);
-    expect(match.state).toMatchObject({ hostId: guest.player.id });
-    expect(names(match.state)).toEqual(['Rohan']);
+    expect(names(match.state)).toEqual(['Kabir']);
   });
 
   it('shows a new name, and tells who listens', async () => {
