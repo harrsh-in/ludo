@@ -102,6 +102,22 @@ it.each([undefined, '0', 'new'])(
   },
 );
 
+it.each([
+  { method: 'POST', url: '/players' },
+  { method: 'POST', url: '/sessions/play-games' },
+  { method: 'DELETE', url: '/players/me' },
+  { method: 'POST', url: '/matches' },
+] as const)(
+  'allows 10 of $method $url a minute from one address',
+  async (request) => {
+    const ask = async () => (await api.call(request)).statusCode;
+    const answers = await Promise.all(Array.from({ length: 10 }, ask));
+
+    expect(answers).not.toContain(429);
+    expect(await ask()).toBe(429);
+  },
+);
+
 it('allows 60 requests a minute from one address', async () => {
   const readProfile = async () => api.call({ url: '/players/me' });
   await Promise.all(Array.from({ length: 60 }, readProfile));

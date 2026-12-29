@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/engine/turn_phase.dart';
 import 'package:ludo/features/game/pulse_rings.dart';
 import 'package:material_ui/material_ui.dart';
@@ -196,6 +197,9 @@ void main() {
     await tester.tap(panel(red));
     await tester.pump();
     expect(arrows(), findsNothing);
+    // Lifted until the server tells the number.
+    await tester.pump(fadeDuration);
+    expect(diePainter(tester).held, greaterThan(0));
     await say(tester, server, turn(fresh));
     expect(arrows(), findsNothing);
     await tester.tap(panel(red));

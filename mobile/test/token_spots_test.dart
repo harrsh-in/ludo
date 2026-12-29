@@ -56,6 +56,17 @@ void main() {
         ),
       ).values.where((spot) => square.contains(spot.center)).toList();
       expect(spots, hasLength(count));
+      final size = switch (count) {
+        1 => 1.0,
+        2 => 0.6,
+        <= 4 => 0.5,
+        <= 9 => 1 / 3,
+        _ => 0.25,
+      };
+      expect(
+        spots.map((spot) => spot.width),
+        everyElement(closeTo(size, count == 2 ? 0.03 : 0.004)),
+      );
       for (final (index, spot) in spots.indexed) {
         expect(square.inflate(0.001).contains(spot.topLeft), isTrue);
         expect(square.inflate(0.001).contains(spot.bottomRight), isTrue);
@@ -88,6 +99,40 @@ void main() {
     // Out of the yard in one hop.
     expect(walk(1), [tokenPlace(red, 1, 0)]);
     expect(walkOf(Turn(match, TurnPhase.waitingForToken)), isEmpty);
+  });
+
+  test('the pin of every token that can move takes a tap, stacked or not', () {
+    // Red tokens on two squares side by side, each shared with Green tokens.
+    for (var steps = 1; steps < 49; steps++) {
+      for (var others = 0; others <= 3; others++) {
+        List<int> green(int cell) => [
+          for (var token = 0; token < 4; token++)
+            token < others ? (cell - 13 + 52) % 52 : yardSteps,
+        ];
+        final match = matchOf(
+          die: 2,
+          tokens: {
+            red: [steps, steps + 1, -1, -1],
+            SeatColor.green: green(steps).every((other) => other <= 50)
+                ? green(steps)
+                : [-1, -1, -1, -1],
+          },
+        );
+        final spots = tokenSpots(match);
+        for (final token in [0, 1]) {
+          final spot = spots[(red, token)] ?? Rect.zero;
+          // The head of the pin as it is drawn.
+          final head = spot.center - Offset(0, 0.66 * spot.width);
+          for (final place in [spot.center, head]) {
+            expect(
+              tappedToken(match, place, 1),
+              token,
+              reason: 'steps $steps, $others others, token $token, $place',
+            );
+          }
+        }
+      }
+    }
   });
 
   test('a tap picks a legal token on the nearest taken square', () {

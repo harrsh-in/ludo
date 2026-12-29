@@ -101,6 +101,40 @@ void main() {
     }
   });
 
+  test('each face rests at the angles of the spec', () {
+    for (final (value, x, y) in [
+      (1, 0.0, 0.0),
+      (6, 0.0, pi),
+      (2, 0.0, -pi / 2),
+      (5, 0.0, pi / 2),
+      (3, -pi / 2, 0.0),
+      (4, pi / 2, 0.0),
+    ]) {
+      final expected = Matrix4.rotationX(x)..rotateY(y);
+      expect(
+        DieThrow.still(value).at(1).turn.absoluteError(expected),
+        lessThan(1e-9),
+        reason: '$value',
+      );
+    }
+  });
+
+  test('no corner ever goes into the floor of the box', () {
+    for (final (_, _, die) in rolls) {
+      for (final moment in moments) {
+        final (:turn, :lift) = die.at(moment);
+        // A die of edge 1 rests with its middle half an edge above the floor.
+        final lowest = [
+          for (final x in const [-0.5, 0.5])
+            for (final y in const [-0.5, 0.5])
+              for (final z in const [-0.5, 0.5])
+                0.5 + lift + turn.transform3(Vector3(x, y, z)).z,
+        ].reduce(min);
+        expect(lowest, greaterThanOrEqualTo(-1e-9));
+      }
+    }
+  });
+
   test('no two throws take the same way', () {
     final ways = {
       for (var attempt = 0; attempt < 20; attempt++)

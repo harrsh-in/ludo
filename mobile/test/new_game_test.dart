@@ -80,6 +80,54 @@ void main() {
     expect([both.nameOf(2), both.nameOf(3)], ['Kabir', 'Rohan']);
   });
 
+  test('every mix of people, colors and bot names makes a fair game', () {
+    // The other three seats as people or bots, with each name a person can take from the bots.
+    for (var people = 0; people < 8; people++) {
+      for (var taken = 0; taken < 64; taken++) {
+        var game = NewGame.start('Kabir', ['Rohan', 'Kiara', 'Navya']);
+        for (var index = 1; index < 4; index++) {
+          if (people & 1 << (index - 1) == 0) continue;
+          game = game
+              .setBot(index, isBot: false)
+              .rename(index, botNames[taken >> 2 * (index - 1) & 3]);
+        }
+        final persons = [
+          for (final (index, player) in game.players.indexed)
+            if (!player.isBot) index,
+        ];
+        // Each person has to pick before the game can start.
+        for (final (place, index) in persons.indexed) {
+          expect(game.canStart, isFalse);
+          game = game.pick(index, SeatColor.values[3 - place]);
+        }
+        expect(game.canStart, isTrue);
+        final seats = game.seats;
+        expect(
+          seats.map((seat) => seat.color),
+          unorderedEquals(SeatColor.values),
+        );
+        final bots = [
+          for (final seat in seats)
+            if (seat.isBot) seat,
+        ];
+        expect(bots, hasLength(4 - persons.length));
+        expect(
+          bots.map((seat) => seat.color.index),
+          orderedEquals(List.generate(bots.length, (index) => index)),
+        );
+        final names = bots.map((seat) => seat.name).toSet();
+        expect(names, hasLength(bots.length));
+        expect(
+          names.intersection({
+            for (final seat in seats)
+              if (!seat.isBot) seat.name,
+          }),
+          isEmpty,
+        );
+      }
+    }
+  });
+
   test('bot names differ from each other', () {
     final names = pickBotNames();
     expect(names.toSet(), hasLength(3));

@@ -109,6 +109,30 @@ void main() {
     expect(vibrations, hasLength(1));
   });
 
+  testWidgets('every tap vibrates once, and none with vibration off', (
+    tester,
+  ) async {
+    for (final isOn in [true, false]) {
+      useStorage({...savedName, 'haptic_feedback': isOn});
+      final vibrations = recordVibrations(tester);
+      await startApp(tester);
+      for (final target in [
+        find.text('Play Now'),
+        find.bySemanticsLabel('Choose color'),
+        find.text('Yellow'),
+        find.byType(Switch).first,
+        find.byType(Switch).first,
+        find.text('Start Game'),
+        find.byTooltip('How to play'),
+      ]) {
+        vibrations.clear();
+        await tap(tester, target);
+        expect(vibrations, hasLength(isOn ? 1 : 0), reason: '$target');
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('sound can be turned off and stays off', (tester) async {
     await openSettings(tester);
     await tap(tester, switchOf('Sound'));

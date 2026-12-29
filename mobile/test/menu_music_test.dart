@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/die_view.dart';
-import 'package:ludo/core/widgets/tappable.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';
@@ -26,8 +25,7 @@ void main() {
     await tap(tester, find.text('Play Now'));
     expect(isMusicOn, isTrue);
     // The only color to pick is the player's, as the bots take theirs.
-    await tap(tester, find.byType(Tappable));
-    await tap(tester, find.text('Yellow'));
+    await pickYellow(tester);
     await tap(tester, find.text('Start Game'));
     expect(isMusicOn, isTrue);
     // Who starts is random: a person taps the die, a bot rolls by itself.
@@ -79,8 +77,7 @@ void main() {
     await startApp(tester);
     await tap(tester, find.byTooltip('Continue'));
     // The saved roll moves by itself and ends the match.
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
+    await finishLastMove(tester);
     expect(isMusicOn, isFalse);
     await tap(tester, find.text('Play Again'));
     expect(isMusicOn, isTrue);

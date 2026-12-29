@@ -294,7 +294,68 @@ describe('20 seconds', () => {
   });
 });
 
+describe('a turn the bot took over', () => {
+  it('stays with the bot for its bonus roll too', async () => {
+    const { kabir } = await seated(await running(matchOf({ bots, die: 6 })));
+    expect(kabir.turn()).toMatchObject({
+      phase: 'waitingForToken',
+      timeLeftMs: 20_000,
+    });
+    const moving = await pass(kabir, 20_000);
+    const again = await pass(kabir, moving.waitMs ?? 0);
+
+    expect(activeColor(again)).toBe('RED');
+    expect(again).toMatchObject({
+      isBotPlaying: true,
+      phase: 'waitingForRoll',
+      timeLeftMs: null,
+    });
+    expect(again.waitMs).toBeGreaterThan(0);
+  });
+});
+
 describe('people', () => {
+  it('who are one alone cannot start a game', async () => {
+    const created = await api.call({
+      method: 'POST',
+      token: host.token,
+      url: '/matches',
+    });
+    const { matchId } = created.json<{ matchId: string }>();
+    const kabir = await openSocket(api.app, host, matchId);
+    await until(() => kabir.messages.length === 1);
+    kabir.send({ color: 'RED', type: 'pickColor' });
+    kabir.send({ type: 'start' });
+    await until(() => kabir.messages.length === 2);
+    // Waits for all that is queued.
+    const match = await liveMatch(matchId);
+    await match.rename(host.player.id, 'Kabir');
+
+    expect(match.state.status).toBe('lobby');
+  });
+
+  it('who were removed get no socket any more', async () => {
+    const matchId = await running();
+    const match = await liveMatch(matchId);
+    await match.removePlayer(host.player.id, guest.player.id);
+
+    await expect(openSocket(api.app, guest, matchId)).rejects.toThrow('404');
+  });
+
+  it('who finished keep their name and stay a person as they leave', async () => {
+    const ranks = { GREEN: 1 };
+    const tokens = { GREEN: [56, 56, 56, 56] };
+    const matchId = await running(matchOf({ bots, ranks, tokens }));
+    const match = await liveMatch(matchId);
+    await match.leave(guest.player.id);
+
+    expect(match.state.turn?.match.seats[1]).toMatchObject({
+      displayName: 'Rohan',
+      rank: 1,
+      type: 'HUMAN',
+    });
+  });
+
   it('who are removed give their seat to a bot, in their own turn too', async () => {
     const matchId = await running();
     const { kabir, rohan } = await seated(matchId);

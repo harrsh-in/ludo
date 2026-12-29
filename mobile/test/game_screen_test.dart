@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/board_places.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/save_or_tell.dart';
@@ -314,6 +318,83 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a ring marks each token that can move, and no other', (
+    tester,
+  ) async {
+    for (final (match, rings) in [
+      (matchOf(die: 6), 4),
+      (choice, 2),
+      // One token would pass Home, and two are still in the yard.
+      (
+        matchOf(
+          die: 6,
+          tokens: {
+            red: [53, 10, 20, -1],
+          },
+        ),
+        3,
+      ),
+    ]) {
+      await resume(tester, match);
+      expect(
+        tester.widget<PulseRings>(find.byType(PulseRings)).spots,
+        hasLength(rings),
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the first roll of a bot is saved', (tester) async {
+    useStorage(savedName);
+    await startApp(tester);
+    unawaited(
+      tester
+          .element(find.byType(HomeScreen))
+          .pushNamed(AppRoute.game.name, extra: matchOf(bots: {red})),
+    );
+    await tester.pumpAndSettle();
+    expect(await readSavedMatch(), isNull);
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(await readSavedMatch(), isNotNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a roll that moves nothing stays saved until it was shown', (
+    tester,
+  ) async {
+    for (final (match, pause) in [
+      (matchOf(die: 3), noMovesPause),
+      (matchOf(die: 6, consecutiveSixes: 3), threeSixesPause),
+    ]) {
+      await resume(tester, match);
+      expect((await readSavedMatch())?.die, match.die);
+      await tester.pump(pause);
+      final saved = await readSavedMatch();
+      expect(saved?.die, isNull);
+      expect(saved?.activeSeat.color, green);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('closing the app never gives a new roll', (tester) async {
+    await resume(tester, matchOf());
+    await tester.pump(personRollWait);
+    await tester.tap(panel(red));
+    await tester.pump();
+    final rolled = shownTurn(tester).die;
+    await tester.pumpWidget(const SizedBox());
+
+    // The app starts again with what the phone holds.
+    await startApp(tester);
+    await tester.tap(find.byTooltip('Continue'));
+    await tester.pump();
+    await wait(tester, 300);
+    final turn = shownTurn(tester);
+    expect(turn.phase, isNot(TurnPhase.waitingForRoll));
+    expect(turn.die, rolled);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a match in the background is saved and waits', (tester) async {
     await resume(tester, lone);
     await SharedPreferencesAsync().remove('saved_match');
@@ -336,8 +417,7 @@ void main() {
     final before = shownTurn(tester);
     await wait(tester, 5000);
     expect(shownTurn(tester), same(before));
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await back(tester);
     await wait(tester, 1800);
     expect(shownTurn(tester), isNot(same(before)));
     await tester.pumpWidget(const SizedBox());
@@ -357,8 +437,7 @@ void main() {
     expect(shownTurn(tester), isNot(same(before)));
 
     // The back button of the phone asks too.
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await back(tester);
     await tap(tester, find.text('Leave'));
     expect(find.byType(HomeScreen), findsOneWidget);
     final saved = await SharedPreferencesAsync().getString('saved_match');
@@ -411,8 +490,7 @@ void main() {
   testWidgets('back on Game Over goes Home with no question', (tester) async {
     await resume(tester, lastMove);
     await finish(tester);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await back(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 

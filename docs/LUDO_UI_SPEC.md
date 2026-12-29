@@ -162,7 +162,7 @@ Designed strictly for portrait phones so **every element is visible at once with
 #### Tokens & Interaction Feedback
 - Map-pin tokens: a white drop with a head in the seat color, standing on a ring. The pin rises above its square.
 - **Legal-to-move highlight:** Animated pulsing outer ring (and slight scale bump) on every legal token while in `WAITING_FOR_TOKEN_SELECTION`. A tap on or near the pin picks it.
-- **Overlapping tokens:** When 2+ tokens occupy the same square, automatically scale them down (`~60–70%`) and arrange them in a tight non-overlapping offset grid inside the cell so every color remains visible and tappable.
+- **Overlapping tokens:** When 2+ tokens occupy the same square, automatically scale them down and arrange them in a tight non-overlapping offset grid inside the cell so every color remains visible and tappable: 2 tokens at about `60%`, 3 or 4 at `50%`, 5 to 9 at `33%`, 10 or more at `25%`.
 - **Floating Status Pill:** Small non-blocking pill centered lightly over the middle of the board for key events. One message at a time, for up to ~1.5 seconds or until the next one:
   - `"No move"`
   - `"Roll again!"`

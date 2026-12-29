@@ -10,6 +10,7 @@ import 'package:ludo/features/new_game/bot_names.dart';
 
 import '../test/engine_cases.dart';
 import '../test/matches.dart';
+import '../test/spec_board.dart';
 
 // A random game saves the match at every this many steps, and at the last one, to keep the file small.
 const savedEvery = 25;
@@ -123,6 +124,34 @@ List<Map<String, Object?>> ruleCases() => [
         },
       ),
       [(1, 0)],
+    ),
+  // The same rules in the numbers of each other color: a cut on an unsafe square, none on a star, and Home by the exact number.
+  for (final color in SeatColor.values.skip(1))
+    for (final (name, cell, die) in [
+      ('a cut', 5, 1),
+      ('no cut on a star', 8, 1),
+    ])
+      ruleCase(
+        '${color.label}: $name',
+        namedMatch(
+          tokens: {
+            color: [specStepsAt(color, cell) - die, -1, -1, -1],
+            red: [cell, -1, -1, -1],
+          },
+          turn: color,
+        ),
+        [(die, 0)],
+      ),
+  for (final color in SeatColor.values.skip(1))
+    ruleCase(
+      '${color.label}: the exact number from the home column',
+      namedMatch(
+        tokens: {
+          color: [54, -1, -1, -1],
+        },
+        turn: color,
+      ),
+      [(3, 0), (1, 0), (2, 0)],
     ),
   ruleCase(
     '7: a capture sends back every token on the square',

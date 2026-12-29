@@ -249,17 +249,13 @@ A match is saved from its very first die roll, by a person or a bot: before that
 {
   "schemaVersion": 1,
   "activeSeatIndex": 0,
-  "turnState": "WAITING_FOR_ROLL",
   "lastDieValue": null,
   "consecutiveSixes": 0,
-  "awardedBonusRoll": false,
   "seats": [
     {
-      "index": 0,
       "color": "RED",
       "type": "HUMAN",
       "displayName": "Player 1",
-      "status": "PLAYING",
       "rank": null,
       "captures": 0,
       "sixes": 0,

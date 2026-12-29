@@ -149,8 +149,7 @@ void main() {
       expect(find.text('Quit this game?'), findsOneWidget);
       expect(find.text(message), findsOneWidget);
       await tap(tester, find.text('Cancel'));
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      await back(tester);
       server.answer('GET /matches/current', 200, {'matchId': null});
       await tap(tester, find.text('Quit'));
       expect(find.byType(HomeScreen), findsOneWidget);

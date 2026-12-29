@@ -132,6 +132,25 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('the music stops once the die is rolled', (tester) async {
+    final server = await openOnline(tester, turn(fresh));
+    expect(isMusicOn, isTrue);
+    await say(
+      tester,
+      server,
+      turn(
+        fresh,
+        version: 2,
+        phase: TurnPhase.rolling,
+        after: fresh.roll(3),
+        die: 3,
+        waitMs: 800,
+      ),
+    );
+    expect(isMusicOn, isFalse);
+    await closeApp(tester);
+  });
+
   testWidgets('a move hops, and a cut sounds once', (tester) async {
     final before = matchOf(
       die: 2,
@@ -260,8 +279,7 @@ void main() {
     final server = await openOnline(tester, turn(fresh));
     await tester.tap(find.byTooltip('How to play'));
     await tester.pumpAndSettle();
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await back(tester);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('A bot plays for you till you return.'), findsOneWidget);

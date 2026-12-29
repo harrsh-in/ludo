@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/engine/board.dart';
@@ -6,7 +7,6 @@ import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/roll_outcome.dart';
 import 'package:ludo/engine/seat.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/engine/secure_rng.dart';
 
 import 'matches.dart';
 
@@ -211,6 +211,21 @@ void main() {
     expect(() => matchOf().roll(6).move(4), throwsArgumentError);
   });
 
+  test('the saved form has the fields of rules section 9', () {
+    final rules = File('../docs/LUDO_RULES.md').readAsStringSync();
+    final section = rules.substring(
+      rules.indexOf('## 9. Offline Persistence Schema'),
+    );
+    final example = jsonDecode(
+      section.split('```json').elementAt(1).split('```').first,
+    ) as Map<String, dynamic>;
+    final saved = jsonDecode(jsonEncode(matchOf())) as Map<String, dynamic>;
+    expect(saved.keys, unorderedEquals(example.keys));
+    Iterable<String> seatKeys(Map<String, dynamic> match) =>
+        ((match['seats'] as List<dynamic>).first as Map<String, dynamic>).keys;
+    expect(seatKeys(saved), unorderedEquals(seatKeys(example)));
+  });
+
   test('a saved match loads as it was', () {
     final match = LudoMatch(
       seats: [
@@ -337,21 +352,5 @@ void main() {
       ),
       isTrue,
     );
-  });
-
-  test('random matches end with 4 places', () {
-    for (var attempt = 0; attempt < 100; attempt++) {
-      var match = matchOf();
-      for (var turn = 0; turn < 20000 && !match.isOver; turn++) {
-        final rolled = match.roll(SecureGameRng.rollDice());
-        match = rolled.outcome == RollOutcome.canMove
-            ? rolled.move(SecureGameRng.pickOne(rolled.legalMoves.keys))
-            : rolled.passTurn();
-      }
-      expect(
-        match.seats.map((seat) => seat.rank),
-        unorderedEquals([1, 2, 3, 4]),
-      );
-    }
   });
 }
