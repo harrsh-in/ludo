@@ -36,6 +36,7 @@ class PersonRow extends StatelessWidget {
         final onRemove? => HapticIconButton(
           icon: Icons.close,
           tooltip: 'Remove ${person.name}',
+          destructive: true,
           onPressed: onRemove,
         ),
         null => null,

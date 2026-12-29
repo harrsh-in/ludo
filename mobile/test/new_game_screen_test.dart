@@ -1,14 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/color_choice.dart';
 import 'package:ludo/core/widgets/tappable.dart';
 import 'package:ludo/engine/seat_color.dart';
+import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/game/game_body.dart';
 import 'package:ludo/features/game/game_screen.dart';
+import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/new_game/player_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_harness.dart';
+import 'matches.dart';
 
 void main() {
   Finder inRow(int index, Finder finder) =>
@@ -58,13 +62,49 @@ void main() {
     expect((seats[2].name, seats[2].isBot), ('Kabir', false));
     expect(seats.where((seat) => seat.isBot), hasLength(3));
 
+    // With no roll yet, Back asks nothing.
     await tap(tester, find.byTooltip('Back'));
-    await tap(tester, find.text('Save & Exit'));
     expect(find.byType(HomeScreen), findsOneWidget);
 
     // The next game starts with no colors.
     await tap(tester, find.text('Play Now'));
     expect(canStart(tester), isFalse);
+  });
+
+  testWidgets('a game is kept from its first roll, in place of the saved one', (
+    tester,
+  ) async {
+    useStorage(savedGame(matchOf()));
+    await startApp(tester);
+    Future<void> setUpGame() async {
+      await openSheet(tester, 0);
+      await tap(tester, choice('Yellow'));
+      await tap(tester, find.text('Start Game'));
+    }
+
+    // The question comes at once, before New Game opens.
+    await tap(tester, find.text('New game'));
+    expect(find.text('Start a new game?'), findsOneWidget);
+    expect(find.text('Your open game will be quit.'), findsOneWidget);
+    await tap(tester, find.text('Cancel'));
+    expect(await readSavedMatch(), isNotNull);
+
+    await tap(tester, find.text('New game'));
+    await tap(tester, find.text('Start new'));
+    expect(await readSavedMatch(), isNull);
+    await setUpGame();
+    expect(find.byType(GameScreen), findsOneWidget);
+    await tap(tester, find.byTooltip('Back'));
+    expect(find.byTooltip('Continue'), findsNothing);
+
+    await tap(tester, find.text('Play Now'));
+    await setUpGame();
+    // Who starts is random: a person taps the die, a bot rolls by itself.
+    await tester.pump(personRollWait);
+    await tap(tester, find.byType(DieView));
+    await tester.pump(const Duration(seconds: 2));
+    expect(await readSavedMatch(), isNotNull);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('a bot gives up the name a person types', (tester) async {

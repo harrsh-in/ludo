@@ -5,7 +5,7 @@ import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/router.dart';
 
 // The online game this phone is in, for Home. Asked again each time Home comes back on top.
-final myMatchProvider = FutureProvider<String?>((providerRef) async {
+final myMatchProvider = FutureProvider<OpenMatch?>((providerRef) async {
   final router = providerRef.watch(routerProvider).routerDelegate;
   void askAgain() {
     final screens = router.currentConfiguration;

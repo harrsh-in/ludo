@@ -4,8 +4,6 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_name.dart';
@@ -20,6 +18,7 @@ import 'package:ludo/features/new_game/bot_names.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/app_harness.dart';
+import 'pictures.dart';
 import 'solid_art.dart';
 import 'store_art.dart';
 
@@ -95,7 +94,7 @@ Map<String, Object> _saved(LudoMatch match) => {
 };
 
 Future<void> _continue(WidgetTester tester) async {
-  await tester.tap(find.text('Continue'));
+  await tester.tap(find.byTooltip('Continue'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump();
@@ -156,23 +155,9 @@ final _shots = <_Shot>[
   ),
 ];
 
-// What is on the test screen, [size] of it from the top left.
-Future<ui.Image> _capture(WidgetTester tester, Size size, double ratio) {
-  final layer = tester.binding.renderViews.first.debugLayer;
-  return (layer as OffsetLayer).toImage(Offset.zero & size, pixelRatio: ratio);
-}
-
-Future<File> _writePng(ui.Image image, String path) async {
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  image.dispose();
-  return File(path)
-    ..parent.createSync(recursive: true)
-    ..writeAsBytesSync(bytes?.buffer.asUint8List() ?? const []);
-}
-
 // [image] as a JPEG: Play takes no transparency in these.
 Future<void> _write(ui.Image image, String path) async {
-  final picture = await _writePng(image, 'build/store_image.png');
+  final picture = await writePng(image, 'build/store_image.png');
   final target = File('$_folder/$path.jpg')..parent.createSync(recursive: true);
   final result = await Process.run('sips', [
     ...['-s', 'format', 'jpeg', '-s', 'formatOptions', 'best'],
@@ -214,18 +199,8 @@ Future<ui.Image> _icon(
   return recorder.endRecording().toImage(pixels, pixels);
 }
 
-// Tests draw no real text or icons until the fonts are loaded.
-Future<void> _loadFonts() async {
-  for (final (family, asset) in const [
-    (appFont, 'assets/fonts/Baloo2.ttf'),
-    ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
-  ]) {
-    await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
-  }
-}
-
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadFonts);
 
   testWidgets('app icon', (tester) async {
     await tester.runAsync(() async {
@@ -234,13 +209,13 @@ void main() {
           ('background', _iconBackground),
           ('foreground', _iconForeground),
         ]) {
-          await _writePng(
+          await writePng(
             await _icon([layer], pixels: (_layer * scale).round()),
             '$_resources/mipmap-$density/ic_launcher_$name.png',
           );
         }
       }
-      await _writePng(
+      await writePng(
         await _icon(
           const [_iconBackground, _iconForeground],
           pixels: 512,
@@ -264,7 +239,7 @@ void main() {
       );
       await shot.open(tester);
       await tester.runAsync(() async {
-        final screen = await _capture(tester, _phone, _phoneRatio);
+        final screen = await capture(tester, _phone, _phoneRatio);
         await _write(
           await drawPoster(
             screen: screen,
@@ -334,7 +309,7 @@ void main() {
       ),
     );
     await tester.runAsync(
-      () async => _write(await _capture(tester, size, 2), 'feature-graphic'),
+      () async => _write(await capture(tester, size, 2), 'feature-graphic'),
     );
     debugDisableShadows = true;
   });

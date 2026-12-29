@@ -4,7 +4,7 @@ import 'package:ludo/core/widgets/seat_row.dart';
 import 'package:ludo/core/widgets/seat_token.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A seat nobody has joined.
+// The seats nobody has joined, as one row.
 class OpenSeatRow extends StatelessWidget {
   const OpenSeatRow({super.key});
 
@@ -13,7 +13,7 @@ class OpenSeatRow extends StatelessWidget {
     leading: const SeatToken(null, bot: true),
     isQuiet: true,
     title: Text(
-      'A bot joins at start',
+      'Bots take the empty seats',
       style: labelStyle.copyWith(color: context.colors.muted),
     ),
   );

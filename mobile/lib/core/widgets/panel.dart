@@ -12,12 +12,20 @@ BoxDecoration panelBox(AppColors colors) => BoxDecoration(
 
 // One part of a screen, in a frame. A [note] stands at the end of the line of the [title].
 class Panel extends StatelessWidget {
-  const Panel({required this.children, this.title, this.note, super.key});
+  const Panel({
+    required this.children,
+    this.title,
+    this.note,
+    this.spacing = space8,
+    super.key,
+  });
 
   // Only where it says more than the heading of the screen.
   final String? title;
   final String? note;
   final List<Widget> children;
+  // Between the children.
+  final double spacing;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -26,7 +34,7 @@ class Panel extends StatelessWidget {
     decoration: panelBox(context.colors),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: space8,
+      spacing: spacing,
       children: [
         if (title case final title?)
           Padding(

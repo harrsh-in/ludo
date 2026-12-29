@@ -12,7 +12,7 @@ import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/game/turn_phase.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The game on this phone: saved as it goes, and held while nobody watches it.
+// The game on this phone: saved from its first roll, and held while nobody watches it.
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({super.key});
 
@@ -58,12 +58,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     );
   }
 
-  void _save(LudoMatch match) => saveMatchOrTell(context, ref, match);
+  void _save(LudoMatch match) {
+    if (_game.hasRolled) saveMatchOrTell(context, ref, match);
+  }
 
-  // The new match is saved first, as that is what the game is read from.
+  // A new screen with a game of its own.
   void _playAgain(LudoMatch match) {
-    _save(match.rematch());
-    ref.invalidate(gameProvider);
+    context.pushReplacementNamed(AppRoute.game.name, extra: match.rematch());
     isGameUnderWay.value = false;
   }
 
@@ -74,17 +75,15 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     if (mounted) game.release();
   }
 
-  // Save & Exit (UI spec section 7). A finished match has nothing to save, so it closes with no question.
+  // A finished game, or one with no roll yet, has nothing to keep, so it closes with no question (UI spec section 7).
   Future<void> _leave() async {
     final game = _game;
     final turn = ref.read(gameProvider);
-    if (turn.phase != TurnPhase.gameOver) {
+    if (turn.phase != TurnPhase.gameOver && game.hasRolled) {
       game.hold();
-      final isLeaving = await askToConfirm(
+      final isLeaving = await askToLeaveGame(
         context,
-        title: leaveQuestion,
-        message: 'You can continue it from Home.',
-        confirmLabel: 'Save & Exit',
+        'You can continue it from Home.',
       );
       if (!mounted) return;
       if (!isLeaving) return game.release();

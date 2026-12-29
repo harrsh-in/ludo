@@ -11,7 +11,9 @@
 - Bots fill the empty seats of an online game and are marked as bots (user choice).
 - A player has 20 seconds for a turn. After that a bot plays that turn only, and the next turn waits for the player again (user choice).
 - The host can remove a player during a game, and a bot then plays that seat to the end (user choice).
-- Leaving a game keeps it: "Leave" online and "Save & Exit" offline. A game is given up only by the × on its Home card, so Home shows at most one offline and one online game. No "Leave for good" inside a game, and no leaving an offline game unsaved (user choice).
+- "Leave" keeps a game under way, offline and online. "Quit" gives it up: the × of its Home card. No leaving an offline game unsaved. Home shows at most one offline and one online game, and starting a new one while one is open asks first, at the tap on Home (user choice).
+- A game is saved only from its very first die roll, by a person or a bot (user choice).
+- A host who leaves a lobby that has not started ends it for everyone (user choice).
 - A player who was away when an online game ended is not told the result. A fix is left for later (user choice).
 - Online play has no text chat of any kind (user choice).
 - The game has online play too, so public text (Play Store name, descriptions, release notes, images, privacy policy, website) never presents it as offline (user choice).

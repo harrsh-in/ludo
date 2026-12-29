@@ -119,6 +119,13 @@ void main() {
     // Turning it on is heard.
     await tap(tester, switchOf('Sound'));
     expect(playedSounds, [Sound.move]);
+
+    // The switch itself takes a tap, as the whole row does.
+    await tap(
+      tester,
+      find.descendant(of: switchOf('Sound'), matching: find.byType(Switch)),
+    );
+    expect(soundSwitch.isOn, isFalse);
   });
 
   testWidgets('the privacy policy opens, or says that it cannot', (

@@ -1,81 +1,61 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_route.dart';
-import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/online_api.dart';
-import 'package:ludo/core/outlined_box.dart';
+import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/save_or_tell.dart';
-import 'package:ludo/core/text_styles.dart';
 import 'package:ludo/core/widgets/confirm_dialog.dart';
-import 'package:ludo/core/widgets/haptic_icon_button.dart';
-import 'package:ludo/core/widgets/tappable.dart';
+import 'package:ludo/features/home/game_card.dart';
 import 'package:ludo/features/online/my_match_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The way back to the open online game, and out of it for good. It is as tall as the button whose place it takes.
-class OnlineCard extends StatelessWidget {
-  const OnlineCard(this.matchId, {super.key});
+// Play with friends, with the open online game of this player.
+class OnlineCard extends ConsumerWidget {
+  const OnlineCard({super.key});
 
-  final String matchId;
+  String _quitWords(OpenMatch match) =>
+      onlineQuitWords(isStarted: match.isStarted, isHost: match.isHost);
 
-  Future<void> _leave(BuildContext context) async {
+  // The server keeps one open game for each person, so [open] goes before the screen of a new one.
+  Future<void> _start(BuildContext context, OpenMatch? open) async {
+    if (open != null) {
+      final messenger = ScaffoldMessenger.of(context);
+      final isSure = await askToStartNew(context, _quitWords(open));
+      if (!isSure || !await runOrTell(messenger, leaveMatch)) return;
+      if (!context.mounted) return;
+    }
+    unawaited(context.pushNamed(AppRoute.online.name));
+  }
+
+  Future<void> _quit(BuildContext context, OpenMatch open) async {
     final messenger = ScaffoldMessenger.of(context);
     final providers = ProviderScope.containerOf(context);
-    final isSure = await askToConfirm(
-      context,
-      title: 'Leave for good?',
-      message: 'You lose your seat. If the game has started, a bot takes it and you cannot come back.',
-      confirmLabel: 'Leave for good',
-    );
-    if (!isSure) return;
-    await runOrTell(messenger, () async {
-      await leaveMatch();
+    final isSure = await askToQuit(context, _quitWords(open));
+    if (isSure && await runOrTell(messenger, leaveMatch)) {
       providers.invalidate(myMatchProvider);
-    });
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return DecoratedBox(
-      decoration: outlinedBox(colors),
-      child: Row(
-        children: [
-          Expanded(
-            child: Tappable(
-              onTap: () => context.pushNamed(
+  Widget build(BuildContext context, WidgetRef widgetRef) {
+    final match = widgetRef.watch(myMatchProvider).value;
+    return GameCard(
+      icon: Icons.public,
+      title: 'Online',
+      note: match?.isStarted == false ? 'Not started yet' : 'With friends',
+      startLabel: playOnlineTitle,
+      onStart: () => _start(context, match),
+      open: match == null
+          ? null
+          : (
+              onContinue: () => context.pushNamed(
                 AppRoute.onlineMatch.name,
-                pathParameters: {'matchId': matchId},
+                pathParameters: {'matchId': match.matchId},
               ),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: buttonHeight),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.only(left: space8),
-                // Smaller where half a screen is too narrow for it.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Your online game',
-                        style: captionStyle.copyWith(color: colors.muted),
-                      ),
-                      const Text('Return', style: panelStyle),
-                    ],
-                  ),
-                ),
-              ),
+              onQuit: () => _quit(context, match),
             ),
-          ),
-          HapticIconButton(
-            icon: Icons.close,
-            tooltip: 'Leave for good',
-            onPressed: () => _leave(context),
-          ),
-        ],
-      ),
     );
   }
 }

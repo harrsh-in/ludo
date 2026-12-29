@@ -45,6 +45,12 @@ class RoomNotifier extends Notifier<Room> {
 
   void playAgain() => _send('playAgain');
 
+  // Stops listening, before this phone gives up its seat: the server's goodbye is not for it.
+  void hangUp() {
+    _socket?.close();
+    _socket = null;
+  }
+
   Future<void> _open() async {
     final session = await readSession();
     if (!ref.mounted) return;

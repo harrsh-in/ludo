@@ -24,7 +24,7 @@ class DeleteProfileSetting extends StatelessWidget {
     final isSure = await askToConfirm(
       context,
       title: 'Delete online profile?',
-      message: 'Your online name and games are removed. The game on this phone stays.',
+      message: 'Your online name and games are removed.',
       confirmLabel: 'Delete',
     );
     if (!isSure) return;

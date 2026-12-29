@@ -9,7 +9,7 @@ This document defines the complete visual design, screen flow, responsive layout
 1. **Classic Indian Cardboard Board First:** The 15×15 board looks like the nostalgic white Ludo board every Indian grew up with—crisp white track squares, bold primary Red/Green/Yellow/Blue yards, thin dark borders, and classic star icons on safe cells. No neon, no clutter, no heavy gradients.
 2. **Flat and calm:** Buttons, cards and pins are flat. Only the board has a little depth: a thin solid lip below its frame and light shading on it. No glass shine, no blurred grey shadows except the die's, no confetti, no moving background.
    - **One game look on every screen:** a big bold heading in the top bar, icon buttons as flat tiles, and switches with a check or a cross.
-   - **Panel:** a part of a screen is a surface in a flat frame, like the board. It has a big heading only where that says more than the heading of the screen (Play Online and Lobby). Pop-ups and the saved game card use the same frame.
+   - **Panel:** a part of a screen is a surface in a flat frame, like the board. It has a big heading only where that says more than the heading of the screen (Play Online and Lobby). Pop-ups and the cards of Home use the same frame.
    - **Centered:** what is under the top bar stands in the middle of the screen, on every screen. A sticky button stays at the bottom.
    - **Seat row:** a player is one row, tinted and framed in the seat color once a color is picked, like the turn badge.
 3. **The layout of the popular Ludo games:** The board, in its raised frame, is as wide as the phone. A small **3D die** sits in the corner box of the player to play. Our own drawing only, no artwork of another game.
@@ -53,8 +53,8 @@ First start: Name Screen ──[Save name]──→ Home Screen (later starts op
 
 Home Screen
   ├── [Settings icon] ────────────────────────────────────→ Settings Screen
-  ├── [Continue] (only visible if saved game exists) ──────→ Game Board Screen
-  └── [Play Now] ─────────────────────────────────────────→ New Game Screen
+  ├── [▶ continue] (only with a saved game) ───────────────→ Game Board Screen
+  └── [Play Now] or [New game] ───────────────────────────→ New Game Screen
                                                                   ↓ [Start Game]
                                                             Game Board Screen
                                                                   ↓ [All ranked]
@@ -69,6 +69,22 @@ Home Screen
 
 ### Pop-ups
 Dialogs and bottom sheets are our own cards, in the frame of a panel. A sheet has a grip and a centered big title. A dialog has a centered title and message over two full width buttons, the action on top and **Cancel** below.
+
+The questions about a game have these words, the same everywhere:
+
+| When | Title | Message | Button |
+|---|---|---|---|
+| Back in a game, offline | Leave the game? | You can continue it from Home. | Leave |
+| Back in a game, online | Leave the game? | A bot plays for you till you return. | Leave |
+| Back in the lobby, host | Quit this game? | It ends for everyone. | Quit |
+| Back in the lobby, others | Quit this game? | You can join again with the code. | Quit |
+| `×` on Home, offline | Quit this game? | It will be deleted. | Quit |
+| `×` on Home, online game under way | Quit this game? | A bot will play for you. You cannot come back. | Quit |
+| `×` on Home, online lobby | The same as Back in the lobby | | |
+| A new game while one is open | Start a new game? | Your open game will be quit. (Online, the words of its `×` follow.) | Start new |
+
+### Buttons
+The main button of a screen is filled in the accent. A quieter button is outlined. A grey fill always means it is off.
 
 ### The board mark
 The board lying back in its frame, with the die standing on it. The die is seen from an angle, corner first, as on the app icon: three faces in sight. Its shadow is the one of section 5. It grows with the height of the phone.
@@ -86,8 +102,12 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
   - How to Play (opens a short bottom sheet summarizing core rules)
 - **The board mark over the app title** in the upper-middle area. Its die is thrown once in place as the screen opens.
 - **Player name** under the title. It is changed only in Settings.
-- **Saved game card** *(conditional)*: Shown only when a valid unfinished game exists in local storage. Displays active mode (e.g., `"2 Players + 2 Bots • Turn: Rohan"`), a **Continue** primary button, and a subtle delete (`×`) option.
-- **Play Now** button. No mode cards: the New Game screen decides who plays.
+- **Two cards**, one for each way to play, always there and looking the same: icon, name and note.
+  - `"Offline"`, with `"On this phone"` or, with a saved game, `"Turn: Rohan"`.
+  - `"Online"`, with `"With friends"` or, for a lobby, `"Not started yet"`.
+- **With no open game** a card has one small filled button: **Play Now** or **Play Online**.
+- **With an open game** it has a filled play icon (continue) and a `×` (quit) filled in red beside the name, and a small outlined **New game** button under them. **New game** asks `"Start a new game?"` at once. With a yes the open game is quit, and New Game or Play Online opens.
+- No mode cards on Home: the New Game screen decides who plays.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height inside bottom `SafeArea`).
 
 ### Screen 2: New Game Screen
@@ -96,7 +116,7 @@ Minimal, centered, fast launch (fits comfortably on a single phone screen with z
   - Left: token dot. No color is chosen in advance. A human taps the dot and picks a color in a bottom sheet. A color of another player is dimmed and shows that player's name. A tap on their own color clears it. The color name is written under the player's name.
   - Human: name field. The first is filled with the profile name (a change here is for this game only), the others with `"Player 2"`, `"Player 3"`, `"Player 4"`. Max length `14`, blank falls back to the default. A tap selects the whole name.
   - Bot: disabled row with a random name out of Kabir, Rohan, Kiara and Navya, and a robot icon. A bot whose name a person has takes the unused one. Bots take the leftover colors once every human has picked.
-- **Sticky Start Game button** above the reserved bottom banner ad slot, disabled until every human has a color.
+- **Sticky Start Game button** above the reserved bottom banner ad slot, disabled until every human has a color. A thin line stands over every sticky button, so content that scrolls goes under it cleanly.
 - **Bottom Banner Ad Slot** (`50–60dp` reserved height).
 
 ### Screen 3: Game Board Screen (Vertical Layout Budget)
@@ -166,7 +186,7 @@ Minimal celebratory summary card:
 
 ### Screen 5: Settings Screen
 - **Top bar:** Back button + screen title (`"Settings"`).
-- Three panels, in this order:
+- Three panels, in this order. Every row has the same height, and a tap anywhere on a switch row changes it:
   - The player:
     - **Your name**, with a pencil. A tap opens a bottom sheet to change it.
     - **Sign in with Play Games**, with the game controller of Google Play in the text color, only while Play Games is signed out. A tap opens Google's screen, and a message says how it went.
@@ -182,7 +202,7 @@ Minimal celebratory summary card:
 ### Sounds
 Short sounds: the die when it is thrown (a recording of a real die, played a little faster or slower so it ends with the throw), and our own tick for each square a token hops, falling tone for a cut and three rising notes when a token gets home.
 
-A gentle tune loops before a game: on the name screen, Home, New Game and the Game screen until the die is rolled. After **Continue** it plays until the next roll, and after **Play Again** until the first roll. It is silent in Settings, from that roll to the end of the game, and while the app is out of sight. It fades out, and goes on later from where it was.
+A gentle tune loops before a game: on the name screen, Home, New Game and the Game screen until the die is rolled. After a game is continued it plays until the next roll, and after **Play Again** until the first roll. It is silent in Settings, from that roll to the end of the game, and while the app is out of sight. It fades out, and goes on later from where it was.
 
 The sounds and the tune are off with the Sound switch.
 
@@ -227,7 +247,7 @@ Create a reusable `BannerAdSlot` widget pinned at the bottom of every screen (in
 
 ## 7. Pause, Back Navigation & Small-Screen Safety
 
-- **System back / top-left back button during active game:** Never discard a match silently. Show a clean minimal confirmation dialog: **`Save & Exit`** (persists state and returns to Home) vs. **`Cancel`** (resume).
+- **System back / top-left back button during active game:** Never discard a match silently. Once a die has been rolled, ask `"Leave the game?"`: **Leave** (the match is saved, back to Home) vs. **Cancel** (resume). Before the first roll there is nothing to keep, so Back goes Home with no question.
 - **Compact phone support (`<= 360dp` width or short heights):** Shrink the die boxes slightly and scale the 15×15 board with `min(maxWidth, availableHeight)` so the board, corners, die and bottom banner ad slot **never overflow** on any aspect ratio.
 - **No accidental touches:** Ignore taps on the board/dice during animations and bot turns; keep all interactive controls comfortably separated from the bottom banner ad slot.
 
@@ -238,8 +258,7 @@ Create a reusable `BannerAdSlot` widget pinned at the bottom of every screen (in
 Same look, pop-ups and banner slot as the other screens. How online games work: **`ONLINE.md`**.
 
 ### Home
-- A second button, **Play Online** (secondary), under **Play Now**. With a saved game card above, the two sit side by side, so Home still fits with no scrolling.
-- With an open online game, a compact card `"Your online game"` / `"Return"` takes the place of **Play Online**. A tap on it opens the game. Its `×` leaves for good, after a question: a bot takes the seat, or in the lobby the seat is free again.
+- The `"Online"` card of screen 1. Its play icon opens the open game. Its `×` quits it for good, after a question: a bot takes the seat, or in the lobby the seat is free again, and a host ends the lobby for everyone.
 
 ### Play Online Screen
 - **Top bar:** Back button + `"Play Online"`.
@@ -249,6 +268,7 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 - While the server is asked, a spinner with a message takes the place of both panels: `"Signing in..."`, `"Making your game..."` or `"Joining the game..."`. If it fails, the panels come back with the typed code.
 - With Play Games signed in, opening the screen signs in online first, and a running game of that profile opens.
 - A link to a game opens this screen with the code filled in, and Back goes Home. Nothing is joined until **Join** is tapped.
+- A link to a game, or a Home that could not reach the server, can lead here with another game open. Then **Create Game** and **Join** ask `"Start a new game?"` first. A wrong code asks nothing and keeps the open game.
 
 ### Waiting for the Server
 - A spinner in the accent with a short message. It stands still when the phone asks for no animations.
@@ -259,11 +279,10 @@ Same look, pop-ups and banner slot as the other screens. How online games work: 
 - **Top bar:** Back button + `"Online Game"`.
 - A `"Game code"` panel:
   - **The game code in six flat ivory tiles**, one digit each, in the die colors (`dieFace`, `dieShade`, `dicePip`). The one thing that stands out on this screen.
-  - **Share** button (secondary), which opens the share sheet of the phone with the link and the code.
 - A `"Players"` panel, with how many have joined (`"1 of 4"`) beside the heading.
 - One seat row for each person: seat token, name, and `"Host"`, `"You"` or `"Away"`. A tap on the own row opens the color sheet of screen 2. The host can remove another person, after a question.
-- Each empty seat is a quiet row: `"A bot joins at start"`.
-- Under the rows, for the host: **Start Game**, and while it is off the reason (`"Wait for a friend to join."` or `"Every player needs a color to start."`). The others read `"Waiting for <host> to start"`.
+- The empty seats are one quiet row: `"Bots take the empty seats"`.
+- Sticky at the bottom: **Share** (secondary), which opens the share sheet of the phone with the link and the code, and for the host **Start Game** beside it, with the reason over them while it is off (`"Wait for a friend to join."` or `"Every player needs a color to start."`). The others read `"Waiting for <host> to start"`.
 
 ### Online Game Screen
 The Game Board Screen (screen 3), with:
@@ -275,7 +294,7 @@ The Game Board Screen (screen 3), with:
 - A tap shows at once: the own die lifts until the server tells the number, and the own token starts to move.
 
 ### Back in an Online Game
-`"Leave the game?"` with **Leave** (the seat stays) and **Cancel**. The seat is given up only from Home.
+In a game under way, **Leave** keeps the seat. In the lobby nothing has started, so **Quit** gives the seat up, and a host who quits ends the game for everyone. Words: the table of pop-ups (section 4).
 
 ### Game Over, Online
 **Play Again** for the host. The others read `"The host can start again."`

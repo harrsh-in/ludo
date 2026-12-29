@@ -56,6 +56,8 @@ class AppColors extends ThemeExtension<AppColors> {
   // The accent, the same in both themes (user choice): what is selected, progress bars and what to tap next. Only for fills, bars and outlines, never for text or thin icons, as no single shade is easy to read in both themes.
   Color get highlight => const Color(0xFF1F6FEB);
   Color get onHighlight => const Color(0xFFFFFFFF);
+  // The fill of the button that quits or removes, the same in both themes so that its white mark always reads.
+  Color get errorFill => light.error;
 
   // Flutter asks for it, but the app never changes a single color.
   // coverage:ignore-start

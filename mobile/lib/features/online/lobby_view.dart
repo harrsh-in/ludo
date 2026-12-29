@@ -4,6 +4,7 @@ import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/game_code.dart';
+import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/core/save_or_tell.dart';
@@ -14,13 +15,14 @@ import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
 import 'package:ludo/core/widgets/color_row.dart';
 import 'package:ludo/core/widgets/color_sheet.dart';
+import 'package:ludo/core/widgets/confirm_dialog.dart';
 import 'package:ludo/core/widgets/main_button.dart';
 import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/waiting_note.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/features/online/ask_to_leave.dart';
 import 'package:ludo/features/online/ask_to_remove.dart';
 import 'package:ludo/features/online/code_tiles.dart';
+import 'package:ludo/features/online/my_match_provider.dart';
 import 'package:ludo/features/online/open_seat_row.dart';
 import 'package:ludo/features/online/person_row.dart';
 import 'package:ludo/features/online/room_provider.dart';
@@ -52,6 +54,28 @@ class LobbyView extends ConsumerWidget {
     );
   }
 
+  // Nothing is kept of a game that has not started, so Back gives the seat up.
+  Future<void> _quit(
+    BuildContext context,
+    WidgetRef widgetRef, {
+    required bool isHost,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final providers = ProviderScope.containerOf(context);
+    final room = widgetRef.read(roomProvider(matchId).notifier);
+    final isSure = await askToQuit(
+      context,
+      onlineQuitWords(isStarted: false, isHost: isHost),
+    );
+    if (!isSure || !context.mounted) return;
+    room.hangUp();
+    context.goNamed(AppRoute.home.name);
+    await runOrTell(messenger, () async {
+      await leaveMatch();
+      providers.invalidate(myMatchProvider);
+    });
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final (myId, isLost) = widgetRef.watch(
@@ -72,7 +96,7 @@ class LobbyView extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        askToLeave(context);
+        _quit(context, widgetRef, isHost: isHost);
       },
       child: AppScreen(
         appBar: const BackBar(Text(onlineTitle)),
@@ -86,30 +110,33 @@ class LobbyView extends ConsumerWidget {
                 style: headingStyle,
                 textAlign: TextAlign.center,
               )
-            else ...[
-              if (reason != null)
-                Text(reason, style: muted, textAlign: TextAlign.center),
-              MainButton(
-                startGameLabel,
-                onPressed: reason == null && !isLost
-                    ? widgetRef.read(roomProvider(matchId).notifier).start
-                    : null,
-              ),
-            ],
+            else if (reason != null)
+              Text(reason, style: muted, textAlign: TextAlign.center),
+            Row(
+              spacing: space12,
+              children: [
+                Expanded(
+                  child: MainButton(
+                    'Share',
+                    secondary: true,
+                    onPressed: () => _share(context),
+                  ),
+                ),
+                if (isHost)
+                  Expanded(
+                    child: MainButton(
+                      startGameLabel,
+                      onPressed: reason == null && !isLost
+                          ? widgetRef.read(roomProvider(matchId).notifier).start
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
         children: [
-          Panel(
-            title: gameCodeWords,
-            children: [
-              CodeTiles(code),
-              MainButton(
-                'Share',
-                secondary: true,
-                onPressed: () => _share(context),
-              ),
-            ],
-          ),
+          Panel(title: gameCodeWords, children: [CodeTiles(code)]),
           Panel(
             title: 'Players',
             note: '${people.length} of ${SeatColor.values.length}',
@@ -158,12 +185,7 @@ class LobbyView extends ConsumerWidget {
                         )
                       : null,
                 ),
-              for (
-                var seat = people.length;
-                seat < SeatColor.values.length;
-                seat++
-              )
-                const OpenSeatRow(),
+              if (people.length < SeatColor.values.length) const OpenSeatRow(),
             ],
           ),
         ],

@@ -15,6 +15,12 @@ final diceProvider = Provider<int Function()>((_) => SecureGameRng.rollDice);
 
 // The game on this phone: the turn state machine of docs/LUDO_RULES.md section 7. One timer drives every step that needs no tap.
 class LocalGame extends GameNotifier {
+  LocalGame([this.newMatch]);
+
+  // Set up on New Game. Null to go on with the saved one.
+  final LudoMatch? newMatch;
+  // Only a game in which a die was rolled is kept (user choice).
+  late var hasRolled = newMatch == null;
   Timer? _timer;
   // Reasons to stand still: the app in the background, a question on screen. They can overlap.
   var _holds = 0;
@@ -23,7 +29,9 @@ class LocalGame extends GameNotifier {
   Turn build() {
     ref.onDispose(() => _timer?.cancel());
     final match =
-        ref.read(savedMatchProvider) ?? (throw StateError('no match to play'));
+        newMatch ??
+        ref.read(savedMatchProvider) ??
+        (throw StateError('no match to play'));
     // A match saved after a roll goes on with that roll, so closing the app never gives a new one.
     final turn = match.die == null ? _awaitRoll(match) : _choose(match);
     _startTimer(turn);
@@ -94,6 +102,7 @@ class LocalGame extends GameNotifier {
         );
 
   Turn _roll() {
+    hasRolled = true;
     final die = ref.read(diceProvider)();
     return Turn(
       state.match,

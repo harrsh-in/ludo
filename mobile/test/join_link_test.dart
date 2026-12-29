@@ -110,11 +110,11 @@ void main() {
     tester,
   ) async {
     await startAt(tester, '/', saved: savedGame(matchOf()));
-    await tap(tester, find.text('Continue'));
+    await tap(tester, find.byTooltip('Continue'));
     await open(tester, _link);
     expect(typed(tester), '012345');
     await tap(tester, find.byTooltip('Back'));
-    expect(find.text('Continue'), findsOneWidget);
+    expect(find.byTooltip('Continue'), findsOneWidget);
     await closeApp(tester);
   });
 

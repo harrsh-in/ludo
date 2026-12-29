@@ -243,7 +243,7 @@ Move chooseBotMove(List<Move> legalMoves) {
 
 ## 9. Offline Persistence Schema
 
-Auto-save the entire match state to local storage (e.g., `shared_preferences` or JSON file) after every completed move and on app lifecycle pause, so players can resume anytime offline:
+A match is saved from its very first die roll, by a person or a bot: before that there is nothing to keep. From then on, auto-save the entire match state to local storage (e.g., `shared_preferences` or JSON file) after every completed move and on app lifecycle pause, so players can resume anytime offline:
 
 ```json
 {
@@ -271,7 +271,7 @@ Auto-save the entire match state to local storage (e.g., `shared_preferences` or
 
 A roll that moves nothing (no legal moves, or a third `6`) is saved with its die until its message was shown, and the turn passes only then.
 
-Include a **"Continue"** button on the home screen when a valid saved match exists, and clear the saved match when `GAME_OVER` is dismissed or a new game starts.
+Include a **"Continue"** button on the home screen when a valid saved match exists, and clear the saved match when `GAME_OVER` is dismissed or a new game starts. There is one saved match at most, so starting a new game while one is saved asks first.
 
 ---
 

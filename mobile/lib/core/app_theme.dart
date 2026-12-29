@@ -91,6 +91,17 @@ ThemeData appTheme(Brightness brightness) {
         disabledForegroundColor: colors.muted,
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(buttonHeight),
+        shape: const RoundedRectangleBorder(borderRadius: corners),
+        padding: const EdgeInsets.symmetric(horizontal: space12),
+        textStyle: panelStyle,
+        foregroundColor: colors.text,
+        backgroundColor: colors.surface,
+        side: BorderSide(color: colors.border, width: boldOutlineWidth),
+      ),
+    ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         foregroundColor: colors.text,

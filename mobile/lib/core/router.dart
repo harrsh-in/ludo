@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/online/game_code.dart';
 import 'package:ludo/core/player_name.dart';
+import 'package:ludo/engine/ludo_match.dart';
+import 'package:ludo/features/game/game_provider.dart';
 import 'package:ludo/features/game/game_screen.dart';
+import 'package:ludo/features/game/local_game.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/new_game/new_game_screen.dart';
 import 'package:ludo/features/online/match_screen.dart';
@@ -72,7 +75,18 @@ final routerProvider = Provider<GoRouter>((providerRef) {
       GoRoute(
         path: AppRoute.game.path,
         name: AppRoute.game.name,
-        builder: (context, state) => const GameScreen(),
+        // A game set up on New Game comes with the address, and the saved one without.
+        builder: (context, state) => ProviderScope(
+          overrides: [
+            gameProvider.overrideWith(
+              () => LocalGame(switch (state.extra) {
+                final LudoMatch match => match,
+                _ => null,
+              }),
+            ),
+          ],
+          child: const GameScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoute.settings.path,

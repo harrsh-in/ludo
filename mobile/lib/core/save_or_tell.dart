@@ -17,15 +17,17 @@ Future<bool> saveOrTell(
   }
 }
 
-// Runs [action] and says in a snackbar what failed online.
-Future<void> runOrTell(
+// Runs [action] and says in a snackbar what failed online. Returns true when it was done.
+Future<bool> runOrTell(
   ScaffoldMessengerState messenger,
   Future<void> Function() action,
 ) async {
   try {
     await action();
+    return true;
   } on Exception catch (error) {
     tell(messenger, failureWords(error));
+    return false;
   }
 }
 

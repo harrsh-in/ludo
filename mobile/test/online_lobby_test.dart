@@ -30,7 +30,8 @@ void main() {
     expect(find.bySemanticsLabel('Game code 0 1 2 3 4 5'), findsOneWidget);
     expect(find.widgetWithText(Panel, '1 of 4'), findsOneWidget);
     expect(find.text('Host, You, Tap to pick a color'), findsOneWidget);
-    expect(find.byType(OpenSeatRow), findsNWidgets(3));
+    // One row for all the empty seats.
+    expect(find.byType(OpenSeatRow), findsOneWidget);
     expect(find.text('Wait for a friend to join.'), findsOneWidget);
     expect(canStart(tester), isFalse);
 
@@ -137,18 +138,28 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('back asks, and Leave keeps the seat', (tester) async {
-    final server = await openOnline(tester, ready);
-    await tap(tester, find.byTooltip('Back'));
-    expect(find.text('Leave the game?'), findsOneWidget);
-    await tap(tester, find.text('Cancel'));
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    await tap(tester, find.text('Leave'));
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(server.socket.sent, isEmpty);
-    expect(server.socket.isClosed, isTrue);
-    await closeApp(tester);
+  testWidgets('back asks, and Quit gives the seat up', (tester) async {
+    for (final (first, message) in [
+      (ready, 'It ends for everyone.'),
+      (lobby(twoPeople, hostId: friend), 'You can join again with the code.'),
+    ]) {
+      final server = await openOnline(tester, first);
+      server.answer('DELETE /matches/current', 204);
+      await tap(tester, find.byTooltip('Back'));
+      expect(find.text('Quit this game?'), findsOneWidget);
+      expect(find.text(message), findsOneWidget);
+      await tap(tester, find.text('Cancel'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      server.answer('GET /matches/current', 200, {'matchId': null});
+      await tap(tester, find.text('Quit'));
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byTooltip('Continue'), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(server.requests, contains('DELETE /matches/current'));
+      expect(server.socket.isClosed, isTrue);
+      await closeApp(tester);
+    }
   });
 
   testWidgets('a lost line is opened again, with a growing wait', (
@@ -247,7 +258,7 @@ void main() {
     useStorage(savedName, signedIn);
     await startApp(tester);
     await clearSession();
-    await tap(tester, find.text('Return'));
+    await tap(tester, find.byTooltip('Continue'));
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('This game has ended.'), findsOneWidget);
     expect(server.sockets, isEmpty);

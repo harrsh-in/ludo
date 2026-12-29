@@ -5,6 +5,9 @@ import 'package:ludo/core/online/session.dart';
 
 // The requests of online play. A guest profile is made at the first game made or joined, never before (user choice).
 
+// The lobby or game a person is in.
+typedef OpenMatch = ({String matchId, bool isStarted, bool isHost});
+
 // Takes over the profile of the Play Games player, or gives the guest of this phone to that player. The name of that profile, or null when nothing changed.
 Future<String?> signInWithPlayGames(String name) async {
   final session = await readSession();
@@ -52,11 +55,19 @@ Future<String> joinMatch(String name, String code) => _asPlayer(
 );
 
 // The lobby or game this phone is in, or null. A phone with no profile is in none, so the server is not asked.
-Future<String?> currentMatch() async {
+Future<OpenMatch?> currentMatch() async {
   final session = await readSession();
   if (session == null) return null;
   final answer = await callApi('GET', '/matches/current', token: session.token);
-  return answer['matchId'] as String?;
+  return switch (answer) {
+    {
+      'matchId': final String matchId,
+      'isStarted': final bool isStarted,
+      'isHost': final bool isHost,
+    } =>
+      (matchId: matchId, isStarted: isStarted, isHost: isHost),
+    _ => null,
+  };
 }
 
 // Gives up the seat in that game for good.

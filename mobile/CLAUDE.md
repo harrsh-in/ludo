@@ -8,6 +8,8 @@ Read `../docs/LUDO_RULES.md`, `../docs/LUDO_UI_SPEC.md` and `../docs/ONLINE.md` 
 
 - Lints: `analysis_options.yaml` (flutter_lints plus stricter rules). Format: `dart format`. Never hand-format.
 - After a change, run `dart format .`, `flutter analyze` and `flutter test` in `mobile`.
+- After any UI change, run `flutter test tool/screens_test.dart` and look at every picture in `build/screens/`, light and dark (user rule). A new screen or pop-up gets its picture in that file.
+- One UI for one kind of thing (user rule): the same widget, the same words for the same action, the same spacing.
 - Full gate, 100% line coverage included: `bash ../scripts/check.sh`.
 - Run the app on a connected phone only, never on an emulator on this computer (user rule).
 - No `package.json` here.
@@ -68,7 +70,8 @@ Before new UI or logic, check this table, then `lib/`.
 | Words that two screens show          | `core/start_words.dart`, `core/online/online_words.dart`, else a constant of the screen or sheet they name |
 | A screen that fits with no scrolling | `AppScreen.fixed`                       |
 | Randomness                           | `SecureGameRng`                         |
-| A question before leaving or losing  | `askToConfirm`                          |
+| A question before leaving or losing  | `askToLeaveGame`, `askToQuit`, `askToStartNew`, `askToConfirm` |
+| A way to play on Home, its open game | `GameCard`                              |
 | The mark of a bot                    | `BotIcon`                               |
 | The saved match, saving it           | `savedMatchProvider`, `saveMatchOrTell` |
 | The turn on screen                   | `gameProvider` (`LocalGame`, `OnlineGame`) |
@@ -82,6 +85,7 @@ Before new UI or logic, check this table, then `lib/`.
 | Words for what failed online         | `onlineWords`, `failureWords`, `ApiError` |
 | One online game and its actions      | `roomProvider`                          |
 | Back in an online game, removing     | `askToLeave`, `askToRemove`             |
+| What quitting an online game does    | `onlineQuitWords`                       |
 | A person of an online game           | `PersonRow`                             |
 | Tests: the server, an open game      | `test/fake_server.dart`                 |
 | Tests: the die, tokens, what is said | `test/game_finders.dart`                |

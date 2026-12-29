@@ -128,7 +128,7 @@ class MatchSocket {
   Future<String?> _whyGone() async {
     try {
       // A finished game is not the current one, but it is still there.
-      return await currentMatch() == matchId || _isFinished
+      return (await currentMatch())?.matchId == matchId || _isFinished
           ? null
           : ApiError.matchNotFound;
     } on ApiError catch (error) {

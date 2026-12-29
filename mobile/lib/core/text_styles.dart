@@ -9,6 +9,7 @@ const titleStyle = _AppTextStyle(28, FontWeight.w700);
 const panelStyle = _AppTextStyle(22, FontWeight.w700);
 const headingStyle = _AppTextStyle(18, FontWeight.w700);
 const rowStyle = _AppTextStyle(15);
+const smallButtonStyle = _AppTextStyle(15, FontWeight.w700);
 const labelStyle = _AppTextStyle(14);
 const captionStyle = _AppTextStyle(12);
 const tinyStyle = _AppTextStyle(11);

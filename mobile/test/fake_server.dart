@@ -24,6 +24,13 @@ const signedIn = {
   'online_session': '{"token":"secret","playerId":"me","name":"Kabir"}',
 };
 
+// What the server says of the open game of this phone.
+Map<String, Object?> openMatch({bool isStarted = true, bool isHost = true}) => {
+  'matchId': matchId,
+  'isStarted': isStarted,
+  'isHost': isHost,
+};
+
 // The server of online play as a test runs it: what it answers to requests, and its sockets.
 class FakeServer {
   FakeServer() {
@@ -64,9 +71,7 @@ class FakeServer {
     'POST /matches/join': [
       (200, {'matchId': matchId}),
     ],
-    'GET /matches/current': [
-      (200, {'matchId': matchId}),
-    ],
+    'GET /matches/current': [(200, openMatch())],
     'PATCH /players/me': [(200, <String, Object?>{})],
   };
 
@@ -207,9 +212,9 @@ Future<FakeServer> openOnline(
   final server = FakeServer();
   useStorage(savedName, signedIn);
   await startApp(tester, screen: screen, isStill: isStill);
-  await tester.ensureVisible(find.text('Return'));
+  await tester.ensureVisible(find.byTooltip('Continue'));
   // Not tap, as the spinner of the screen never settles with animations on.
-  await tester.tap(find.text('Return'));
+  await tester.tap(find.byTooltip('Continue'));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   if (first != null) {

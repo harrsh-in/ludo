@@ -29,7 +29,11 @@ void main() {
   }) async {
     server = FakeServer()
       ..playGamesCode = code
-      ..answer('GET /matches/current', 200, {'matchId': matchId});
+      ..answer(
+        'GET /matches/current',
+        200,
+        matchId == null ? {'matchId': null} : openMatch(),
+      );
     if (answer case (final status, final body)) {
       server.answer(_signIn, status, body);
     }

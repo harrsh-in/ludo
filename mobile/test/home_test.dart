@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ludo/engine/seat_color.dart';
 import 'package:ludo/features/game/die_view.dart';
 import 'package:ludo/features/game/game_screen.dart';
 import 'package:ludo/features/game/saved_match.dart';
@@ -28,42 +27,29 @@ void main() {
     expect((die().value, die().rollTime), (value, rollTime));
   });
 
-  testWidgets('a saved match shows who plays and whose turn it is', (
-    tester,
-  ) async {
-    for (final (bots, text) in [
-      ({green, yellow, blue}, '1 Player + 3 Bots • Turn: Rohan'),
-      ({green, yellow}, '2 Players + 2 Bots • Turn: Rohan'),
-      ({yellow}, '3 Players + 1 Bot • Turn: Rohan'),
-      (<SeatColor>{}, '4 Players • Turn: Rohan'),
-    ]) {
-      useStorage(
-        savedGame(matchOf(bots: bots, names: {green: 'Rohan'}, turn: green)),
-      );
-      await startApp(tester);
-      expect(find.text(text), findsOneWidget);
-      expectNoScroll(tester);
-      await tester.pumpWidget(const SizedBox());
-    }
+  testWidgets('a saved match shows whose turn it is', (tester) async {
+    useStorage(savedGame(matchOf(names: {green: 'Rohan'}, turn: green)));
+    await startApp(tester);
+    expect(find.text('Turn: Rohan'), findsOneWidget);
+    expectNoScroll(tester);
   });
 
-  testWidgets('a match is resumed, or discarded after a question', (
-    tester,
-  ) async {
+  testWidgets('a match is resumed, or quit after a question', (tester) async {
     useStorage(savedGame(matchOf()));
     await startApp(tester);
-    await tap(tester, find.text('Continue'));
+    await tap(tester, find.byTooltip('Continue'));
     expect(find.byType(GameScreen), findsOneWidget);
     await tap(tester, find.byTooltip('Back'));
-    await tap(tester, find.text('Save & Exit'));
+    await tap(tester, find.text('Leave'));
 
-    await tap(tester, find.byTooltip('Delete game'));
+    await tap(tester, find.byTooltip('Quit offline game'));
+    expect(find.text('It will be deleted.'), findsOneWidget);
     await tap(tester, find.text('Cancel'));
-    expect(find.text('Continue'), findsOneWidget);
+    expect(find.byTooltip('Continue'), findsOneWidget);
 
-    await tap(tester, find.byTooltip('Delete game'));
-    await tap(tester, find.text('Delete'));
-    expect(find.text('Continue'), findsNothing);
+    await tap(tester, find.byTooltip('Quit offline game'));
+    await tap(tester, find.text('Quit'));
+    expect(find.byTooltip('Continue'), findsNothing);
     expect(await readSavedMatch(), isNull);
   });
 
@@ -78,7 +64,7 @@ void main() {
       ),
     );
     await startApp(tester);
-    expect(find.text('Continue'), findsNothing);
+    expect(find.byTooltip('Continue'), findsNothing);
   });
 
   testWidgets('a broken save opens Home with nothing to resume', (
@@ -88,7 +74,7 @@ void main() {
       useStorage({...savedName, 'saved_match': saved});
       await startApp(tester);
       expect(find.text('Play Now'), findsOneWidget);
-      expect(find.text('Continue'), findsNothing);
+      expect(find.byTooltip('Continue'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }
   });

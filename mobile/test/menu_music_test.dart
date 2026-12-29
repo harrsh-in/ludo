@@ -21,7 +21,7 @@ void main() {
 
   Future<void> leaveGame(WidgetTester tester) async {
     await tap(tester, find.byTooltip('Back'));
-    await tap(tester, find.text('Save & Exit'));
+    await tap(tester, find.text('Leave'));
   }
 
   testWidgets('plays on the name screen', (tester) async {
@@ -75,7 +75,7 @@ void main() {
   testWidgets('plays on Continue until the next roll', (tester) async {
     useStorage(savedGame(matchOf()));
     await startApp(tester);
-    await tap(tester, find.text('Continue'));
+    await tap(tester, find.byTooltip('Continue'));
     expect(isMusicOn, isTrue);
     await tester.pump(personRollWait);
     await tap(tester, find.byType(DieView));
@@ -88,7 +88,7 @@ void main() {
   ) async {
     useStorage(savedGame(last));
     await startApp(tester);
-    await tap(tester, find.text('Continue'));
+    await tap(tester, find.byTooltip('Continue'));
     // The saved roll moves by itself and ends the match.
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();

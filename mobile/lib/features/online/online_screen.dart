@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ludo/core/app_route.dart';
 import 'package:ludo/core/layout.dart';
+import 'package:ludo/core/online/api_error.dart';
 import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/online/online_words.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
 import 'package:ludo/core/widgets/back_bar.dart';
+import 'package:ludo/core/widgets/confirm_dialog.dart';
 import 'package:ludo/core/widgets/main_button.dart';
 import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/waiting_note.dart';
@@ -45,8 +47,30 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
     final found = await signInWithPlayGames(name);
     if (found == null) return null;
     if (found != name) await notifier.save(found);
-    return currentMatch();
+    return (await currentMatch())?.matchId;
   }
+
+  // The server keeps one open game for each person. With a yes, that one is quit and [request] is made again.
+  Future<String?> Function(String name) _inPlaceOfOpen(
+    Future<String> Function(String name) request,
+  ) => (name) async {
+    try {
+      return await request(name);
+    } on ApiError catch (error) {
+      if (error.code != ApiError.inAMatch) rethrow;
+      final open = await currentMatch();
+      if (open != null) {
+        if (!mounted) return null;
+        final isSure = await askToStartNew(
+          context,
+          onlineQuitWords(isStarted: open.isStarted, isHost: open.isHost),
+        );
+        if (!isSure) return null;
+        await leaveMatch();
+      }
+      return request(name);
+    }
+  };
 
   // [request] gives the game to open, if there is one. Back from there goes Home. [words] say what it is doing.
   Future<void> _open(
@@ -89,7 +113,8 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
               children: [
                 MainButton(
                   'Create Game',
-                  onPressed: () => _open('Making your game...', createMatch),
+                  onPressed: () =>
+                      _open('Making your game...', _inPlaceOfOpen(createMatch)),
                 ),
               ],
             ),
@@ -97,8 +122,10 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
               // A second link fills the field anew.
               key: ValueKey(widget.code),
               code: widget.code,
-              onJoin: (code) =>
-                  _open('Joining the game...', (name) => joinMatch(name, code)),
+              onJoin: (code) => _open(
+                'Joining the game...',
+                _inPlaceOfOpen((name) => joinMatch(name, code)),
+              ),
             ),
           ],
         ),

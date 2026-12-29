@@ -1,3 +1,4 @@
+import 'package:ludo/core/app_colors.dart';
 import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/widgets/banner_ad_slot.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,13 +34,23 @@ class AppScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              // The line shows where content that scrolls goes under the footer.
               if (footer case final footer?)
-                Padding(
+                Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(
                     sidePadding,
-                    0,
+                    space8,
                     sidePadding,
                     sidePadding,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: context.colors.subtle,
+                        width: boldOutlineWidth,
+                      ),
+                    ),
                   ),
                   child: footer,
                 ),

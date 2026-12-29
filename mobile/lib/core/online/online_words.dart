@@ -10,6 +10,14 @@ const gameCodeWords = 'Game code';
 String failureWords(Object error) =>
     onlineWords(error is ApiError ? error.code : '');
 
+// What quitting an online game does (docs/LUDO_UI_SPEC.md section 8).
+String onlineQuitWords({required bool isStarted, required bool isHost}) =>
+    isStarted
+    ? 'A bot will play for you. You cannot come back.'
+    : isHost
+    ? 'It ends for everyone.'
+    : 'You can join again with the code.';
+
 // What the player reads when something online does not work (docs/LUDO_UI_SPEC.md section 8).
 String onlineWords(String code) => switch (code) {
   ApiError.noNetwork => 'No internet. Try again.',

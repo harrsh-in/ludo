@@ -5,7 +5,33 @@ import 'package:ludo/core/widgets/main_button.dart';
 import 'package:ludo/core/widgets/panel.dart';
 import 'package:material_ui/material_ui.dart';
 
-const leaveQuestion = 'Leave the game?';
+// The three questions about a game, so each has the same words everywhere.
+
+// Back in a game that is kept.
+Future<bool> askToLeaveGame(BuildContext context, String message) =>
+    askToConfirm(
+      context,
+      title: 'Leave the game?',
+      message: message,
+      confirmLabel: 'Leave',
+    );
+
+// Before a game is given up.
+Future<bool> askToQuit(BuildContext context, String message) => askToConfirm(
+  context,
+  title: 'Quit this game?',
+  message: message,
+  confirmLabel: 'Quit',
+);
+
+// Before a new game takes the place of the open one. [message] says what that does.
+Future<bool> askToStartNew(BuildContext context, [String message = '']) =>
+    askToConfirm(
+      context,
+      title: 'Start a new game?',
+      message: 'Your open game will be quit. $message'.trim(),
+      confirmLabel: 'Start new',
+    );
 
 // A question before the player leaves or loses something, on a thick card. False unless [confirmLabel] is tapped.
 Future<bool> askToConfirm(

@@ -268,10 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('You can return from Home. Till then, a bot plays your turns.'),
-      findsOneWidget,
-    );
+    expect(find.text('A bot plays for you till you return.'), findsOneWidget);
     await tap(tester, find.text('Leave'));
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(server.socket.isClosed, isTrue);

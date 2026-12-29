@@ -74,9 +74,9 @@ void main() {
   }) async {
     useStorage(savedGame(match));
     await startApp(tester, screen: screen, isStill: isStill);
-    await tester.ensureVisible(find.text('Continue'));
+    await tester.ensureVisible(find.byTooltip('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.byTooltip('Continue'));
     await tester.pump();
     await wait(tester, 300);
     await tester.pump();
@@ -312,7 +312,7 @@ void main() {
   testWidgets('nothing sounds when sound is off', (tester) async {
     useStorage({...savedGame(capture), 'sound': false});
     await startApp(tester, isStill: false);
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.byTooltip('Continue'));
     await watch(tester, 1200);
     expect(playedSounds, isEmpty);
     await tester.pumpWidget(const SizedBox());
@@ -369,9 +369,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('back asks, and Save & Exit leaves no bot running', (
-    tester,
-  ) async {
+  testWidgets('back asks, and Leave leaves no bot running', (tester) async {
     await resume(tester, lone);
     await tap(tester, find.byTooltip('Back'));
     expect(find.text('Leave the game?'), findsOneWidget);
@@ -387,7 +385,7 @@ void main() {
     // The back button of the phone asks too.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tap(tester, find.text('Save & Exit'));
+    await tap(tester, find.text('Leave'));
     expect(find.byType(HomeScreen), findsOneWidget);
     final saved = await SharedPreferencesAsync().getString('saved_match');
     await wait(tester, 5000);
@@ -423,16 +421,17 @@ void main() {
     await tap(tester, find.text('Play Again'));
     expect(find.byType(GameOverScreen), findsNothing);
     expect(shown(tester).phase, TurnPhase.waitingForRoll);
-    expect(await savedRedTokens(), Seat.inYard);
+    // Nothing is kept until a die is rolled, so Back asks nothing.
+    expect(await savedRedTokens(), isNull);
     await tap(tester, find.byTooltip('Back'));
-    await tap(tester, find.text('Save & Exit'));
+    expect(find.byType(HomeScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await resume(tester, last);
     await finish(tester);
     await tap(tester, find.text('Home'));
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Continue'), findsNothing);
+    expect(find.byTooltip('Continue'), findsNothing);
   });
 
   testWidgets('back on Game Over goes Home with no question', (tester) async {

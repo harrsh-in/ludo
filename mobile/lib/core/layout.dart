@@ -36,6 +36,8 @@ const appBarHeight = 52.0;
 // The box behind an icon button. Its tap area is still [tapTargetSize].
 const iconTileSize = 40.0;
 const buttonHeight = 56.0;
+// A button inside a card, as seen. Its tap area is still [tapTargetSize].
+const smallButtonHeight = 40.0;
 // How far the solid side of a board shows below its face.
 const lipHeight = 2.0;
 // A standard banner ad with its margin (docs/LUDO_UI_SPEC.md section 6).

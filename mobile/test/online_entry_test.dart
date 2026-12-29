@@ -9,6 +9,7 @@ import 'package:ludo/core/online/api_client.dart';
 import 'package:ludo/core/online/session.dart';
 import 'package:ludo/core/widgets/panel.dart';
 import 'package:ludo/core/widgets/waiting_note.dart';
+import 'package:ludo/features/home/game_card.dart';
 import 'package:ludo/features/home/home_screen.dart';
 import 'package:ludo/features/online/match_screen.dart';
 import 'package:ludo/features/online/online_screen.dart';
@@ -83,18 +84,36 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('an open online game takes the place of Play Online', (
+  testWidgets('both open games are shown the same way, and fit', (
     tester,
   ) async {
-    // With a saved game above, both buttons still fit.
     server = FakeServer();
     useStorage(savedGame(matchOf()), signedIn);
     await startApp(tester);
-    expect(find.text('Your online game'), findsOneWidget);
-    expect(find.text('Play Online'), findsNothing);
+    expect(find.byType(GameCard), findsNWidgets(2));
+    expect(find.byTooltip('Continue'), findsNWidgets(2));
+    expect(find.text('New game'), findsNWidgets(2));
     expectNoScroll(tester);
+    await closeApp(tester);
 
-    await tap(tester, find.text('Return'));
+    // A small phone with large text: an overflow fails the test by itself.
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await startApp(tester, screen: const Size(320, 480));
+    expect(find.byTooltip('Continue'), findsNWidgets(2));
+    await closeApp(tester);
+  });
+
+  testWidgets('Continue opens the online game, and Back asks Home anew', (
+    tester,
+  ) async {
+    server = FakeServer()
+      ..answer('GET /matches/current', 200, openMatch(isStarted: false));
+    useStorage(savedName, signedIn);
+    await startApp(tester);
+    expect(find.text('Not started yet'), findsOneWidget);
+
+    await tap(tester, find.byTooltip('Continue'));
     expect(find.byType(MatchScreen), findsOneWidget);
     expect(find.widgetWithText(WaitingNote, 'Connecting...'), findsOneWidget);
     expect(server.socket.address, endsWith('/matches/$matchId/socket'));
@@ -104,34 +123,75 @@ void main() {
     server.answer('GET /matches/current', 200, {'matchId': null});
     await tap(tester, find.byTooltip('Back'));
     expect(server.socket.isClosed, isTrue);
-    expect(find.text('Play Online'), findsOneWidget);
+    expect(find.byTooltip('Continue'), findsNothing);
     await closeApp(tester);
   });
 
-  testWidgets('the card gives the game up for good, after a question', (
+  testWidgets('the cross quits the online game, after a question', (
     tester,
   ) async {
     server = FakeServer()..answer('DELETE /matches/current', 204);
     useStorage(savedName, signedIn);
     await startApp(tester);
-    await tap(tester, find.byTooltip('Leave for good'));
-    expect(find.text('Leave for good?'), findsOneWidget);
+    await tap(tester, find.byTooltip('Quit online game'));
+    expect(
+      find.text('A bot will play for you. You cannot come back.'),
+      findsOneWidget,
+    );
     await tap(tester, find.text('Cancel'));
     expect(server.requests, ['GET /matches/current']);
 
     server.isDown = true;
-    await tap(tester, find.byTooltip('Leave for good'));
-    await tap(tester, find.text('Leave for good'));
+    await tap(tester, find.byTooltip('Quit online game'));
+    await tap(tester, find.text('Quit'));
     expect(find.text('No internet. Try again.'), findsOneWidget);
-    expect(find.text('Return'), findsOneWidget);
+    expect(find.byTooltip('Continue'), findsOneWidget);
 
     server
       ..isDown = false
       ..answer('GET /matches/current', 200, {'matchId': null});
-    await tap(tester, find.byTooltip('Leave for good'));
-    await tap(tester, find.text('Leave for good'));
+    await tap(tester, find.byTooltip('Quit online game'));
+    await tap(tester, find.text('Quit'));
     expect(server.requests, contains('DELETE /matches/current'));
-    expect(find.text('Play Online'), findsOneWidget);
+    expect(find.byTooltip('Continue'), findsNothing);
+    await closeApp(tester);
+  });
+
+  testWidgets('New game quits the open online game, after a question', (
+    tester,
+  ) async {
+    server = FakeServer()..answer('DELETE /matches/current', 204);
+    useStorage(savedName, signedIn);
+    await startApp(tester);
+    Future<void> startNew() async {
+      await tap(tester, find.text('New game'));
+      await tap(tester, find.text('Start new'));
+    }
+
+    await tap(tester, find.text('New game'));
+    expect(
+      find.text(
+        'Your open game will be quit. A bot will play for you. You cannot come back.',
+      ),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('Cancel'));
+    expect(server.requests, ['GET /matches/current']);
+
+    server.isDown = true;
+    await startNew();
+    expect(find.text('No internet. Try again.'), findsOneWidget);
+    expect(find.byType(OnlineScreen), findsNothing);
+    // The message goes, as it lies over the card.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    server
+      ..isDown = false
+      ..answer('GET /matches/current', 200, {'matchId': null});
+    await startNew();
+    expect(server.requests, contains('DELETE /matches/current'));
+    expect(find.byType(OnlineScreen), findsOneWidget);
     await closeApp(tester);
   });
 
@@ -327,6 +387,42 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('a new game takes the place of the open one, after a question', (
+    tester,
+  ) async {
+    await openPlayOnline(tester, secrets: signedIn);
+    server
+      ..answer('GET /matches/current', 200, openMatch(isStarted: false))
+      ..answer('DELETE /matches/current', 204)
+      ..refuse('POST /matches', 409, 'IN_A_MATCH');
+    await tap(tester, find.text('Create Game'));
+    expect(find.text('Start a new game?'), findsOneWidget);
+    expect(
+      find.text('Your open game will be quit. It ends for everyone.'),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('Cancel'));
+    expect(server.requests, isNot(contains('DELETE /matches/current')));
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(Panel), findsNWidgets(2));
+
+    server.requests.clear();
+    server.answers['POST /matches'] = [
+      (409, {'code': 'IN_A_MATCH'}),
+      (201, {'matchId': matchId}),
+    ];
+    await tap(tester, find.text('Create Game'));
+    await tap(tester, find.text('Start new'));
+    expect(server.requests, [
+      'POST /matches',
+      'GET /matches/current',
+      'DELETE /matches/current',
+      'POST /matches',
+    ]);
+    expect(find.byType(MatchScreen), findsOneWidget);
+    await closeApp(tester);
+  });
+
   testWidgets('a server that answers too late counts as no internet', (
     tester,
   ) async {
@@ -354,11 +450,11 @@ void main() {
     await tap(tester, find.byTooltip('Back'));
     expect(find.text('Play Online'), findsOneWidget);
 
-    server.answer('GET /matches/current', 200, {'matchId': matchId});
+    server.answer('GET /matches/current', 200, openMatch());
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Your online game'), findsOneWidget);
+    expect(find.byTooltip('Continue'), findsOneWidget);
     await closeApp(tester);
   });
 

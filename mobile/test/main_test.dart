@@ -92,16 +92,16 @@ void main() {
     useStorage(savedGame(matchOf(die: 6)));
     await startApp(tester, screen: const Size(320, 480));
 
-    await tester.ensureVisible(find.text('Continue'));
-    await tap(tester, find.text('Continue'));
+    await tester.ensureVisible(find.byTooltip('Continue'));
+    await tap(tester, find.byTooltip('Continue'));
     await tap(tester, find.byTooltip('Back'));
     // A dialog scrolls when it does not fit.
-    await tester.ensureVisible(find.text('Save & Exit'));
-    await tap(tester, find.text('Save & Exit'));
-    await tester.ensureVisible(find.byTooltip('Delete game'));
-    await tap(tester, find.byTooltip('Delete game'));
-    await tester.ensureVisible(find.text('Delete'));
-    await tap(tester, find.text('Delete'));
-    expect(find.text('Continue'), findsNothing);
+    await tester.ensureVisible(find.text('Leave'));
+    await tap(tester, find.text('Leave'));
+    await tester.ensureVisible(find.byTooltip('Quit offline game'));
+    await tap(tester, find.byTooltip('Quit offline game'));
+    await tester.ensureVisible(find.text('Quit'));
+    await tap(tester, find.text('Quit'));
+    expect(find.byTooltip('Continue'), findsNothing);
   });
 }
