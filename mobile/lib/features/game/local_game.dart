@@ -6,7 +6,7 @@ import 'package:ludo/engine/ludo_match.dart';
 import 'package:ludo/engine/roll_outcome.dart';
 import 'package:ludo/engine/secure_rng.dart';
 import 'package:ludo/engine/turn_phase.dart';
-import 'package:ludo/features/game/game_provider.dart';
+import 'package:ludo/features/game/game_notifier.dart';
 import 'package:ludo/features/game/saved_match.dart';
 import 'package:ludo/features/game/turn.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ludo/core/online/server_message.dart';
 import 'package:ludo/engine/seat_color.dart';
-import 'package:ludo/features/game/game_provider.dart';
+import 'package:ludo/features/game/game_notifier.dart';
 import 'package:ludo/features/game/turn.dart';
 import 'package:ludo/features/online/room_provider.dart';
 
