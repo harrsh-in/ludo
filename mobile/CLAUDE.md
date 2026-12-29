@@ -81,6 +81,7 @@ Before new UI or logic, check this table, then `lib/`.
 | The game on screen with its result   | `GameView`                              |
 | Picking a color                      | `showColorSheet`, `ColorRow`            |
 | A request to the server              | `callApi`, `core/online/online_api.dart` |
+| A request with a proof of Google Play | `callApi` with `needsProof`             |
 | The online profile                   | `readSession`, `saveSession`            |
 | Play Games sign in, deleting profile | `readPlayGamesCode`, `isPlayGamesSignedIn`, `askPlayGamesName`, `signInWithPlayGames`, `deleteProfile` |
 | A socket of a game, what it says     | `MatchSocket`, `openSocket`, `ServerMessage` |

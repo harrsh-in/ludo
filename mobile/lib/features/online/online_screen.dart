@@ -5,6 +5,7 @@ import 'package:ludo/core/layout.dart';
 import 'package:ludo/core/online/api_error.dart';
 import 'package:ludo/core/online/online_api.dart';
 import 'package:ludo/core/online/online_words.dart';
+import 'package:ludo/core/online/play_integrity.dart';
 import 'package:ludo/core/player_name.dart';
 import 'package:ludo/core/save_or_tell.dart';
 import 'package:ludo/core/widgets/app_screen.dart';
@@ -35,6 +36,8 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   @override
   void initState() {
     super.initState();
+    // For a sign in or a sign up from here.
+    prepareIntegrity();
     // After the first frame, as _open looks up the widgets around this one.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _open('Signing in...', _signIn),

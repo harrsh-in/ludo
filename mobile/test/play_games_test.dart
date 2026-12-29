@@ -95,6 +95,13 @@ void main() {
     expect((await readSession())?.hasPlayGames, isFalse);
     await closeApp(tester);
 
+    // An app that is not from Google Play is told why when its guest is refused.
+    await openPlayOnline(tester, answer: (403, {'code': 'INTEGRITY_FAILED'}));
+    server.refuse('POST /players', 403, 'INTEGRITY_FAILED');
+    await tap(tester, find.text('Create Game'));
+    expect(find.text('Install Ludo from Google Play.'), findsOneWidget);
+    await closeApp(tester);
+
     // A token the server forgot is dropped.
     await openPlayOnline(
       tester,

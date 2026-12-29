@@ -311,4 +311,8 @@ In a game under way, **Leave** keeps the seat. In the lobby nothing has started,
 | Game gone | `"This game has ended."` |
 | Over a limit | `"Too many tries. Wait a minute."` |
 | Another game still open | `"You are in another game. Find it on Home."` |
+| App not from Google Play | `"Install Ludo from Google Play."` |
+| The app cannot be checked | `"Cannot check the app now. Try again later."` |
+| Played in an emulator of a PC | `"Online play needs a phone or tablet."` |
+| Risky app on the phone | `"A risky app is on this phone. Remove it and try again."` |
 | Anything else | `"Something went wrong. Try again."` |

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:ludo/core/online/api_address.dart';
 import 'package:ludo/core/online/api_error.dart';
+import 'package:ludo/core/online/play_integrity.dart';
 
 // The one web client of the app. Only tests replace it.
 var httpClient = http.Client();
@@ -15,12 +16,13 @@ Map<String, String> apiHeaders([String? token]) => {
   if (token != null) 'Authorization': 'Bearer $token',
 };
 
-// One request, and its answer as JSON. Empty when the answer has no body. Every failure is an [ApiError].
+// One request, and its answer as JSON. Empty when the answer has no body. Every failure is an [ApiError]. With [needsProof] it carries a proof of Google Play, which the server asks of what gives a token or deletes a profile (docs/ONLINE.md).
 Future<Map<String, Object?>> callApi(
   String method,
   String path, {
   String? token,
   Map<String, Object?>? body,
+  bool needsProof = false,
 }) async {
   final request = http.Request(method, Uri.parse('$apiAddress$path'))
     ..headers.addAll(apiHeaders(token));
@@ -29,6 +31,12 @@ Future<Map<String, Object?>> callApi(
     request
       ..headers['Content-Type'] = 'application/json'
       ..body = jsonEncode(body);
+  }
+  if (needsProof) {
+    // Made for exactly what is sent. With no proof the request still goes.
+    final proof = await integrityToken('$method\n$path\n${request.body}')
+        .timeout(apiTimeLimit, onTimeout: () => null);
+    if (proof != null) request.headers['x-integrity-token'] = proof;
   }
   try {
     final response = await httpClient

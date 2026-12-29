@@ -71,5 +71,7 @@ flutter {
 dependencies {
     // For enableEdgeToEdge in MainActivity.
     implementation("androidx.activity:activity:1.13.1")
+    // Proofs that a request comes from this app (PlayIntegrity.kt).
+    implementation("com.google.android.play:integrity:1.7.0")
 }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -41,7 +42,18 @@ class FakeServer {
       return socket;
     };
     readPlayGamesCode = () async => playGamesCode;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('ludo/integrity'), (
+          call,
+        ) async {
+          integrityCalls.add(call);
+          return integrityAnswer();
+        });
   }
+
+  // What Google Play was asked for, and what it answers to each.
+  final integrityCalls = <MethodCall>[];
+  String? Function() integrityAnswer = () => 'proof';
 
   // Null while the phone is not signed in to Play Games.
   String? playGamesCode;
@@ -49,6 +61,8 @@ class FakeServer {
   // What was asked, as "METHOD /path", with the body of each.
   final requests = <String>[];
   final bodies = <Object?>[];
+  // The proof that came with each request, if one did.
+  final proofs = <String?>[];
   final sockets = <FakeSocket>[];
   // No network: every request fails.
   var isDown = false;
@@ -86,6 +100,7 @@ class FakeServer {
   Future<http.Response> _answer(http.Request request) async {
     final asked = '${request.method} ${request.url.path}';
     requests.add(asked);
+    proofs.add(request.headers['x-integrity-token']);
     bodies.add(request.body.isEmpty ? null : jsonDecode(request.body));
     if (isDown) throw http.ClientException('no network');
     if (delays[asked] case final delay?) await Future<void>.delayed(delay);

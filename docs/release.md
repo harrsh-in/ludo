@@ -25,6 +25,13 @@ Done once, and needed again only if it is lost or changes.
 Still open:
 
 - [ ] Trader status ([store/listing.md](store/listing.md#the-other-forms)).
+- [ ] Play Integrity ([online play](ONLINE.md#proof-of-google-play)), before the server that asks for it is deployed:
+  - Play Console > **Protected with Play** > next to Play Integrity API, **Get started** > **Link Cloud project** > `harrsh-ludo`.
+  - Google Cloud Console of `harrsh-ludo` > **APIs and services** > **Enable APIs and services** > **Play Integrity API** > **Enable**.
+  - **IAM and Admin** > **Service Accounts** > create one with no role > **Keys** > **Add key** > **Create new key** > **JSON**. The whole file is `PLAY_INTEGRITY_SERVICE_ACCOUNT` in Infisical `prod`. Then delete the file.
+  - Keep every response on (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, Play Protect status or app access risk.
+  - A new app signing key (**App signing** page) goes into `api/src/modules/integrity/verdict.ts` and `assetlinks.json`.
+- [ ] **Policy and programs** > **App content** > **Data safety**: add what Play Integrity collects ([Google's list](https://developer.android.com/google/play/integrity/terms)).
 
 ## Every release
 
@@ -38,7 +45,7 @@ git diff <commit> -- lib
 ```
 
 - [ ] From the root: `bash scripts/check.sh`. Every step must pass.
-- [ ] From the root, with a phone connected: `bash scripts/dev.sh`, and try the app.
+- [ ] From the root, with a phone connected: `bash scripts/dev.sh`, and try the app. The live server refuses a sign up from this build: try online play from Internal testing.
 - [ ] Build the bundle:
 
 ```bash

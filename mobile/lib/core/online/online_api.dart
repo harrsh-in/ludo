@@ -20,6 +20,7 @@ Future<String?> signInWithPlayGames(String name) async {
       '/sessions/play-games',
       token: session?.token,
       body: {'authCode': code, 'name': name},
+      needsProof: true,
     );
     return (await _keep(answer)).name;
   } on ApiError catch (error) {
@@ -34,7 +35,12 @@ Future<void> deleteProfile() async {
   final session = await readSession();
   if (session == null) return;
   try {
-    await callApi('DELETE', '/players/me', token: session.token);
+    await callApi(
+      'DELETE',
+      '/players/me',
+      token: session.token,
+      needsProof: true,
+    );
   } on ApiError catch (error) {
     // The server no longer knows it, so it is gone.
     if (error.code != ApiError.signedOut) rethrow;
@@ -93,8 +99,9 @@ String _matchId(Map<String, Object?> answer) => switch (answer['matchId']) {
   _ => throw const ApiError(ApiError.noNetwork),
 };
 
-Future<Session> _signUp(String name) async =>
-    _keep(await callApi('POST', '/players', body: {'name': name}));
+Future<Session> _signUp(String name) async => _keep(
+  await callApi('POST', '/players', body: {'name': name}, needsProof: true),
+);
 
 // Keeps the profile that a sign up or a sign in answers with.
 Future<Session> _keep(Map<String, Object?> answer) async {

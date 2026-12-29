@@ -369,6 +369,18 @@ void main() {
         {'code': 'IN_A_MATCH'},
         'You are in another game. Find it on Home.',
       ),
+      (403, {'code': 'INTEGRITY_FAILED'}, 'Install Ludo from Google Play.'),
+      (
+        503,
+        {'code': 'INTEGRITY_UNAVAILABLE'},
+        'Cannot check the app now. Try again later.',
+      ),
+      (403, {'code': 'PHONE_ONLY'}, 'Online play needs a phone or tablet.'),
+      (
+        403,
+        {'code': 'RISKY_APP'},
+        'A risky app is on this phone. Remove it and try again.',
+      ),
       (500, {'code': 'INTERNAL_ERROR'}, 'Something went wrong. Try again.'),
       // Pages and answers that are not of the server.
       (502, '<html>', 'No internet. Try again.'),
