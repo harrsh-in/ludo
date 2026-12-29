@@ -21,16 +21,15 @@ Done once, and needed again only if it is lost or changes.
 - **Play Games Services:** published, with two Android credentials for `com.harrsh.ludo`: the SHA-1 of the upload key with anti-piracy off, and of the app signing key with anti-piracy on. `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET`, of the game server credential, are in Infisical `prod`.
 - **Google Cloud project `harrsh-ludo`:** the OAuth consent screen is published. Its scopes include `games` and `games_lite`, which need no verification. If it shows a verification warning, check which other scope asks for it.
 - **App links:** `web/public/.well-known/assetlinks.json` holds the SHA-256 of the upload key and of the app signing keys of Google, shown under **Test and release > Setup > App signing**, or **Protected with Play > Play Store distribution > Manage Play app signing**. A new key goes into this file, then deploy the web pages ([api-release.md](api-release.md)).
+- **Play Integrity** ([online play](ONLINE.md#proof-of-google-play)): the API is on in `harrsh-ludo`, and Infisical `prod` has the JSON key of a service account with no role as `PLAY_INTEGRITY_SERVICE_ACCOUNT`. Play Console must link this project (**Protected with Play** > Play Integrity API).
+  - A new key: Google Cloud Console > **IAM and Admin** > **Service Accounts** > **Keys** > **Add key** > **JSON**, then delete the file once it is in Infisical.
+  - Keep every response on (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, Play Protect status or app access risk.
+  - A new app signing key (**App signing** page) goes into `api/src/modules/integrity/verdict.ts` and `assetlinks.json`.
 
 Still open:
 
 - [ ] Trader status ([store/listing.md](store/listing.md#the-other-forms)).
-- [ ] Play Integrity ([online play](ONLINE.md#proof-of-google-play)), before the server that asks for it is deployed:
-  - Play Console > **Protected with Play** > next to Play Integrity API, **Get started** > **Link Cloud project** > `harrsh-ludo`.
-  - Google Cloud Console of `harrsh-ludo` > **APIs and services** > **Enable APIs and services** > **Play Integrity API** > **Enable**.
-  - **IAM and Admin** > **Service Accounts** > create one with no role > **Keys** > **Add key** > **Create new key** > **JSON**. The whole file is `PLAY_INTEGRITY_SERVICE_ACCOUNT` in Infisical `prod`. Then delete the file.
-  - Keep every response on (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, Play Protect status or app access risk.
-  - A new app signing key (**App signing** page) goes into `api/src/modules/integrity/verdict.ts` and `assetlinks.json`.
+- [ ] Play Integrity: with the app installed from Google Play, make an online game and delete the profile. Only this shows that the Cloud project is linked.
 - [ ] **Policy and programs** > **App content** > **Data safety**: add what Play Integrity collects ([Google's list](https://developer.android.com/google/play/integrity/terms)).
 
 ## Every release
