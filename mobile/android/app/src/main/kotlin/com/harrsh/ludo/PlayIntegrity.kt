@@ -34,27 +34,20 @@ class PlayIntegrity(private val activity: Activity) : MethodChannel.MethodCallHa
                     .addOnSuccessListener { result.success(null) }
                     .addOnFailureListener { fail(result, it) }
             "token" -> token(cloudProject, requireNotNull(call.argument("requestHash")), result, canRetry = true)
-            "fix" -> showFix(requireNotNull(call.argument("fix")), result)
+            "fix" -> showFix(result)
             else -> result.notImplemented()
         }
     }
 
     // Google's own screen, on which the player can fix what the server refused. Ends when it is closed.
-    private fun showFix(fix: String, result: MethodChannel.Result) {
+    private fun showFix(result: MethodChannel.Result) {
         val answer = lastAnswer ?: return result.success(null)
-        val typeCode =
-            when (fix) {
-                "getIntegrity" -> IntegrityDialogTypeCode.GET_INTEGRITY
-                "closeScreenApps" -> IntegrityDialogTypeCode.CLOSE_UNKNOWN_ACCESS_RISK
-                "getStrongIntegrity" -> IntegrityDialogTypeCode.GET_STRONG_INTEGRITY
-                else -> return result.notImplemented()
-            }
         manager
             .showDialog(
                 StandardIntegrityDialogRequest
                     .builder()
                     .setActivity(activity)
-                    .setTypeCode(typeCode)
+                    .setTypeCode(IntegrityDialogTypeCode.GET_INTEGRITY)
                     .setStandardIntegrityResponse(answer)
                     .build(),
             ).addOnSuccessListener { result.success(null) }

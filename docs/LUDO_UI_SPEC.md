@@ -315,10 +315,5 @@ Where Google can fix a refused proof, its own screen opens first.
 | Another game still open | `"You are in another game. Find it on Home."` |
 | App not from Google Play | `"Install Ludo from Google Play."` |
 | The app cannot be checked | `"Cannot check the app now. Try again later."` |
-| Played in an emulator of a PC | `"Online play needs a phone or tablet."` |
-| An app can see or control the screen | `"Close apps that can see your screen, then try again."` |
-| An app can draw over the screen | `"Stop apps that draw over the screen, then try again."` |
-| Play Protect off, not scanned yet, or harmful apps found | `"Turn on Play Protect, scan, and remove harmful apps."` |
-| Phone fails the strong security check | `"Update the security of your phone first."` |
 | Too many checks of the app | `"Too many tries. Try again later."` |
 | Anything else | `"Something went wrong. Try again."` |

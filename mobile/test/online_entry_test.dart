@@ -375,27 +375,6 @@ void main() {
         {'code': 'INTEGRITY_UNAVAILABLE'},
         'Cannot check the app now. Try again later.',
       ),
-      (403, {'code': 'PHONE_ONLY'}, 'Online play needs a phone or tablet.'),
-      (
-        403,
-        {'code': 'RISKY_APP'},
-        'Close apps that can see your screen, then try again.',
-      ),
-      (
-        403,
-        {'code': 'OVERLAY_APP'},
-        'Stop apps that draw over the screen, then try again.',
-      ),
-      (
-        403,
-        {'code': 'PLAY_PROTECT'},
-        'Turn on Play Protect, scan, and remove harmful apps.',
-      ),
-      (
-        403,
-        {'code': 'OLD_SECURITY_UPDATE'},
-        'Update the security of your phone first.',
-      ),
       (429, {'code': 'TOO_MANY_CHECKS'}, 'Too many tries. Try again later.'),
       (500, {'code': 'INTERNAL_ERROR'}, 'Something went wrong. Try again.'),
       // Pages and answers that are not of the server.

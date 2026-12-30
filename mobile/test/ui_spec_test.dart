@@ -183,13 +183,6 @@ void main() {
       'Another game still open': [ApiError.inAMatch],
       'App not from Google Play': ['INTEGRITY_FAILED'],
       'The app cannot be checked': ['INTEGRITY_UNAVAILABLE'],
-      'Played in an emulator of a PC': ['PHONE_ONLY'],
-      'An app can see or control the screen': ['RISKY_APP'],
-      'An app can draw over the screen': ['OVERLAY_APP'],
-      'Play Protect off, not scanned yet, or harmful apps found': [
-        'PLAY_PROTECT',
-      ],
-      'Phone fails the strong security check': ['OLD_SECURITY_UPDATE'],
       'Too many checks of the app': ['TOO_MANY_CHECKS'],
       'Anything else': ['SOMETHING_NEW', ''],
     };

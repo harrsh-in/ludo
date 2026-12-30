@@ -15,17 +15,9 @@ Future<void> prepareIntegrity() => _ask('prepare');
 Future<String?> integrityToken(String content) =>
     _ask('token', {'requestHash': '${sha256.convert(utf8.encode(content))}'});
 
-// The screen of Google that can fix a refusal of the server, by its code.
-const _fixes = {
-  'INTEGRITY_FAILED': 'getIntegrity',
-  'RISKY_APP': 'closeScreenApps',
-  'PLAY_PROTECT': 'getStrongIntegrity',
-  'OLD_SECURITY_UPDATE': 'getStrongIntegrity',
-};
-
-// Shows that screen for the last proof, and ends when it is closed. Nothing for a refusal Google cannot fix.
+// Google's screen to fix the last proof, when the server refused it with [code]. Ends when it is closed.
 Future<void> showIntegrityFix(String code) async {
-  if (_fixes[code] case final fix?) await _ask('fix', {'fix': fix});
+  if (code == 'INTEGRITY_FAILED') await _ask('fix');
 }
 
 Future<String?> _ask(

@@ -81,7 +81,7 @@ void main() {
   });
 
   test('Google Play shows its screen for a refusal it can fix', () async {
-    for (final code in ['PLAY_PROTECT', 'OVERLAY_APP']) {
+    for (final code in ['INTEGRITY_FAILED', 'INTEGRITY_UNAVAILABLE']) {
       server.refuse('POST /players', 403, code);
       await expectLater(
         callApi('POST', '/players', needsProof: true),
@@ -94,10 +94,7 @@ void main() {
       'fix',
       'token',
     ]);
-    expect(server.integrityCalls[1].arguments, {
-      'cloudProject': 706601689207,
-      'fix': 'getStrongIntegrity',
-    });
+    expect(server.integrityCalls[1].arguments, {'cloudProject': 706601689207});
   });
 
   testWidgets('Google Play is first asked when Play Online opens', (
