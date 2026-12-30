@@ -32,7 +32,10 @@ export const provenLimit: Pick<RouteShorthandOptions, 'config'> = {
   config: { ...strictLimit.config, needsProof: true },
 };
 
-const refusals: Record<Problem['code'], () => AppError> = {
+const refusals: Record<
+  Problem['code'] | 'INTEGRITY_UNAVAILABLE',
+  () => AppError
+> = {
   INTEGRITY_FAILED: () =>
     new AppError('INTEGRITY_FAILED', 'Install Ludo from Google Play', 403),
   INTEGRITY_UNAVAILABLE: () =>
@@ -41,28 +44,8 @@ const refusals: Record<Problem['code'], () => AppError> = {
       'The app could not be checked, try again later',
       503,
     ),
-  OLD_SECURITY_UPDATE: () =>
-    new AppError(
-      'OLD_SECURITY_UPDATE',
-      'The phone needs a security update',
-      403,
-    ),
-  OVERLAY_APP: () =>
-    new AppError('OVERLAY_APP', 'An app can draw over the screen', 403),
-  PHONE_ONLY: () =>
-    new AppError('PHONE_ONLY', 'Online play needs a phone or tablet', 403),
-  PLAY_PROTECT: () =>
-    new AppError(
-      'PLAY_PROTECT',
-      'Play Protect is off or found harmful apps',
-      403,
-    ),
-  RISKY_APP: () =>
-    new AppError('RISKY_APP', 'An app can see or control the screen', 403),
   TOO_MANY_CHECKS: () =>
     new AppError('TOO_MANY_CHECKS', 'Too many tries, try again later', 429),
-  UPDATE_REQUIRED: () =>
-    new AppError('UPDATE_REQUIRED', 'Please update the app', 426),
 };
 
 const sha256 = (content: string) =>
@@ -130,13 +113,8 @@ async function requireProof(
     }
   }
   if (problem) {
-    const refusal = refusals[problem.code]();
-    // An error when nobody may pass, as with a verdict that Play Console has off.
-    log[refusal.statusCode < 500 ? 'warn' : 'error'](
-      { ...about, problem: problem.field },
-      'Integrity check failed',
-    );
-    throw refusal;
+    log.warn({ ...about, problem: problem.field }, 'Integrity check failed');
+    throw refusals[problem.code]();
   }
 }
 

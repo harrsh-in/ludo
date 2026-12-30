@@ -69,16 +69,9 @@ The one source of truth for online play. The game rules are in [LUDO_RULES.md](L
 
 - `POST /players`, `POST /sessions/play-games`, `DELETE /players/me`, `POST /matches` and `POST /matches/join` need the header `x-integrity-token`, a token of the [Play Integrity standard API](https://developer.android.com/google/play/integrity/standard). Every other request, the socket included, needs the session token only.
 - Its `requestHash` is the SHA-256, in hex, of method, path and body as sent, joined by line breaks, and then the value of `Authorization` when it is sent, so a proof of one login works for no other. The server makes it from the request it got, never from a hash of the client.
-- Accepted only when all hold: package `com.harrsh.ludo` (both fields), the same hash, at most 5 minutes old, `PLAY_RECOGNIZED`, a certificate of the app signing keys of Google, `MEETS_DEVICE_INTEGRITY` and `LICENSED`. The upload key and debug keys are never accepted.
-- A build older than `minVersionCode` (`api/src/modules/integrity/verdict.ts`): 426 `UPDATE_REQUIRED`. Raise it only once the newer build is live in Google Play.
+- Accepted only when all hold: package `com.harrsh.ludo` (both fields), the same hash, at most 5 minutes old, `PLAY_RECOGNIZED`, a certificate of the app signing keys of Google and `MEETS_DEVICE_INTEGRITY`. The upload key and debug keys are never accepted.
+- The check only proves that a request comes from our app, on a certified phone, with or without security updates (user choice). No other check of the phone or its user. Old builds are stopped by the protocol number.
 - No token or a wrong one: 403 `INTEGRITY_FAILED`. Google cannot be asked (error, time limit, quota, wrong key, odd answer): 503 `INTEGRITY_UNAVAILABLE`, and nothing passes.
-- The optional verdicts are all on in Play Console, and enforced (user choice):
-  - An emulator of Google Play Games for PC (`MEETS_VIRTUAL_INTEGRITY`): 403 `PHONE_ONLY`.
-  - Play Protect turned off (`POSSIBLE_RISK`), not yet scanned (`NO_DATA`) or harmful apps found (`MEDIUM_RISK`, `HIGH_RISK`): 403 `PLAY_PROTECT`.
-  - An app from outside Google Play can see or control the screen (`UNKNOWN_CAPTURING`, `UNKNOWN_CONTROLLING`): 403 `RISKY_APP`, or draw over it (`UNKNOWN_OVERLAYS`): 403 `OVERLAY_APP`. Apps from Google Play or the phone maker pass, such as a screen recorder, and so does an empty answer, which Google gives where it does not check.
-  - No `MEETS_STRONG_INTEGRITY`, on every Android version: 403 `OLD_SECURITY_UPDATE`. From Android 13 on this also means no security update in the last year.
-  - Recent device activity `LEVEL_3` or `LEVEL_4`, more than 25 proofs in an hour: 429 `TOO_MANY_CHECKS`.
-  - Recent device activity, Play Protect or app access risk missing or `UNEVALUATED`: 503 `INTEGRITY_UNAVAILABLE`.
 - Each token works once, and one address gets Google asked 200 times a day (429 `TOO_MANY_CHECKS`), as the daily quota of Google is shared by all. Both are counted with the rate limits in Redis, and while Redis is down nothing passes.
 - Where Google can fix a refusal, the app shows Google's own screen before its words.
 - It is checked after the rate limit and before any database work, so junk cannot use up the daily quota of Google quickly.

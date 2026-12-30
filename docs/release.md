@@ -23,7 +23,7 @@ Done once, and needed again only if it is lost or changes.
 - **App links:** `web/public/.well-known/assetlinks.json` holds the SHA-256 of the upload key and of the app signing keys of Google, shown under **Test and release > Setup > App signing**, or **Protected with Play > Play Store distribution > Manage Play app signing**. A new key goes into this file, then deploy the web pages ([api-release.md](api-release.md)).
 - **Play Integrity** ([online play](ONLINE.md#proof-of-google-play)): the API is on in `harrsh-ludo`, and Infisical `prod` has the JSON key of a service account with no role as `PLAY_INTEGRITY_SERVICE_ACCOUNT`. Play Console must link this project (**Protected with Play** > Play Integrity API).
   - A new key: Google Cloud Console > **IAM and Admin** > **Service Accounts** > **Keys** > **Add key** > **JSON**, then delete the file once it is in Infisical.
-  - Keep every response on, except device attributes, which the server does not read (**Protected with Play** > Play Integrity API > **Manage**): the server refuses every proof that lacks recent device activity, Play Protect status, app access risk or the strong device integrity label (`MEETS_STRONG_INTEGRITY`). With that label off, every request answers `OLD_SECURITY_UPDATE`.
+  - Keep these responses on (**Protected with Play** > Play Integrity API > **Manage**): application integrity and device integrity. The server refuses every proof that lacks one. It reads no other response.
   - A new app signing key (**App signing** page) goes into `api/src/modules/integrity/verdict.ts` and `assetlinks.json`.
 
 Still open:
